@@ -29,6 +29,9 @@ u32 Anim_Start(Instance *inst, Animator *animator, u16 id, u32 opts);
 static u8 g_cineOpStride3[9] = {0, 8, 8, 4, 2, 2, 4, 2, 2};
 #include "../app/app_main.h"
 #include "progress.h"
+#ifdef SDW_ENABLE_VR
+#include "vr_title_menu.h"
+#endif
 #define SDW_INLINE_PROGRESS_CURRENTLEVEL 1
 #include "progress_inlines.h"
 #undef SDW_INLINE_PROGRESS_CURRENTLEVEL
@@ -148,7 +151,7 @@ void Cine::Stop()
      * invitation, so request that same historical exit path at this exact
      * event. Keep the condition narrow: classic mode, other levels and other
      * cinematics retain their original behaviour. */
-    if (VR_IsFirstPersonActive() && cineId == 2 && g_pProgress != 0 &&
+    if (VR_IsFirstPersonActive() && cineId == 2 && !VR_TitleMenu_RestoreIntro() && g_pProgress != 0 &&
         g_pProgress->CurrentLevel() == SCENE_LVL_00 &&
         !g_pProgress->IsLevelDone(SCENE_LVL_00)) {
         Fade_StartLevelExit(0x1000);

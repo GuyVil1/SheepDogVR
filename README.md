@@ -10,9 +10,9 @@ Play **Sheep, Dog 'n' Wolf** (2001), also known as **Looney Tunes: Sheep Raider*
 
 ## Download
 
-**[Download SheepDogVR for Windows x64 (ZIP, 24 MiB)](https://github.com/GuyVil1/SheepDogVR/releases/download/v1.1.6-rc.5/SheepDogVR-Windows-x64-v1.1.6-rc.5.zip)**
+**[Download SheepDogVR for Windows x64 (ZIP, 24 MiB)](https://github.com/GuyVil1/SheepDogVR/releases/download/v1.1.6-rc.6/SheepDogVR-Windows-x64-v1.1.6-rc.6.zip)**
 
-v1.1.6-rc.5 · Public prerelease · PCVR · [All releases](https://github.com/GuyVil1/SheepDogVR/releases)
+v1.1.6-rc.6 · Public prerelease · PCVR · [All releases](https://github.com/GuyVil1/SheepDogVR/releases)
 
 ## Features
 
@@ -39,9 +39,9 @@ v1.1.6-rc.5 · Public prerelease · PCVR · [All releases](https://github.com/Gu
 
 ## Project status
 
-The main campaign has been completed on Quest 3S in PCVR. The original level 0 tutorial is only partially restored. Visual glitches and rare crashes remain possible. Testing the RC5 package on a second PC and broader hardware testing are still pending.
+The full campaign is playable in PCVR, starting with the level 0 tutorial. The main campaign has been completed on Meta Quest 3S. In VR, the tutorial skips two camera exercises and takes you straight to the hub upon completion.
 
-Next steps are to finish PCVR polish, restore level 0, refine VR comfort options and release a stable PCVR version. A standalone Quest port is planned for later.
+Visual glitches and rare crashes remain possible. Testing the rebuilt RC6 package on Quest 3S and installing it on a second PC are still pending. Additional options and a standalone Quest port are deferred, with no release date announced.
 
 ## Credits and legal
 

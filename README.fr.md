@@ -10,9 +10,9 @@ Redécouvrez **Sheep, Dog 'n' Wolf** (2001), aussi appelé **Looney Tunes: Sheep
 
 ## Téléchargement
 
-**[Télécharger SheepDogVR pour Windows x64 (ZIP, 24 Mio)](https://github.com/GuyVil1/SheepDogVR/releases/download/v1.1.6-rc.5/SheepDogVR-Windows-x64-v1.1.6-rc.5.zip)**
+**[Télécharger SheepDogVR pour Windows x64 (ZIP, 24 Mio)](https://github.com/GuyVil1/SheepDogVR/releases/download/v1.1.6-rc.6/SheepDogVR-Windows-x64-v1.1.6-rc.6.zip)**
 
-v1.1.6-rc.5 · Préversion publique · PCVR · [Toutes les versions](https://github.com/GuyVil1/SheepDogVR/releases)
+v1.1.6-rc.6 · Préversion publique · PCVR · [Toutes les versions](https://github.com/GuyVil1/SheepDogVR/releases)
 
 ## Fonctionnalités
 
@@ -39,9 +39,9 @@ v1.1.6-rc.5 · Préversion publique · PCVR · [Toutes les versions](https://git
 
 ## État du projet
 
-La campagne principale a été terminée sur Quest 3S en PCVR. Le tutoriel original du niveau 0 reste partiellement restauré. Des défauts visuels et de rares plantages restent possibles. L’installation de la RC5 sur un second PC et la compatibilité avec d’autres configurations restent à vérifier.
+La campagne complète est accessible en PCVR dès le tutoriel du niveau 0. La campagne principale a été terminée sur Meta Quest 3S. En VR, le tutoriel passe les deux exercices de caméra et mène directement au hub une fois terminé.
 
-Nous prévoyons de terminer les finitions PCVR, de restaurer le niveau 0 et d’affiner les options de confort avant la version PCVR stable. Un portage Quest autonome est prévu ensuite.
+Des défauts visuels et de rares plantages restent possibles. Le paquet RC6 recompilé reste à tester sur Quest 3S et à installer sur un second PC. Les options supplémentaires et le portage Quest autonome sont reportés, sans date annoncée.
 
 ## Crédits et droits
 

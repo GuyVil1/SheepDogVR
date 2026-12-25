@@ -206,10 +206,28 @@ s32 DaffyTrainingLevel::EatTextTag(u32 tag)
     }
     return 0;
 }
+#ifdef SDW_ENABLE_VR
+static bool SkipDaffyLook()
+{
+    const char *enabled = getenv("SDW_VR_INTRO_SKIP_DAFFY_LOOK");
+    return (!enabled || enabled[0] == '1') && VR_GameIsActive();
+}
+#endif
+
 void DaffyTrainingLevel::ParseTextTags()
 {
     lockTag = EatTextTag(DTL_TAG_LOCK);
     viewTag = EatTextTag(DTL_TAG_VIEW);
+#ifdef SDW_ENABLE_VR
+    // VIEW marks this instruction but gates the NEXT help point.
+    // Keep LOCK and the usual walk between points. Only silence the
+    // camera instructions, using the existing empty-line transition.
+    if (viewTag && SkipDaffyLook()) {
+        currentText = g_trainingEmptyText;
+        pendingVoice = 0;
+        Platform_Log("SheepDogVR INTRO-002: skip VIEW instruction help=%d", (int)helpIndex);
+    }
+#endif
     if (EatTextTag(DTL_TAG_STOP))
         stopTag = 1;
     else
@@ -624,6 +642,13 @@ void DaffyTrainingLevel::Update()
                 if (!helpBox[helpIndex])
                     SetMode(DTL_MODE_WALK, DTL_WATCH_KEEP);
                 else {
+#ifdef SDW_ENABLE_VR
+                    if (viewTag && SkipDaffyLook()) {
+                        // Daffy has arrived. Use the original release and dialogue
+                        // branch below without waiting for a camera exercise.
+                        noticed = 1;
+                    } else
+#endif
                     if (viewTag) {
                         fromCam.x = pos.x - g_camera.pos.x;
                         fromCam.y = pos.y - g_camera.pos.y;

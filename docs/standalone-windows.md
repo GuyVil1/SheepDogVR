@@ -4,10 +4,10 @@
 
 ## Installer et connecter le casque
 
-1. Téléchargez le ZIP Windows de la [RC5](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.1.6-rc.5). Extrayez tout son contenu dans un nouveau dossier accessible en écriture. Gardez le lanceur et le dossier `runtime` ensemble.
+1. Téléchargez le ZIP Windows de la [RC6](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.1.6-rc.6). Extrayez tout son contenu dans un nouveau dossier accessible en écriture. Gardez le lanceur et le dossier `runtime` ensemble.
 2. Ouvrez **SheepDogVR.exe**. Dans **Jouer**, cliquez sur **Choisir le dossier…** et sélectionnez le dossier qui contient `Levels` dans votre installation PC complète, fichiers audio inclus. Pour un ISO PC monté, choisissez le lecteur si ce dossier apparaît à sa racine. Les images PS1 et les fichiers CUE ne sont pas pris en charge.
 3. Connectez le Quest 3S avec Quest Link et démarrez SteamVR. Dans ses paramètres OpenXR, définissez SteamVR comme environnement actif.
-4. Choisissez **Originales** pour le premier essai et cliquez sur **Lancer en VR**. Au titre, sélectionnez **Nouvelle partie** puis un emplacement vide. Vous commencez dans le hub avec le tutoriel marqué comme terminé et le niveau 1 accessible.
+4. Choisissez **Originales** pour le premier essai et cliquez sur **Lancer en VR**. Au titre, sélectionnez **Nouvelle partie** puis un emplacement vide. Terminez le tutoriel du niveau 0 pour rejoindre le hub et accéder au niveau 1.
 
 Réglez la langue dans **Options VR → Langues et audio**. Pour les sessions suivantes, **Selon les Options VR** reprend votre préférence de textures. Un choix explicite dans le lanceur prend la priorité au démarrage de la session.
 

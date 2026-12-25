@@ -1647,10 +1647,12 @@ int Sdl3RenderDevice::InitVr3dPipeline()
     const char *wheelTitle = SDL_getenv("SDW_VR_TITLE_WHEEL_SCENE");
     const bool wheelTitleMaterials = wheelTitle && wheelTitle[0] && wheelTitle[0] != '0';
     const char *hubAlpha = SDL_getenv("SDW_VR_HUB_MATERIAL_ALPHA");
+    const char *counter = SDL_getenv("SDW_VR_HUB_SHEEP_COUNTER_FIX");
     const bool hubMaterials = hubAlpha && SDL_strcmp(hubAlpha, "1") == 0;
     if ((butterflyCutout && SDL_strcmp(butterflyCutout, "1") == 0) ||
         (level2MaterialAlpha && SDL_strcmp(level2MaterialAlpha, "1") == 0) ||
-        level3Sprites || level4Materials || hubMaterials) {
+        level3Sprites || level4Materials || hubMaterials ||
+        (!counter || SDL_strcmp(counter, "1") == 0)) {
         // Preserve the classic front-face selection for cutouts with authored winding.
         SDL_GPUGraphicsPipelineCreateInfo cutout = pi;
         cutout.rasterizer_state.cull_mode = SDL_GPU_CULLMODE_BACK;
@@ -3924,7 +3926,8 @@ int Sdl3RenderDevice::PrepareNativeDynamicGeometry()
             (VR_TRIANGLE_HUB_SPRITE | VR_TRIANGLE_CAVE_LIGHT | VR_TRIANGLE_CAVE_LIGHT_ADD |
              VR_TRIANGLE_CULLED_CUTOUT | VR_TRIANGLE_WORLD_ADD | VR_TRIANGLE_WORLD_CULLED_ADD |
              VR_TRIANGLE_WORLD_SORTED_ALPHA | VR_TRIANGLE_CAMPAIGN_SORTED | VR_TRIANGLE_MINE_RING |
-             VR_TRIANGLE_SNOW_FOOTPRINT | VR_TRIANGLE_PERFUME_SMOKE | VR_TRIANGLE_ELASTIC_BAND);
+             VR_TRIANGLE_SNOW_FOOTPRINT | VR_TRIANGLE_PERFUME_SMOKE | VR_TRIANGLE_ELASTIC_BAND |
+             VR_TRIANGLE_HUB_SHEEP_COUNTER);
         if (!nativeDynamicBatchCount || nativeDynamicBatches[nativeDynamicBatchCount - 1].texturePage != page ||
             nativeDynamicBatches[nativeDynamicBatchCount - 1].batchFlags != batchFlags) {
             if (nativeDynamicBatchCount == nativeDynamicBatchCapacity) {
@@ -4121,7 +4124,10 @@ bool Sdl3RenderDevice::DrawNativeDynamic(SDL_GPUCommandBuffer *cmd, SDL_GPURende
         Sdl3PsParams ps;
         if (!texture) texture = &white;
         SDL_GPUGraphicsPipeline *pipeline = vr3dPipeline;
-        if (culledCutout)
+        // Reuse clockwise back-face culling for the panel's untextured
+        // segments. Alpha testing remains controlled separately by ps.mode[1].
+        const bool sheepCounter = (nativeDynamicBatches[batch].batchFlags & VR_TRIANGLE_HUB_SHEEP_COUNTER) != 0;
+        if (culledCutout || (sheepCounter && vr3dCulledCutoutPipeline))
             pipeline = vr3dCulledCutoutPipeline;
         else if (cutout)
             pipeline = vr3dCutoutPipeline;

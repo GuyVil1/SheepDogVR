@@ -261,9 +261,12 @@ void BackToMain()
     s_selection = 0;
 }
 
-void BeginHubTransition()
+void BeginTitleTransition()
 {
-    if (getenv("SDW_VR_TITLE_HANDOFF") && getenv("SDW_VR_TITLE_HANDOFF")[0] == '1' &&
+    // The restart targets the hub unconditionally. Let the original wheel
+    // fade dispatch an unfinished tutorial to Intro instead.
+    const bool intro = VR_TitleMenu_RestoreIntro() && !g_pProgress->IsLevelDone(SCENE_LVL_00);
+    if (!intro && getenv("SDW_VR_TITLE_HANDOFF") && getenv("SDW_VR_TITLE_HANDOFF")[0] == '1' &&
         VR_ResumePrepareForTitleHub(g_pProgress))
         return;
     /* Do not tear down Scene_Wheel from inside Scene_Wheel::Update. The
@@ -275,11 +278,9 @@ void BeginHubTransition()
 bool CreateNewGame(int slot, bool replace)
 {
     if (EnvEnabled("SDW_VR_TITLE_NEW_GAME_FIX", true)) {
-        // Prepare the same initial record as Level Select before Lvl-01.
-        // Loading just the saved record keeps the live title scene and card open
-        // until the regular title-to-hub transition takes over.
+        // Keep the live title scene and card open until the deferred transition.
         Progress prepared = *g_pProgress;
-        Progress_VrPrepareLevel(prepared, SCENE_LVL_01, slot);
+        Progress_VrPrepareLevel(prepared, VR_TitleMenu_RestoreIntro() ? SCENE_LVL_00 : SCENE_LVL_01, slot);
         return MCard_WritePreparedSlot(slot, replace, &prepared) && MCard_TitleLoadSlot(slot);
     }
     return replace && EnvEnabled("SDW_VR_TITLE_OVERWRITE_FIX", false)
@@ -326,7 +327,7 @@ void HandleSlots(bool up, bool down, bool accept, bool cancel, bool load)
     RefreshSlots();
     if (load) {
         if (s_slotStates[s_selection] && MCard_TitleLoadSlot(s_selection))
-            BeginHubTransition();
+            BeginTitleTransition();
         return;
     }
     s_pendingSlot = s_selection;
@@ -335,7 +336,7 @@ void HandleSlots(bool up, bool down, bool accept, bool cancel, bool load)
         s_selection = 0;
     } else if (CreateNewGame(s_pendingSlot, false)) {
         s_slotsDirty = 1;
-        BeginHubTransition();
+        BeginTitleTransition();
     }
 }
 
@@ -367,7 +368,7 @@ void HandleConfirm(bool up, bool down, bool accept, bool cancel)
     if (accept && s_selection == 0) {
         if (CreateNewGame(s_pendingSlot, true)) {
             s_slotsDirty = 1;
-            BeginHubTransition();
+            BeginTitleTransition();
         }
     }
 }
@@ -502,6 +503,12 @@ extern "C" void VR_TitleMenu_RenderPanel(void)
     VR_SetHistoricalPanelCapture(VR_UI_NONE);
 }
 
+bool VR_TitleMenu_RestoreIntro()
+{
+    return EnvEnabled("SDW_VR_TITLE_NEW_GAME_FIX", true) &&
+           EnvEnabled("SDW_VR_INTRO_LEVEL_RESTORATION", true);
+}
+
 int VR_TitleMenu_TestNewGame(const char *action, int slot)
 {
     if (!s_enabled || s_mode != TITLE_MAIN || g_pProgress->currentLevel != SCENE_WHEEL || slot < 0 || slot >= 3)
@@ -527,10 +534,11 @@ int VR_TitleMenu_TestNewGame(const char *action, int slot)
         if (refuse || cancel)
             return s_mode == TITLE_NEW_SLOT && s_selection == slot && !(g_gameFlags & GF_FADE_EXIT);
     }
+    const bool intro = VR_TitleMenu_RestoreIntro();
     if (!(g_gameFlags & GF_FADE_EXIT) || g_pProgress->currentLevel != SCENE_WHEEL ||
         !g_pProgress->runtimeBits.cardOpen || !g_pProgress->runtimeBits.saveSlotValid ||
-        g_pProgress->saveSlot != slot || !g_pProgress->IsLevelDone(SCENE_LVL_00) ||
-        g_pProgress->IsLevelDone(SCENE_LVL_01) || g_pProgress->sheepToCatch != 16 ||
+        g_pProgress->saveSlot != slot || g_pProgress->IsLevelDone(SCENE_LVL_00) != (intro ? 0 : 1) ||
+        g_pProgress->IsLevelDone(SCENE_LVL_01) || g_pProgress->sheepToCatch != (intro ? 17 : 16) ||
         g_pProgress->slotIcon != SCENE_LVL_00 || g_pProgress->bonusCount || g_pProgress->bonusPoints)
         return 0;
     g_pProgress->Level_FinishScene(1); // Same scene dispatch as the end of the fade.
@@ -538,6 +546,12 @@ int VR_TitleMenu_TestNewGame(const char *action, int slot)
         return g_pProgress->currentLevel == scene &&
                (g_gameFlags & GF_LEVEL_LOADED_A) && (g_gameFlags & GF_LEVEL_LOADED_B);
     };
+    if (intro) {
+        if (!loaded(SCENE_INTRO))
+            return 0;
+        g_pProgress->Level_FinishScene(1); // Simulate only the end of Intro.
+        return loaded(SCENE_LVL_00) && !g_pProgress->IsLevelDone(SCENE_LVL_00);
+    }
     if (!loaded(SCENE_HUB))
         return 0;
     g_pProgress->SetSceneExitTarget(SCENE_LVL_01); // The target selected by the first door.

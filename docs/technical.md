@@ -4,17 +4,17 @@
 
 ## Developer index · Index développeur
 
-- [Build instructions](https://github.com/GuyVil1/SheepDogVR/blob/v1.1.6-rc.5/BUILDING.md) · [Input system](input-system.md) · [Language packs](language-packs.md)
-- [RC5 source and package provenance](https://github.com/GuyVil1/SheepDogVR/blob/v1.1.6-rc.5/docs/release-provenance-v1.1.6-rc.5.md) · [Previous release records](https://github.com/GuyVil1/SheepDogVR/tree/v1.1.6-rc.5/docs) · [Publication procedure](https://github.com/GuyVil1/SheepDogVR/blob/v1.1.6-rc.5/docs/publication.md)
+- [Build instructions](https://github.com/GuyVil1/SheepDogVR/blob/v1.1.6-rc.6/BUILDING.md) · [Input system](input-system.md) · [Language packs](language-packs.md)
+- [RC6 source and package provenance](https://github.com/GuyVil1/SheepDogVR/blob/v1.1.6-rc.6/docs/release-provenance-v1.1.6-rc.6.md) · [Previous release records](https://github.com/GuyVil1/SheepDogVR/tree/v1.1.6-rc.6/docs) · [Publication procedure](https://github.com/GuyVil1/SheepDogVR/blob/v1.1.6-rc.6/docs/publication.md)
 - [License](../LICENSE) · [Notices](../NOTICE.md) · [Credits](../res/credits.txt) · [Anime ×4 dependencies](../tools/standalone/anime-notices/PROVENANCE.md)
 
-The build and publication links above point to the public RC5 snapshot. The development repository keeps its own history, including `PROJECT.md`, `ROADMAP.md`, `CHANGELOG.md` and `docs/vr-pcvr-visual-polish.md`. These internal records are outside the public snapshot.
+The build and publication links above point to the public RC6 snapshot. The development repository keeps its own history, including `PROJECT.md`, `ROADMAP.md`, `CHANGELOG.md` and `docs/vr-pcvr-visual-polish.md`. These internal records are outside the public snapshot.
 
 The development checkout previously displayed the upstream Rewooled README. To consult its original build notes, research history and acknowledgements, run `git show v1.1.6-rc.5:README.md` in the **development** repository. The public tag of the same name has a different README. Upstream acknowledgements include lu9, uhwot for the sdw_re_stuff format research, and the Sheep Raider Discord community.
 
 ## Notes de maintenance Windows
 
-Ces notes conservent les procédures de vérification de l’ancien guide Windows. Les campagnes de test mentionnées ci-dessous concernent leurs versions respectives. Pour les résultats RC5, consulter le document de provenance.
+Ces notes conservent les procédures de vérification de l’ancien guide Windows. Les campagnes de test mentionnées ci-dessous concernent leurs versions respectives. Pour les résultats RC6, consulter le document de provenance.
 
 ### Lancement de diagnostic
 

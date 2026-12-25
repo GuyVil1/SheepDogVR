@@ -462,6 +462,15 @@ extern "C" int VR_ResumePrepareSelectedLevel(Progress *progress, int scene)
 
 extern "C" int VR_ResumeShouldRestartAfterVictory(int completedLevel, int nextScene)
 {
+    if (completedLevel == SCENE_LVL_00) {
+        // Only a successful tutorial ends at the hub. Require a supervising
+        // launcher so a direct executable launch cannot exit without a restart.
+        const char *test = SDL_getenv("SDW_VR_OPTIONS_SELF_TEST");
+        return nextScene == SCENE_HUB && (!SDL_getenv("SDW_VR_INTRO_DIRECT_HUB") || IsOne("SDW_VR_INTRO_DIRECT_HUB")) &&
+               IsOne(SDW_VR_LAUNCHER_CAN_RESTART_ENV) && RestartConfigured() &&
+               (VR_IsFirstPersonActive() || (test && SDL_strcmp(test, "intro-victory") == 0)) &&
+               !RestartGuardActive();
+    }
     return HasVrGameplayForResume() && RestartConfigured() && !RestartGuardActive() &&
            completedLevel > SCENE_LVL_00 && completedLevel < SCENE_LVL_16 && nextScene == SCENE_HUB;
 }

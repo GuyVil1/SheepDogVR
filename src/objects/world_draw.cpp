@@ -1685,7 +1685,7 @@ extern "C" void VR_EndAnimatedInstance(void)
         const VRPolyVertex *flat = (const VRPolyVertex *)face.verts;
         out.texturePage = type >= RPOLY_TEXTURED_BASE ? type - RPOLY_TEXTURED_BASE : 0xffffffffu;
         out.materialType = face.type;
-        out.flags = g_vrAnimatedMaterialFlags & VR_TRIANGLE_HUB_SPRITE;
+        out.flags = g_vrAnimatedMaterialFlags & (VR_TRIANGLE_HUB_SPRITE | VR_TRIANGLE_HUB_SHEEP_COUNTER);
         if (g_vrAnimatedUseOpacity)
             out.flags |= VR_TRIANGLE_WORLD_SORTED_ALPHA;
 #ifdef SDW_ENABLE_VR

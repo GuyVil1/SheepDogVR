@@ -1243,6 +1243,26 @@ int VR_OptionsMenu_SelfTest(const char *mode)
         return TestPerfumeSmoke();
     if (!strcmp(mode, "sam-capture"))
         return TestSamCapture();
+    if (!strcmp(mode, "intro-victory")) {
+        const char *automatic = getenv("SDW_VR_RESTART_AUTOMATIC");
+        if (automatic && automatic[0] == '1') {
+            if (g_pProgress->currentLevel != SCENE_HUB || g_pProgress->saveSlot != 1 ||
+                !g_pProgress->runtimeBits.saveSlotValid || !g_pProgress->runtimeBits.autoSaveOn ||
+                !g_pProgress->IsLevelDone(0) || g_pProgress->sheepToCatch != 16)
+                return 0;
+            VR_ResumeConfirmSceneIfReady(SCENE_HUB, 1);
+            return MCard_TitleLoadSlot(1) && g_pProgress->IsLevelDone(0) &&
+                   !g_pProgress->IsLevelDone(1) && g_pProgress->sheepToCatch == 16;
+        }
+        if (!VR_TitleMenu_RestoreIntro() || MCard_TitleSlotState(1) ||
+            !VR_TitleMenu_TestNewGame("create", 1) || g_pProgress->currentLevel != SCENE_LVL_00 ||
+            VR_ResumeShouldRestartAfterVictory(SCENE_LVL_00, SCENE_WHEEL))
+            return 0;
+        g_pProgress->Level_FinishScene(1);
+        const char *direct = getenv("SDW_VR_INTRO_DIRECT_HUB");
+        return (!direct || direct[0] == '1') ? VR_ResumeExitRequested() :
+               !VR_ResumeExitRequested() && g_pProgress->currentLevel == SCENE_HUB;
+    }
     if (!strncmp(mode, "new-game-", 9) && mode[9] >= '1' && mode[9] <= '3' && mode[10] == '-')
         return VR_TitleMenu_TestNewGame(mode + 11, mode[9] - '1');
     const auto release = [] { UpdateInput(false, false, false, false, false, false, false); };

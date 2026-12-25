@@ -152,6 +152,7 @@ typedef struct VRWorldTriangle {
 #define VR_TRIANGLE_SNOW_FOOTPRINT 131072u
 #define VR_TRIANGLE_PERFUME_SMOKE 262144u
 #define VR_TRIANGLE_ELASTIC_BAND 524288u
+#define VR_TRIANGLE_HUB_SHEEP_COUNTER 1048576u
 int VR_CopyStaticWorldTriangles(unsigned ordinal, VRWorldTriangle *triangles, unsigned capacity,
                                 unsigned *triangleCount);
 unsigned long long VR_GetStaticWorldSignature(void);

@@ -171,8 +171,10 @@ void Progress_VrPrepareLevel(Progress &progress, int scene, int slot)
     progress.bonusFlags = 0;
     progress.bonusPoints = progress.bonusCount = 0;
     progress.sheepToCatch = SCENE_LVL_16 + 1;
-    progress.SetLevelDone(SCENE_LVL_00);
-    --progress.sheepToCatch;
+    if (scene != SCENE_LVL_00) {
+        progress.SetLevelDone(SCENE_LVL_00);
+        --progress.sheepToCatch;
+    }
     progress.slotIcon = SCENE_LVL_00;
     for (s8 previous = SCENE_LVL_01; previous < scene; ++previous) {
         // B1 and B2 remain optional, even when starting a later story level.
@@ -456,7 +458,7 @@ void Progress::Level_FinishScene(s32 success)
 #endif
     /* Ordinary VR victories are committed above, then handed to the launcher
      * as a scalar resume file before GotoScene can tear down the level. The
-     * tutorial and the two special ending paths keep the normal transition. */
+     * tutorial opts in separately. The two special endings never restart here. */
 #ifdef SDW_ENABLE_VR
     if (success && VR_ResumeShouldRestartAfterVictory(currentLevel, next)) {
         /* SceneSheepPanel normally performs these two first-completion

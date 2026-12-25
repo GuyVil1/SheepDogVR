@@ -2,14 +2,14 @@
 
 [Home](../README.md) · [Français](standalone-windows.md) · [Controls](controls.md)
 
-The RC5 launcher uses French labels. You can select your language in VR.
+The RC6 launcher uses French labels. You can select your language in VR.
 
 ## Install and connect
 
-1. Download the Windows ZIP from the [RC5 release](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.1.6-rc.5). Extract everything into a new writable folder on your PC. Keep the launcher and the `runtime` folder together.
+1. Download the Windows ZIP from the [RC6 release](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.1.6-rc.6). Extract everything into a new writable folder on your PC. Keep the launcher and the `runtime` folder together.
 2. Open **SheepDogVR.exe**. Under **Jouer**, click **Choisir le dossier…** and select the parent of `Levels` in your complete PC game installation. Include the audio files. A mounted PC disc image works if the drive exposes that folder. PS1 images and CUE files are unsupported.
 3. Connect your Quest 3S through Quest Link and start SteamVR. In SteamVR settings, select SteamVR as your active OpenXR runtime.
-4. Choose **Originales** for a first run and click **Lancer en VR**. At the title, choose a new game and an empty slot. The hub opens with level 1 available and the tutorial marked complete.
+4. Choose **Originales** for a first run and click **Lancer en VR**. At the title, choose a new game and an empty slot. Complete the level 0 tutorial to enter the hub and access level 1.
 
 Use **Options VR → Langues et audio** to change the language. For future sessions, **Selon les Options VR** follows your saved texture preference. An explicit launcher choice overrides it for the initial launch.
 

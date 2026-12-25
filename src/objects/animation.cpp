@@ -755,6 +755,12 @@ void Instance_DrawAnimParts(Instance *instance, Animator *animation, Camera *cam
 #endif
         unsigned materialFlags = classId == CLASSID_CROWD ? VR_TRIANGLE_HUB_SPRITE : 0;
 #ifdef SDW_ENABLE_VR
+        // The hub counter switches segments off by turning their faces away.
+        if (classId == CLASSID_SCENESHEEPPANEL) {
+            const char *enabled = getenv("SDW_VR_HUB_SHEEP_COUNTER_FIX");
+            if (!enabled || !strcmp(enabled, "1"))
+                materialFlags |= VR_TRIANGLE_HUB_SHEEP_COUNTER;
+        }
         if (classId == CLASSID_BUTTERFLY && VR_NativeFpsGetScene() == SCENE_LVL_02) {
             const char *enabled = getenv("SDW_VR_LEVEL2_BUTTERFLY_CUTOUT");
             if (enabled && enabled[0] == '1' && enabled[1] == '\0')
