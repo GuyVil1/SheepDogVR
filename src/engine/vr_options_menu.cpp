@@ -662,6 +662,8 @@ void VR_OptionsMenu_RenderPanel()
 
 int VR_OptionsMenu_SelfTest(const char *mode)
 {
+    if (!strncmp(mode, "new-game-", 9) && mode[9] >= '1' && mode[9] <= '3' && mode[10] == '-')
+        return VR_TitleMenu_TestNewGame(mode + 11, mode[9] - '1');
     const auto release = [] { UpdateInput(false, false, false, false, false, false, false); };
     const auto press = [](bool back = false) { UpdateInput(false, false, false, false, !back, back, true); };
     const auto move = [](bool down) { UpdateInput(!down, down, false, false, false, false, false); };

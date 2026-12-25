@@ -53,6 +53,7 @@ function Invoke-OptionsCase($name, $mode, $scene, $pack, $title, $launcher = $fa
         'SDW_LAUNCHER_VR' = '1'
         'SDW_LAUNCHER_RENDERER' = 'd3d12'
         'SDW_VR_TITLE_HANDOFF' = '1'
+        'SDW_VR_TITLE_NEW_GAME_FIX' = $(if ($mode -eq 'new-game-1-legacy') { '0' } else { '1' })
         'SDW_VR_RESTART_HUB_AFTER_VICTORY' = '1'
         'SDW_VR_READING_PANELS' = '1'
         'SDW_VR_RESUME_PATH' = $resume
@@ -157,7 +158,8 @@ foreach ($quality in 0,1) {
     }
     Write-Host "PASS rendu natif D3D12 du niveau 1 et pixel du miroir (HD=$quality)"
 }
-function Read-SlotImage([string] $path) {
+function Read-SlotImage([string] $path, [switch] $AllowMissing) {
+    if ($AllowMissing -and -not (Test-Path -LiteralPath $path -PathType Leaf)) { return }
     $stream = [IO.File]::OpenRead($path)
     $reader = New-Object IO.BinaryReader($stream)
     try {
@@ -171,9 +173,66 @@ function Read-SlotImage([string] $path) {
             $value = $reader.ReadBytes($reader.ReadUInt32())
             if ($name -eq 'SdwSaves' -and $value.Length -eq 512) { return ,$value }
         }
-        throw 'Image des slots historique introuvable.'
+        if (-not $AllowMissing) { throw 'Image des slots historique introuvable.' }
     } finally { $reader.Dispose() }
 }
+
+$profile = Join-Path $report 'fresh-title-ab'
+$slot = Join-Path $profile 'Progress.dat'
+foreach ($action in 'cancel-empty','legacy') {
+    $mode = "new-game-1-$action"
+    $trace = Invoke-OptionsCase $mode $mode -1 $hd '1'
+    if ($trace -notmatch "$mode result=PASS" -or $null -ne (Read-SlotImage $slot -AllowMissing)) {
+        throw "Le test $mode a cree une image de slots. Voir $report"
+    }
+}
+foreach ($index in 1..3) {
+    $profile = Join-Path $report "fresh-title-slot-$index"
+    $slot = Join-Path $profile 'Progress.dat'
+    $mode = "new-game-$index-create"
+    $trace = Invoke-OptionsCase $mode $mode -1 $hd '1'
+    $image = Read-SlotImage $slot
+    $states = ('E' * ($index - 1)) + 'F' + ('E' * (3 - $index))
+    if ($trace -notmatch "$mode result=PASS" -or [Text.Encoding]::ASCII.GetString($image, 0x108, 3) -ne $states) {
+        throw "Creation neuve du slot $index en echec. Voir $report"
+    }
+    $hash = (Get-FileHash -LiteralPath $slot).Hash
+    $mode = "new-game-$index-load"
+    $trace = Invoke-OptionsCase $mode $mode -1 $hd '1'
+    if ($trace -notmatch "$mode result=PASS" -or (Get-FileHash -LiteralPath $slot).Hash -ne $hash) {
+        throw "Chargement apres fermeture du slot $index en echec. Voir $report"
+    }
+    Write-Host "PASS profil vierge, slot $index, hub, Lvl-01, titre et rechargement apres fermeture"
+}
+
+$profile = Join-Path $report 'new-title-overwrite'
+$slot = Join-Path $profile 'Progress.dat'
+$trace = Invoke-OptionsCase 'new-title-seed' 'level-select-seed' -1 $hd '1'
+if ($trace -notmatch 'level-select-seed result=PASS') { throw "Preparation des slots impossible. Voir $report" }
+$before = Read-SlotImage $slot
+$hash = (Get-FileHash -LiteralPath $slot).Hash
+foreach ($action in 'refuse','cancel-overwrite') {
+    $mode = "new-game-2-$action"
+    $trace = Invoke-OptionsCase $mode $mode -1 $hd '1'
+    if ($trace -notmatch "$mode result=PASS" -or (Get-FileHash -LiteralPath $slot).Hash -ne $hash) {
+        throw "Le test $mode a modifie la sauvegarde. Voir $report"
+    }
+}
+$trace = Invoke-OptionsCase 'new-game-2-overwrite' 'new-game-2-overwrite' -1 $hd '1'
+$after = Read-SlotImage $slot
+if ($trace -notmatch 'new-game-2-overwrite result=PASS' -or
+    [Convert]::ToBase64String($before, 0x138, 0x2c) -eq [Convert]::ToBase64String($after, 0x138, 0x2c) -or
+    [Text.Encoding]::ASCII.GetString($after, 0x108, 4) -ne [Text.Encoding]::ASCII.GetString($before, 0x108, 4)) {
+    throw "Remplacement du slot 2 en echec. Voir $report"
+}
+foreach ($offset in 0x10c,0x164) {
+    if ([Convert]::ToBase64String($before, $offset, 0x2c) -ne [Convert]::ToBase64String($after, $offset, 0x2c)) {
+        throw "Nouvelle partie a modifie un slot adjacent. Voir $report"
+    }
+}
+$trace = Invoke-OptionsCase 'new-game-2-load-after-overwrite' 'new-game-2-load' -1 $hd '1'
+if ($trace -notmatch 'new-game-2-load result=PASS') { throw "Le slot remplace ne se recharge pas. Voir $report" }
+Write-Host 'PASS refus et annulation sans ecriture, remplacement et rechargement du slot 2, slots 1 et 3 identiques'
 
 $profile = Join-Path $report 'level-select-profile'
 $slot = Join-Path $profile 'Progress.dat'

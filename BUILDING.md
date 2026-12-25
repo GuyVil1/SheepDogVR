@@ -5,11 +5,11 @@ La compilation Windows x64 utilise CMake, MSVC 2022 et un interpréteur Python d
 Dans PowerShell depuis la racine du dépôt, avec CMake disponible sur le `PATH` :
 
 ```powershell
-cmake -S . -B build-vr -A x64 '-DSDW_ENABLE_VR=ON' '-DSDW_STANDALONE_WINDOWS_PACKAGE=ON' '-DSDW_VERSION:STRING=v0.3.3' '-DSDW_REPOSITORY:STRING='
+cmake -S . -B build-vr -A x64 '-DSDW_ENABLE_VR=ON' '-DSDW_STANDALONE_WINDOWS_PACKAGE=ON' '-DSDW_VERSION:STRING=v0.3.4' '-DSDW_REPOSITORY:STRING='
 cmake --build build-vr --config Release --target SheepD3D SheepLauncher
 ```
 
-La variante classique utilise un dossier de compilation distinct et `-DSDW_ENABLE_VR=OFF`. L’option `SDW_STANDALONE_WINDOWS_PACKAGE=ON` produit des exécutables portables sans les ressources visuelles facultatives d’origine. Elle évite également d’extraire des ressources du jeu si une copie est présente dans l’arborescence de développement.
+La variante classique utilise un dossier de compilation distinct et `-DSDW_ENABLE_VR=OFF`. Sous Windows, `SDW_STANDALONE_WINDOWS_PACKAGE=ON` intègre l’icône SheepDogVR et évite d’extraire des ressources du jeu si une copie est présente dans l’arborescence de développement. La génération du paquet intègre la jaquette au lanceur Windows.
 
 ## Paquet de test Windows
 

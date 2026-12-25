@@ -1,4 +1,5 @@
 using System;
+using System.Drawing;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -95,11 +96,27 @@ namespace SheepDogVR {
             Assert(checksum == Files.Sha256(save), "save unchanged through install and rollback");
 
             Application.EnableVisualStyles();
-            using (var form = new MainForm(packagePath, install, local, releases, null)) {
+            using (var form = new MainForm(packagePath, packagePath, local, releases, null)) {
                 form.CreateControl();
                 Assert(form.Text == "SheepDogVR", "native window constructed");
+                var layout = (TableLayoutPanel)form.Controls[0];
+                var cover = layout.Controls.OfType<PictureBox>().Single();
+                var tabs = layout.Controls.OfType<TabControl>().Single();
+                Assert(cover.Image != null && cover.SizeMode == PictureBoxSizeMode.Zoom, "embedded cover decoded");
+                form.Size = form.MinimumSize;
+                form.PerformLayout();
+                Assert(cover.Width > 0 && !cover.Bounds.IntersectsWith(tabs.Bounds), "cover and controls fit at minimum size");
             }
-            Console.WriteLine("PASS package, PC source, remembered settings, import, native form, offline, release activation, failure and rollback");
+            string executable = Path.Combine(packagePath, "SheepDogVR.exe");
+            using (var icon = Icon.ExtractAssociatedIcon(executable))
+                Assert(icon != null && icon.Width > 0, "launcher icon can be loaded by Windows");
+            string shortcutPath = Path.Combine(root, "SheepDogVR.lnk");
+            MainForm.WriteShortcut(packagePath, shortcutPath);
+            dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+            dynamic shortcut = shell.CreateShortcut(shortcutPath);
+            Assert(shortcut.TargetPath == executable && shortcut.WorkingDirectory == packagePath &&
+                shortcut.IconLocation == executable + ",0", "Start Menu shortcut target and icon");
+            Console.WriteLine("PASS package, PC source, settings, import, native form, branding, shortcut, offline and release rollback");
         }
 
         private static void Assert(bool condition, string detail) {

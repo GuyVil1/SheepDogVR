@@ -63,6 +63,8 @@ namespace SheepDogVR {
         private static readonly string[] PackMethods = { LocalGame.AnimePack, LocalGame.ReferencePack, LocalGame.CpuPack };
         private readonly TextBox repository = new TextBox { Dock = DockStyle.Fill };
         private readonly TabControl tabs = new TabControl { Dock = DockStyle.Fill };
+        private readonly Bitmap cover;
+        private readonly Icon appIcon;
         private readonly Button stop = new Button { Text = "Interrompre la génération", AutoSize = true, Enabled = false };
         private bool busy;
         private string stopPath;
@@ -74,22 +76,37 @@ namespace SheepDogVR {
             this.releases = releases;
             package = Releases.PackageAt(app);
             Text = "SheepDogVR";
+            appIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+            Icon = appIcon;
             StartPosition = FormStartPosition.CenterScreen;
-            ClientSize = new Size(700, 490);
-            MinimumSize = new Size(620, 440);
+            ClientSize = new Size(910, 540);
+            MinimumSize = new Size(810, 480);
             Font = new Font("Segoe UI", 10f);
             BackColor = Color.FromArgb(245, 247, 251);
-            var shell = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(18), ColumnCount = 1, RowCount = 5 };
+            var shell = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(18), ColumnCount = 2, RowCount = 5 };
+            shell.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 76));
+            shell.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 24));
             shell.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
             shell.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             shell.RowStyles.Add(new RowStyle(SizeType.Absolute, 52));
             shell.RowStyles.Add(new RowStyle(SizeType.Absolute, 13));
             shell.RowStyles.Add(new RowStyle(SizeType.Absolute, 40));
             var heading = new Label { Text = "SheepDogVR", Font = new Font("Segoe UI", 23f, FontStyle.Bold), Dock = DockStyle.Fill };
-            shell.Controls.Add(heading);
-            shell.Controls.Add(tabs);
-            shell.Controls.Add(status);
-            shell.Controls.Add(progress);
+            shell.Controls.Add(heading, 0, 0);
+            shell.SetColumnSpan(heading, 2);
+            shell.Controls.Add(tabs, 0, 1);
+            var preview = new PictureBox { Dock = DockStyle.Fill, SizeMode = PictureBoxSizeMode.Zoom, Margin = new Padding(12, 3, 0, 3) };
+            using (var stream = typeof(MainForm).Assembly.GetManifestResourceStream("SheepDogVR.cover")) {
+                if (stream != null) {
+                    using (var source = Image.FromStream(stream)) cover = new Bitmap(source);
+                    preview.Image = cover;
+                }
+            }
+            shell.Controls.Add(preview, 1, 1);
+            shell.Controls.Add(status, 0, 2);
+            shell.SetColumnSpan(status, 2);
+            shell.Controls.Add(progress, 0, 3);
+            shell.SetColumnSpan(progress, 2);
             var footer = new FlowLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(0, 4, 0, 0) };
             stop.Click += (sender, args) => {
                 try { File.WriteAllText(stopPath, "annulation"); stop.Enabled = false; status.Text = "Interruption demandée. Fin de l’étape en cours…"; }
@@ -98,7 +115,8 @@ namespace SheepDogVR {
             footer.Controls.Add(stop);
             footer.Controls.Add(ButtonFor("Journaux", () => OpenFolder(local.Logs)));
             footer.Controls.Add(ButtonFor("Packs locaux", () => OpenFolder(local.Packs)));
-            shell.Controls.Add(footer);
+            shell.Controls.Add(footer, 0, 4);
+            shell.SetColumnSpan(footer, 2);
             Controls.Add(shell);
             BuildGameTab();
             BuildSettingsTab();
@@ -107,6 +125,14 @@ namespace SheepDogVR {
             status.Text = recovery ?? (String.IsNullOrWhiteSpace(local.Preferences.GameDirectory) ?
                 "Sélectionnez le dossier contenant Levels pour vérifier votre copie PC." : "Choisissez une qualité ou lancez votre partie.");
             FormClosing += (sender, args) => { if (busy) { args.Cancel = true; System.Media.SystemSounds.Beep.Play(); } };
+        }
+
+        protected override void Dispose(bool disposing) {
+            base.Dispose(disposing);
+            if (disposing) {
+                if (cover != null) cover.Dispose();
+                if (appIcon != null) appIcon.Dispose();
+            }
         }
 
         private void BuildGameTab() {
@@ -253,13 +279,18 @@ namespace SheepDogVR {
         }
 
         private void CreateShortcut() {
-            dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
             string programs = Environment.GetFolderPath(Environment.SpecialFolder.Programs);
-            dynamic shortcut = shell.CreateShortcut(Path.Combine(programs, "SheepDogVR.lnk"));
+            WriteShortcut(install, Path.Combine(programs, "SheepDogVR.lnk"));
+            status.Text = "Raccourci SheepDogVR ajouté au menu Démarrer.";
+        }
+
+        internal static void WriteShortcut(string install, string path) {
+            dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+            dynamic shortcut = shell.CreateShortcut(path);
             shortcut.TargetPath = Path.Combine(install, "SheepDogVR.exe");
             shortcut.WorkingDirectory = install;
+            shortcut.IconLocation = shortcut.TargetPath + ",0";
             shortcut.Save();
-            status.Text = "Raccourci SheepDogVR ajouté au menu Démarrer.";
         }
 
         private string GamePath() {

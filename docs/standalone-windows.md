@@ -9,6 +9,10 @@
 
 Les chemins se modifient dans le lanceur. La copie du jeu et les packs de textures n’accompagnent pas le ZIP. Les entrées, la configuration et les sauvegardes du projet restent locales.
 
+Sur un profil vierge, choisissez **Nouvelle partie**, puis un des trois emplacements vides. La nouvelle partie démarre dans le hub avec le tutoriel terminé. La porte du niveau 1 est disponible immédiatement. Si le slot est occupé, le titre demande confirmation avant de remplacer sa progression.
+
+Pour comparer avec l’ancien parcours, fermez le jeu et remplacez `SDW_VR_TITLE_NEW_GAME_FIX=1` par `SDW_VR_TITLE_NEW_GAME_FIX=0` dans `runtime/vr-defaults.txt`, sur une copie de test du dossier extrait. Remettez `1` au prochain lancement pour rétablir la correction.
+
 ## Préparer le pack Upscalé sur le PC du joueur
 
 Dans **Jouer**, choisissez le **Pack utilisé en mode Upscalées** puis **Préparer le pack…**. Le ZIP embarque l’interpréteur Python et les modules PNG nécessaires. Les atlas sont enregistrés sous `packs` dans le profil et accessibles avec **Packs locaux**. Le moteur conserve son repli par atlas vers les textures originales.
@@ -36,7 +40,7 @@ La v0.3.0 a servi de base. La campagne principale a été terminée sur Quest 3S
 
 ## Composants et licences
 
-- Le projet, SDL3, Dear ImGui, HIDAPI et IJG sont accompagnés de leurs notices dans `licenses`. Le moteur et le superviseur du paquet sont compilés sans les images d’icône ni la bannière du lanceur historique.
+- Le projet, SDL3, Dear ImGui, HIDAPI et IJG sont accompagnés de leurs notices dans `licenses`. La jaquette et l’icône fournies pour SheepDogVR sont intégrées au lanceur Windows. Le moteur et le superviseur du paquet utilisent l’icône SheepDogVR.
 - Un extrait du runtime CPython avec sa bibliothèque standard et les modules PNG de Pillow sont inclus sous `runtime/python`. Les notices PSF et Pillow, dont les dépendances natives de Pillow, se trouvent au même endroit. [Licence de Python](https://docs.python.org/3/license.html)
 - Les DLL Release `vcruntime140.dll` et `vcruntime140_1.dll` sont conservées à côté du Python embarqué. Leur redistribution relève des conditions Microsoft applicables aux composants Visual C++ redistribuables. [Conditions de redistribution des fichiers Visual C++](https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files) · [Liste REDIST Visual Studio](https://learn.microsoft.com/en-us/visualstudio/releases/2026/redistribution)
 - Le dossier `licenses/anime` décrit la provenance et les licences du binaire Anime, des poids et des bibliothèques liées. SteamVR, son chargeur OpenXR, Quest Link et le pilote de la carte graphique restent des prérequis système. Aucune licence n’est accordée sur les ressources du jeu ou les textures générées à partir de celles-ci.

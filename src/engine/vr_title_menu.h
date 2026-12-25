@@ -17,6 +17,9 @@ void VR_TitleMenu_RenderPanel(void);
 
 #ifdef __cplusplus
 }
+#ifdef SDW_ENABLE_VR
+int VR_TitleMenu_TestNewGame(const char *action, int slot);
+#endif
 #endif
 
 #endif

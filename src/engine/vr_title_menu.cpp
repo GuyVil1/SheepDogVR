@@ -26,6 +26,9 @@
 #include "../platform/options.h"
 #include "../platform/platform.h"
 #include "progress.h"
+#define SDW_INLINE_PROGRESS_SETSCENEEXITTARGET_S8
+#include "progress_inlines.h"
+#undef SDW_INLINE_PROGRESS_SETSCENEEXITTARGET_S8
 #include "screen.h"
 #include "screen_inlines.h"
 #include "text.h"
@@ -37,7 +40,7 @@
 extern "C" char *getenv(const char *name);
 
 extern u32 *g_screenLayerBase;
-extern s32 g_gameFlags;
+extern u32 g_gameFlags;
 extern s32 g_dtRawMs;
 
 namespace {
@@ -269,6 +272,20 @@ void BeginHubTransition()
     Fade_StartLevelExit(0x1000);
 }
 
+bool CreateNewGame(int slot, bool replace)
+{
+    if (EnvEnabled("SDW_VR_TITLE_NEW_GAME_FIX", true)) {
+        // Prepare the same initial record as Level Select before Lvl-01.
+        // Loading just the saved record keeps the live title scene and card open
+        // until the regular title-to-hub transition takes over.
+        Progress prepared = *g_pProgress;
+        Progress_VrPrepareLevel(prepared, SCENE_LVL_01, slot);
+        return MCard_WritePreparedSlot(slot, replace, &prepared) && MCard_TitleLoadSlot(slot);
+    }
+    return replace && EnvEnabled("SDW_VR_TITLE_OVERWRITE_FIX", false)
+        ? MCard_TitleOverwriteSlot(slot) : MCard_TitleCreateSlot(slot);
+}
+
 void HandleMain(bool up, bool down, bool accept, bool cancel)
 {
     if (up && s_selection > 0) --s_selection;
@@ -316,7 +333,7 @@ void HandleSlots(bool up, bool down, bool accept, bool cancel, bool load)
     if (s_slotStates[s_pendingSlot]) {
         s_mode = TITLE_NEW_CONFIRM;
         s_selection = 0;
-    } else if (MCard_TitleCreateSlot(s_pendingSlot)) {
+    } else if (CreateNewGame(s_pendingSlot, false)) {
         s_slotsDirty = 1;
         BeginHubTransition();
     }
@@ -348,9 +365,7 @@ void HandleConfirm(bool up, bool down, bool accept, bool cancel)
         return;
     }
     if (accept && s_selection == 0) {
-        const bool overwriteFix = EnvEnabled("SDW_VR_TITLE_OVERWRITE_FIX", false);
-        const bool created = overwriteFix ? MCard_TitleOverwriteSlot(s_pendingSlot) : MCard_TitleCreateSlot(s_pendingSlot);
-        if (created) {
+        if (CreateNewGame(s_pendingSlot, true)) {
             s_slotsDirty = 1;
             BeginHubTransition();
         }
@@ -485,6 +500,55 @@ extern "C" void VR_TitleMenu_RenderPanel(void)
     g_pPolyBin->Flush();
     g_pCurFont = previousFont;
     VR_SetHistoricalPanelCapture(VR_UI_NONE);
+}
+
+int VR_TitleMenu_TestNewGame(const char *action, int slot)
+{
+    if (!s_enabled || s_mode != TITLE_MAIN || g_pProgress->currentLevel != SCENE_WHEEL || slot < 0 || slot >= 3)
+        return 0;
+    const bool load = !strcmp(action, "load");
+    HandleMain(false, load, true, false);
+    for (int i = 0; i < slot; ++i)
+        HandleSlots(false, true, false, false, load);
+    const bool occupied = MCard_TitleSlotState(slot);
+    if (!strcmp(action, "cancel-empty")) {
+        HandleSlots(false, false, false, true, false);
+        return !occupied && s_mode == TITLE_MAIN && !(g_gameFlags & GF_FADE_EXIT);
+    }
+    HandleSlots(false, false, true, false, load);
+    if (!strcmp(action, "legacy"))
+        return !occupied && s_mode == TITLE_NEW_SLOT && !(g_gameFlags & GF_FADE_EXIT);
+    if (!load && occupied) {
+        if (s_mode != TITLE_NEW_CONFIRM)
+            return 0;
+        const bool refuse = !strcmp(action, "refuse");
+        const bool cancel = !strcmp(action, "cancel-overwrite");
+        HandleConfirm(false, refuse, !cancel, cancel);
+        if (refuse || cancel)
+            return s_mode == TITLE_NEW_SLOT && s_selection == slot && !(g_gameFlags & GF_FADE_EXIT);
+    }
+    if (!(g_gameFlags & GF_FADE_EXIT) || g_pProgress->currentLevel != SCENE_WHEEL ||
+        !g_pProgress->runtimeBits.cardOpen || !g_pProgress->runtimeBits.saveSlotValid ||
+        g_pProgress->saveSlot != slot || !g_pProgress->IsLevelDone(SCENE_LVL_00) ||
+        g_pProgress->IsLevelDone(SCENE_LVL_01) || g_pProgress->sheepToCatch != 16 ||
+        g_pProgress->slotIcon != SCENE_LVL_00 || g_pProgress->bonusCount || g_pProgress->bonusPoints)
+        return 0;
+    g_pProgress->Level_FinishScene(1); // Same scene dispatch as the end of the fade.
+    const auto loaded = [](int scene) {
+        return g_pProgress->currentLevel == scene &&
+               (g_gameFlags & GF_LEVEL_LOADED_A) && (g_gameFlags & GF_LEVEL_LOADED_B);
+    };
+    if (!loaded(SCENE_HUB))
+        return 0;
+    g_pProgress->SetSceneExitTarget(SCENE_LVL_01); // The target selected by the first door.
+    g_pProgress->Level_FinishScene(1);
+    if (!loaded(SCENE_LVL_01))
+        return 0;
+    g_pProgress->Level_FinishScene(0);
+    if (!loaded(SCENE_HUB))
+        return 0;
+    g_pProgress->Level_FinishScene(0);
+    return loaded(SCENE_WHEEL);
 }
 
 #else

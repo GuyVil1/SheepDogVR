@@ -12,6 +12,7 @@ Le paquet Windows embarque les outils de génération. Le mode Anime utilise un 
 
 - [Guide Windows](docs/standalone-windows.md)
 - [Compiler le code et préparer un paquet](BUILDING.md)
+- [Provenance du paquet v0.3.4](docs/release-provenance-v0.3.4.md)
 - [Provenance du paquet v0.3.3](docs/release-provenance-v0.3.3.md)
 - [Licences et notices](NOTICE.md)
 

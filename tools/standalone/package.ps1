@@ -7,7 +7,7 @@ param(
     [Parameter(Mandatory = $true)][string] $AnimeWindowsArchive,
     [Parameter(Mandatory = $true)][string] $AnimeModelArchive,
     [Parameter(Mandatory = $true)][string] $OpenMpDll,
-    [ValidatePattern('^v\d+\.\d+\.\d+$')][string] $Version = 'v0.3.3'
+    [ValidatePattern('^v\d+\.\d+\.\d+$')][string] $Version = 'v0.3.4'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -37,7 +37,11 @@ New-Item -ItemType Directory -Path $worker, $licenses -Force | Out-Null
 $references = @('System.Windows.Forms.dll', 'System.Drawing.dll', 'System.Web.Extensions.dll', 'System.Net.Http.dll',
     'System.IO.Compression.dll', 'System.IO.Compression.FileSystem.dll', 'Microsoft.CSharp.dll') | ForEach-Object { "/r:$_" }
 $source = @('SheepDogVR.cs', 'LocalGame.cs', 'Releases.cs') | ForEach-Object { Join-Path $PSScriptRoot $_ }
-& $Csc /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 ("/out:" + (Join-Path $stage 'SheepDogVR.exe')) @references @source
+$branding = Join-Path $repo 'assets/branding'
+$icon = Join-Path $branding 'sheepdogvr.ico'
+$cover = Join-Path $branding 'sheepdogvr-cover.png'
+& $Csc /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 ("/out:" + (Join-Path $stage 'SheepDogVR.exe')) `
+    ("/win32icon:$icon") ("/resource:$cover,SheepDogVR.cover") @references @source
 if ($LASTEXITCODE) { throw 'Compilation du lanceur SheepDogVR impossible' }
 
 Copy-Item -LiteralPath $engine, $supervisor, (Join-Path $PSScriptRoot 'vr-defaults.txt') -Destination $runtime
