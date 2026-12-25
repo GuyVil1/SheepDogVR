@@ -7,4 +7,9 @@
 void Sfx_CreateVertexBuffers(u32 count);
 void Sfx_InitSpriteSheets();
 
+#ifdef SDW_ENABLE_VR
+class ParticleEmitter;
+void Sfx_CapturePerfumeBillboards(const ParticleEmitter &emitter);
+#endif
+
 #endif

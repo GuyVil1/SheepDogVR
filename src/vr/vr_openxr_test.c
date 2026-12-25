@@ -1621,6 +1621,11 @@ int VR_GetTouchControlState(int axes[5], unsigned char *buttons, int buttonCount
     const int gadgetHeld = !reading && gadgetEnabled && touch_left_trigger_held;
     if (!touch_controls_enabled() || !touch_available || !axes || !buttons || buttonCount <= 0)
         return 0;
+    if (VR_IsSamCaptureTvActive()) {
+        SDL_memset(axes, 0, sizeof(touch_axes));
+        SDL_memset(buttons, 0, (size_t)buttonCount);
+        return 1;
+    }
     static int previousDefuse;
     static unsigned blockedDefuseFaces;
     static int previousSwimDive;

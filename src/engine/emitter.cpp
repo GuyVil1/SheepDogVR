@@ -160,6 +160,7 @@ enum TexStage { TEX_STAGE_0 };
 #include "fixed_math.h"
 #include "load_warmeshes.h"
 #include "draw2d.h"
+#include "emitter.h"
 #include "screen.h"
 #include "scenaric.h"
 s32 Rand_Bounded(s32 bound);
@@ -253,6 +254,31 @@ extern s32 g_dtMs;
 /* the 11 effect sprite sheets (stride 0x34), loaded by Sfx_InitSpriteSheets from s_effectSheetRes. Today's name
  * elsewhere: g_spriteSheets. */
 static AnimSprite s_spriteSheets[11];
+
+#ifdef SDW_ENABLE_VR
+void Sfx_CapturePerfumeBillboards(const ParticleEmitter &emitter)
+{
+    constexpr unsigned perfumeSheet = 3; // IFLFUMEE, see s_effectSheetRes.
+    if (emitter.sheetIndex != perfumeSheet)
+        return;
+    const AnimSprite &sprite = s_spriteSheets[perfumeSheet];
+    for (unsigned i = 0; i < emitter.count; ++i) {
+        const Particle &particle = emitter.particles[i];
+        if (!particle.alive || particle.frame >= sprite.frameCount)
+            continue;
+        const SpriteFrame &frame = sprite.frames[particle.frame];
+        const float u0 = Tex_CornerUV(0, sprite.width, frame.u);
+        const float u1 = Tex_CornerUV(sprite.width, sprite.width, frame.u);
+        const float v0 = Tex_CornerUV(0, sprite.height, frame.v);
+        const float v1 = Tex_CornerUV(sprite.height, sprite.height, frame.v);
+        const float uv[] = {u0, v0, u1, v0, u1, v1, u0, v1};
+        const Vec3f &position = emitter.slotPool[i];
+        const float center[] = {position.x, position.y, position.z};
+        VR_CapturePerfumeBillboard(center, particle.size * 0.5f, uv,
+                                  particle.grey * 0x010101u, frame.texPage);
+    }
+}
+#endif
 
 /* ---- the particle vertex buffers ---- */
 RenderPoly g_particlePoly;                   /* the one polygon every flat particle is pushed through */

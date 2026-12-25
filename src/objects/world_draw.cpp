@@ -1033,6 +1033,17 @@ static unsigned g_vrRigidMailboxInstances;
 static unsigned g_vrRigidTraceFrame;
 static unsigned g_vrDynamicTriangleCapacity;
 static int g_vrDynamicCollectionActive;
+#ifdef SDW_ENABLE_VR
+struct PerfumeBillboard {
+    float center[3];
+    float halfSize;
+    float uv[8];
+    unsigned color, texturePage;
+};
+static PerfumeBillboard *s_perfumeBillboards;
+static unsigned s_perfumeBillboardCount;
+static unsigned s_perfumeBillboardCapacity;
+#endif
 static unsigned g_vrVisibilityCandidates;
 static unsigned g_vrVisibilityScriptHidden;
 static unsigned g_vrVisibilityTraceFrame;
@@ -1292,6 +1303,9 @@ extern "C" void VR_FpsDiagnosticRecordModel(const float *worldMatrix)
 
 extern "C" void VR_BeginDynamicCollection(void)
 {
+#ifdef SDW_ENABLE_VR
+    s_perfumeBillboardCount = 0;
+#endif
     const char *enabled = getenv("SDW_VR_NATIVE_DYNAMIC");
     const unsigned previousDynamicTriangles = g_vrDynamicTriangleCount;
     const unsigned previousRalphInstances = g_vrRalphInstances;
@@ -1351,14 +1365,9 @@ extern "C" void VR_CaptureLightSpotTriangle(const float *p0, const float *p1, co
 }
 
 #ifdef SDW_ENABLE_VR
-extern "C" void VR_CaptureGroundParticle(const float *corners, const float *uv, unsigned color, unsigned texturePage,
-                                         unsigned effect)
+static void CaptureDynamicQuad(const float *corners, const float *uv, unsigned color, unsigned texturePage,
+                               unsigned flags)
 {
-    const bool footprint = effect == VR_TRIANGLE_SNOW_FOOTPRINT;
-    if (!g_vrDynamicCollectionActive || (!footprint && effect != VR_TRIANGLE_MINE_RING) ||
-        !(VR_GetTexturePageStateFlags(texturePage) & (footprint ? RSF_BLEND_ALPHA : RSF_BLEND_ADD)) ||
-        !VR_GetTexturePageSurface(texturePage))
-        return;
     if (g_vrDynamicTriangleCapacity - g_vrDynamicTriangleCount < 2) {
         const unsigned capacity = g_vrDynamicTriangleCapacity ? g_vrDynamicTriangleCapacity * 2 : 2048;
         auto *grown = (VRWorldTriangle *)realloc(g_vrDynamicTriangles, capacity * sizeof(VRWorldTriangle));
@@ -1373,8 +1382,7 @@ extern "C" void VR_CaptureGroundParticle(const float *corners, const float *uv, 
         auto &out = g_vrDynamicTriangles[g_vrDynamicTriangleCount++];
         out.texturePage = texturePage;
         out.materialType = RPOLY_TEXTURED_BASE + texturePage;
-        out.flags = effect | (footprint ? VR_TRIANGLE_WORLD_SORTED_ALPHA :
-                              VR_TRIANGLE_WORLD_ADD | VR_TRIANGLE_CAMPAIGN_SORTED);
+        out.flags = flags;
         out.sourceId = 0;
         for (unsigned i = 0; i < 3; ++i) {
             memcpy(out.positions + i * 3, corners + face[i] * 3, 3 * sizeof(float));
@@ -1382,6 +1390,62 @@ extern "C" void VR_CaptureGroundParticle(const float *corners, const float *uv, 
             out.colors[i] = color;
         }
     }
+}
+
+extern "C" void VR_CaptureGroundParticle(const float *corners, const float *uv, unsigned color, unsigned texturePage,
+                                         unsigned effect)
+{
+    const bool footprint = effect == VR_TRIANGLE_SNOW_FOOTPRINT;
+    if (!g_vrDynamicCollectionActive || (!footprint && effect != VR_TRIANGLE_MINE_RING) ||
+        !(VR_GetTexturePageStateFlags(texturePage) & (footprint ? RSF_BLEND_ALPHA : RSF_BLEND_ADD)) ||
+        !VR_GetTexturePageSurface(texturePage))
+        return;
+    CaptureDynamicQuad(corners, uv, color, texturePage,
+                       effect | (footprint ? VR_TRIANGLE_WORLD_SORTED_ALPHA :
+                                 VR_TRIANGLE_WORLD_ADD | VR_TRIANGLE_CAMPAIGN_SORTED));
+}
+
+extern "C" void VR_CapturePerfumeBillboard(const float *center, float halfSize, const float *uv, unsigned color,
+                                          unsigned texturePage)
+{
+    if (!g_vrDynamicCollectionActive || !(VR_GetTexturePageStateFlags(texturePage) & RSF_BLEND_ALPHA) ||
+        !VR_GetTexturePageSurface(texturePage))
+        return;
+    if (s_perfumeBillboardCount == s_perfumeBillboardCapacity) {
+        const unsigned capacity = s_perfumeBillboardCapacity ? s_perfumeBillboardCapacity * 2 : 32;
+        auto *grown = (PerfumeBillboard *)realloc(s_perfumeBillboards, capacity * sizeof(PerfumeBillboard));
+        if (!grown)
+            return;
+        s_perfumeBillboards = grown;
+        s_perfumeBillboardCapacity = capacity;
+    }
+    auto &billboard = s_perfumeBillboards[s_perfumeBillboardCount++];
+    memcpy(billboard.center, center, sizeof(billboard.center));
+    memcpy(billboard.uv, uv, sizeof(billboard.uv));
+    billboard.halfSize = halfSize;
+    billboard.color = color;
+    billboard.texturePage = texturePage;
+}
+
+extern "C" unsigned VR_GetPerfumeBillboardCount(void)
+{
+    return s_perfumeBillboardCount;
+}
+
+extern "C" void VR_BuildPerfumeBillboards(const float *right, const float *up)
+{
+    static const float offsets[4][2] = {{-1, 1}, {1, 1}, {1, -1}, {-1, -1}};
+    for (unsigned i = 0; i < s_perfumeBillboardCount; ++i) {
+        const auto &billboard = s_perfumeBillboards[i];
+        float corners[4][3];
+        for (unsigned corner = 0; corner < 4; ++corner)
+            for (unsigned axis = 0; axis < 3; ++axis)
+                corners[corner][axis] = billboard.center[axis] + billboard.halfSize *
+                    (offsets[corner][0] * right[axis] + offsets[corner][1] * up[axis]);
+        CaptureDynamicQuad(corners[0], billboard.uv, billboard.color, billboard.texturePage,
+                           VR_TRIANGLE_PERFUME_SMOKE | VR_TRIANGLE_WORLD_SORTED_ALPHA);
+    }
+    s_perfumeBillboardCount = 0;
 }
 #endif
 

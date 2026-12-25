@@ -35,6 +35,7 @@ void VR_GameEndFrameNoRender(void);
 void VR_GameShutdown(void);
 int VR_GameIsActive(void);
 int VR_TestGameplayGpu(void);
+int VR_TestPerfumeGpu(const float *center);
 /* Optional XrCompositionLayerQuad path. The renderer acquires and fills the
  * dedicated color target, then submits it before VR_GameEndFrame(). */
 int VR_CompositionQuadAvailable(void);
@@ -51,6 +52,9 @@ int VR_IsFirstPersonActive(void);
 int VR_ShouldSkipHubReturnSummary(int level);
 void VR_SetCinematicRenderActive(int active);
 int VR_IsCinematicRenderActive(void);
+void VR_BeginSamCaptureTv(void);
+int VR_EndSamCaptureTv(void);
+int VR_IsSamCaptureTvActive(void);
 /* True while the original pause/paused menu owns the game state. The native
  * VR renderer uses this only to present the already-recorded 2D menu on its
  * floating panel; menu navigation and persistence remain historical. */
@@ -131,6 +135,7 @@ typedef struct VRWorldTriangle {
 #define VR_TRIANGLE_CAMPAIGN_SORTED 32768u
 #define VR_TRIANGLE_MINE_RING 65536u
 #define VR_TRIANGLE_SNOW_FOOTPRINT 131072u
+#define VR_TRIANGLE_PERFUME_SMOKE 262144u
 int VR_CopyStaticWorldTriangles(unsigned ordinal, VRWorldTriangle *triangles, unsigned capacity,
                                 unsigned *triangleCount);
 unsigned long long VR_GetStaticWorldSignature(void);
@@ -149,6 +154,10 @@ void VR_BeginAnimatedInstance(void *mesh, unsigned vertexCount, int isRalph, uns
 void VR_CaptureRigidInstance(void *instance, const float *worldMatrix);
 void VR_CaptureGroundParticle(const float *corners, const float *uv, unsigned color, unsigned texturePage,
                               unsigned effect);
+void VR_CapturePerfumeBillboard(const float *center, float halfSize, const float *uv, unsigned color,
+                              unsigned texturePage);
+unsigned VR_GetPerfumeBillboardCount(void);
+void VR_BuildPerfumeBillboards(const float *right, const float *up);
 /* Collect one LightSpot cone face for the native VR world path. The historical
  * renderer submits these faces as transformed RenderPoly data, which is not
  * retained when native-world rendering replaces the historical draw list. */

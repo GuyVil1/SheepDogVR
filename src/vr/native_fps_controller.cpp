@@ -25,6 +25,7 @@ static float FpsSetting(const char *name, float fallback)
 
 extern "C" void VR_NativeFpsResetForScene(int scene)
 {
+    VR_EndSamCaptureTv();
     s_fpsScene = scene;
     /* A scene load creates a new Wolf instance with an authoritative historical
      * facing. Re-read it on the next simulation frame instead of carrying the
@@ -182,7 +183,7 @@ extern "C" int VR_NativeFpsGetScene(void)
 
 extern "C" void VR_NativeFpsBeginFrame(void)
 {
-    if (!VR_IsFirstPersonActive())
+    if (!VR_IsFirstPersonActive() || VR_IsSamCaptureTvActive())
         return;
 
     static Uint64 lastTicks;

@@ -41,6 +41,7 @@ extern "C" bool SDW_D3D12_SetXrImageSampling(SDL_GPUCommandBuffer *cmd, SDL_GPUT
 #endif
 static float s_nativeGameplayYawForInput;
 static int s_cinematicRenderActive;
+static bool s_samCaptureTvActive;
 static int s_historicalPanelCapture;
 
 extern "C" int VR_IsGadgetPanelIsolationEnabled(void)
@@ -72,7 +73,7 @@ extern "C" float VR_GetGameplayRigYaw(void)
 
 extern "C" void VR_ApplyGameplayBodyYaw(void)
 {
-    if (!VR_IsFirstPersonActive())
+    if (!VR_IsFirstPersonActive() || VR_IsSamCaptureTvActive())
         return;
     float before = 0.0f;
     VR_GetWolfYaw(&before);
@@ -121,6 +122,35 @@ extern "C" void VR_SetCinematicRenderActive(int active)
 extern "C" int VR_IsCinematicRenderActive(void)
 {
     return s_cinematicRenderActive;
+}
+
+extern "C" void VR_BeginSamCaptureTv(void)
+{
+    const char *enabled = SDL_getenv("SDW_VR_SAM_CAPTURE_TV");
+    const char *test = SDL_getenv("SDW_VR_OPTIONS_SELF_TEST");
+    const bool offHeadsetTest = test && SDL_strcmp(test, "sam-capture") == 0;
+    const char *crt = SDL_getenv("SDW_VR_CRT_RENDERER");
+    const char *quad = SDL_getenv("SDW_VR_CRT_COMPOSITION_LAYER");
+    if (!s_samCaptureTvActive && g_options.vr && (VR_IsFirstPersonActive() || offHeadsetTest) &&
+        enabled && SDL_strcmp(enabled, "1") == 0 && !Options_VrSamNeutralized() &&
+        ((!crt || crt[0] != '0') || (quad && quad[0] == '1' && VR_CompositionQuadAvailable()))) {
+        s_samCaptureTvActive = true;
+        Platform_Log("SheepDogVR Sam capture TV: start");
+    }
+}
+
+extern "C" int VR_EndSamCaptureTv(void)
+{
+    if (!s_samCaptureTvActive)
+        return 0;
+    s_samCaptureTvActive = false;
+    Platform_Log("SheepDogVR Sam capture TV: end");
+    return 1;
+}
+
+extern "C" int VR_IsSamCaptureTvActive(void)
+{
+    return s_samCaptureTvActive;
 }
 #endif
 
@@ -880,7 +910,7 @@ public:
     Sdl3SourceVertex *ProcessedSource(const void *data, u32 index);
     void NoteProcessedRange() { vrProcessedRanges++; }
     u32 VrProcessedRanges() const { return vrProcessedRanges; }
-    bool TestVrGameplayGpu();
+    bool TestVrGameplayGpu(const float *perfumeCenter = nullptr);
 #endif
 
 private:
@@ -1101,6 +1131,7 @@ private:
     float vrCinematicAnchor[16];
     int vrCinematicAnchorValid;
     int vrCinematicWasActive;
+    bool vrSamCaptureTvWasActive;
     int vrCinematicFrameReady;
     int vrCinematicHistoricalFrameReady;
     Uint64 vrCinematicHistoricalFrameNumber;
@@ -1279,6 +1310,7 @@ Sdl3RenderDevice::Sdl3RenderDevice(SDL_GPUDevice *gpu, SDL_Window *window, u32 w
     SDL_zeroa(vrCinematicAnchor);
     vrCinematicAnchorValid = 0;
     vrCinematicWasActive = 0;
+    vrSamCaptureTvWasActive = false;
     vrCinematicFrameReady = 0;
     vrCinematicHistoricalFrameReady = 0;
     vrCinematicHistoricalFrameNumber = 0;
@@ -3255,6 +3287,7 @@ int Sdl3RenderDevice::ResetNativeWorld()
     nativeGameplayRecenterHeld = 0;
     vrCinematicAnchorValid = 0;
     vrCinematicWasActive = 0;
+    vrSamCaptureTvWasActive = false;
     vrCinematicFrameReady = 0;
     vrCinematicPresentationFallback = 0;
     return 1;
@@ -3823,7 +3856,7 @@ int Sdl3RenderDevice::PrepareNativeDynamicGeometry()
             (VR_TRIANGLE_HUB_SPRITE | VR_TRIANGLE_CAVE_LIGHT | VR_TRIANGLE_CAVE_LIGHT_ADD |
              VR_TRIANGLE_CULLED_CUTOUT | VR_TRIANGLE_WORLD_ADD | VR_TRIANGLE_WORLD_CULLED_ADD |
              VR_TRIANGLE_WORLD_SORTED_ALPHA | VR_TRIANGLE_CAMPAIGN_SORTED | VR_TRIANGLE_MINE_RING |
-             VR_TRIANGLE_SNOW_FOOTPRINT);
+             VR_TRIANGLE_SNOW_FOOTPRINT | VR_TRIANGLE_PERFUME_SMOKE);
         if (!nativeDynamicBatchCount || nativeDynamicBatches[nativeDynamicBatchCount - 1].texturePage != page ||
             nativeDynamicBatches[nativeDynamicBatchCount - 1].batchFlags != batchFlags) {
             if (nativeDynamicBatchCount == nativeDynamicBatchCapacity) {
@@ -4143,9 +4176,9 @@ int Sdl3RenderDevice::DrawNativeWorld(SDL_GPUCommandBuffer *cmd, const float *vi
                 pipeline = (batch.batchFlags & VR_TRIANGLE_WORLD_ADD) ? vr3dAddPipeline : vr3dAlphaPipeline;
             if ((batch.batchFlags & VR_TRIANGLE_WORLD_CULLED_ADD) && vr3dCulledAddPipeline)
                 pipeline = vr3dCulledAddPipeline;
-            // Footprints are ground quads, with no duplicated reverse faces to cull.
+            // These particles are single quads, with no duplicated reverse faces to cull.
             if ((batch.batchFlags & VR_TRIANGLE_WORLD_SORTED_ALPHA) &&
-                !(batch.batchFlags & VR_TRIANGLE_SNOW_FOOTPRINT) && vr3dCulledAlphaPipeline)
+                !(batch.batchFlags & (VR_TRIANGLE_SNOW_FOOTPRINT | VR_TRIANGLE_PERFUME_SMOKE)) && vr3dCulledAlphaPipeline)
                 pipeline = vr3dCulledAlphaPipeline;
             SDL_BindGPUGraphicsPipeline(pass, pipeline);
             sampler.texture = texture->gpu;
@@ -5018,7 +5051,7 @@ void Sdl3RenderDevice::Flush()
      * passes such as the sky/depth clear and produce a black or incomplete TV.
      * With CRT and capture both disabled, keep the original target path and
      * do not allocate or route anything through the cinematic target. */
-    if (VR_IsCinematicRenderActive() && cinematicPresentationEnabled) {
+    if ((VR_IsCinematicRenderActive() || VR_IsSamCaptureTvActive()) && cinematicPresentationEnabled) {
         if (!EnsureVrCinematicTargets()) {
             SDL_Log("SheepDogVR cinematic: historical target unavailable: %s", SDL_GetError());
         } else {
@@ -6437,7 +6470,7 @@ int Sdl3RenderDevice::MirrorVrEye(SDL_GPUCommandBuffer *cmd, SDL_GPUTexture *sou
     return 1;
 }
 
-bool Sdl3RenderDevice::TestVrGameplayGpu()
+bool Sdl3RenderDevice::TestVrGameplayGpu(const float *perfumeCenter)
 {
     constexpr u32 eyeWidth = 2900, eyeHeight = 3104;
     constexpr u32 mirrorSize = 32;
@@ -6461,7 +6494,7 @@ bool Sdl3RenderDevice::TestVrGameplayGpu()
     info.format = desktopFormat;
     info.usage = SDL_GPU_TEXTUREUSAGE_COLOR_TARGET;
     SDL_GPUTexture *mirror = SDL_CreateGPUTexture(gpu, &info);
-    const SDL_GPUTransferBufferCreateInfo readbackInfo = {SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD, 256, 0};
+    const SDL_GPUTransferBufferCreateInfo readbackInfo = {SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD, 4096, 0};
     SDL_GPUTransferBuffer *readback = SDL_CreateGPUTransferBuffer(gpu, &readbackInfo);
     vrDesktopMirrorPipeline = CreateVrCompositionPipeline(desktopFormat);
 
@@ -6479,6 +6512,66 @@ bool Sdl3RenderDevice::TestVrGameplayGpu()
         float view[16];
         PrepareNativeFirstPersonRig(view, false);
         const float projection[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1.00001f, -1, 0, 0, -0.05f, 0};
+        if (perfumeCenter) {
+            // Read the same region before and after submitting real perfume triangles.
+            // Both synthetic eyes share a billboard plane and keep their own view offsets.
+            u8 before[2][16 * 16 * 4], after[16 * 16 * 4];
+            const auto renderEye = [&](u32 index, u8 *pixels) {
+                SDL_zeroa(view);
+                view[0] = view[5] = view[10] = view[15] = 1.0f;
+                view[12] = nativeWorldOrigin[0] - perfumeCenter[0] + (index ? 5.0f : -5.0f);
+                view[13] = perfumeCenter[1] - nativeWorldOrigin[1];
+                view[14] = perfumeCenter[2] - nativeWorldOrigin[2] - 96.0f;
+                auto *cmd = SDL_AcquireGPUCommandBuffer(gpu);
+                if (!cmd)
+                    return false;
+                if (!DrawNativeWorld(cmd, view, projection, eye, eyeDepth, eyeWidth, eyeHeight)) {
+                    SDL_CancelGPUCommandBuffer(cmd);
+                    return false;
+                }
+                auto *copy = SDL_BeginGPUCopyPass(cmd);
+                if (!copy) {
+                    SDL_CancelGPUCommandBuffer(cmd);
+                    return false;
+                }
+                SDL_GPUTextureRegion region = {};
+                region.texture = eye;
+                region.x = eyeWidth / 2 - 8;
+                region.y = eyeHeight / 2 - 8;
+                region.w = region.h = 16;
+                region.d = 1;
+                const SDL_GPUTextureTransferInfo transfer = {readback, 0, 64, 16};
+                SDL_DownloadFromGPUTexture(copy, &region, &transfer);
+                SDL_EndGPUCopyPass(copy);
+                if (!SDL_SubmitGPUCommandBuffer(cmd) || !SDL_WaitForGPUIdle(gpu))
+                    return false;
+                const auto *mapped = static_cast<const u8 *>(SDL_MapGPUTransferBuffer(gpu, readback, false));
+                if (!mapped)
+                    return false;
+                for (u32 row = 0; row < 16; ++row)
+                    SDL_memcpy(pixels + row * 64, mapped + row * 256, 64);
+                SDL_UnmapGPUTransferBuffer(gpu, readback);
+                return true;
+            };
+            if (!VR_GetPerfumeBillboardCount() || !PrepareNativeDynamicGeometry() ||
+                !renderEye(0, before[0]) || !renderEye(1, before[1]))
+                return false;
+            const float right[] = {1, 0, 0}, up[] = {0, -1, 0};
+            VR_BuildPerfumeBillboards(right, up);
+            if (!PrepareNativeDynamicGeometry())
+                return false;
+            for (u32 index = 0; index < 2; ++index) {
+                if (!renderEye(index, after))
+                    return false;
+                bool rgbChanged = false;
+                for (u32 pixel = 0; pixel < sizeof(after); pixel += 4)
+                    rgbChanged |= SDL_memcmp(before[index] + pixel, after + pixel, 3) != 0;
+                if (!rgbChanged)
+                    return false;
+            }
+            SDL_Log("SheepDogVR perfume GPU test: two eye readbacks differ with smoke HD=%d", Options_VrActiveHd());
+            return true;
+        }
         for (u32 frame = 0; frame < 8; ++frame) {
             SDL_GPUCommandBuffer *cmd = SDL_AcquireGPUCommandBuffer(gpu);
             if (!cmd)
@@ -6545,6 +6638,11 @@ bool Sdl3RenderDevice::TestVrGameplayGpu()
 extern "C" int VR_TestGameplayGpu(void)
 {
     return g_renderDevice && static_cast<Sdl3RenderDevice *>(g_renderDevice)->TestVrGameplayGpu();
+}
+
+extern "C" int VR_TestPerfumeGpu(const float *center)
+{
+    return center && g_renderDevice && static_cast<Sdl3RenderDevice *>(g_renderDevice)->TestVrGameplayGpu(center);
 }
 
 void Sdl3RenderDevice::RestoreStereoBatch()
@@ -6653,6 +6751,12 @@ long Sdl3RenderDevice::PresentVR()
     if (compositionLayerRequestedByConfig && VR_CompositionQuadAvailable())
         crtEnabled = 0;
     cinematicPresentationEnabled = compositionLayerRequestedByConfig || crtEnabled || cinematicCaptureEnabled;
+    const bool samCaptureTv = VR_IsSamCaptureTvActive();
+    const bool historicalTv = staticCrtTest || Cine_IsActiveBridge() || samCaptureTv;
+    // Capture also ends with ordinary world and fade draws. Submit their last
+    // batch to the historical target before either TV presentation samples it.
+    if (samCaptureTv && cinematicPresentationEnabled && (vertexCount || drawCount || clearColor || clearDepth))
+        Flush();
 
     /* Cine::Stop() can run during the simulation update, after the final
      * historical submission but before this PresentVR() call.  Rebuilding the
@@ -6664,9 +6768,9 @@ long Sdl3RenderDevice::PresentVR()
                                         SDL_getenv("SDW_VR_CINEMATIC_HANDOFF_QUIESCE")[0] == '1';
     int cinematicHandoffThisFrame = 0;
     const bool hdUploads = Sdl3_VrHdUploadsEnabled();
-    if (cinematicHandoffQuiesce || hdUploads) {
+    if (cinematicHandoffQuiesce || hdUploads || vrSamCaptureTvWasActive) {
         const int cinematicActiveBeforeNativeRebuild =
-            nativeWorld && cinematicPresentationEnabled && (staticCrtTest || Cine_IsActiveBridge());
+            nativeWorld && cinematicPresentationEnabled && historicalTv;
         cinematicHandoffThisFrame = cinematicWasActiveBeforeFrame &&
                                     !cinematicActiveBeforeNativeRebuild;
         if (cinematicHandoffThisFrame) {
@@ -6675,7 +6779,7 @@ long Sdl3RenderDevice::PresentVR()
             transitionBlackout = 1;
             // GPU idle only covers submitted work. The last historical Flush may
             // still be in the retained command buffer when Cine::Stop runs.
-            if (hdUploads && commands) {
+            if ((hdUploads || vrSamCaptureTvWasActive) && commands) {
                 if (!SDL_SubmitGPUCommandBuffer(commands))
                     vrGpuFaulted = 1;
                 commands = 0;
@@ -6692,7 +6796,7 @@ long Sdl3RenderDevice::PresentVR()
     }
 
     const int isolationRequestedThisFrame = isolateNativeDuringCinematic && compositionLayerRequestedByConfig &&
-                                            (staticCrtTest || Cine_IsActiveBridge());
+                                            historicalTv;
 
     if (nativeWorld && !transitionBlackout && !cinematicHandoffThisFrame && !isolationRequestedThisFrame) {
         unsigned long long signature = VR_GetStaticWorldSignature();
@@ -6739,16 +6843,6 @@ long Sdl3RenderDevice::PresentVR()
         SDL_Log("SheepDogVR native world: textured material geometry unavailable: %s", SDL_GetError());
         vrGpuFaulted = 1;
     }
-    if (nativeWorld && !transitionBlackout && !cinematicHandoffThisFrame && !isolationRequestedThisFrame && !vrGpuFaulted &&
-        nativeWorldReady && SDL_getenv("SDW_VR_NATIVE_DYNAMIC") &&
-        SDL_getenv("SDW_VR_NATIVE_DYNAMIC")[0] == '1' && !PrepareNativeDynamicGeometry()) {
-        SDL_Log("SheepDogVR native world: dynamic geometry unavailable: %s", SDL_GetError());
-        vrGpuFaulted = 1;
-    }
-    if (vrGpuFaulted && !vrGpuFaultLogged) {
-        vrGpuFaultLogged = 1;
-        SDL_Log("SheepDogVR VR: GPU rendering suspended after a resource/command failure; restart required");
-    }
     if (nativeWorld) {
         const char *nativeMode = SDL_getenv("SDW_VR_NATIVE_MODE");
         const int uiType = VR_GetHistoricalUiType();
@@ -6760,17 +6854,37 @@ long Sdl3RenderDevice::PresentVR()
         else if (nativeMode && SDL_strcmp(nativeMode, "firstperson") == 0)
             PrepareNativeFirstPersonRig(nativeRigView,
                                         !transitionBlackout && !cinematicHandoffThisFrame &&
-                                        !staticCrtTest && !Cine_IsActiveBridge() &&
+                                        !historicalTv &&
                                         (uiType == VR_UI_NONE || uiType == VR_UI_MINE_GAUGE));
         else
             PrepareNativeGameplayRig(nativeRigView);
+    }
+    if (nativeWorld && !transitionBlackout && !cinematicHandoffThisFrame && !isolationRequestedThisFrame && !vrGpuFaulted &&
+        nativeWorldReady && SDL_getenv("SDW_VR_NATIVE_DYNAMIC") && SDL_getenv("SDW_VR_NATIVE_DYNAMIC")[0] == '1') {
+        if (!historicalTv && nativeWorldMaterialsReady && VR_GetPerfumeBillboardCount()) {
+            float centerPose[16];
+            if (Sdl3_BuildVrUiAnchor(nativeRigView, eye, eyeCount, centerPose)) {
+                // Use both eyes' shared rotation and return to historical X/Y/Z for capture.
+                const float right[] = {centerPose[0], -centerPose[1], -centerPose[2]};
+                const float up[] = {centerPose[4], -centerPose[5], -centerPose[6]};
+                VR_BuildPerfumeBillboards(right, up);
+            }
+        }
+        if (!PrepareNativeDynamicGeometry()) {
+            SDL_Log("SheepDogVR native world: dynamic geometry unavailable: %s", SDL_GetError());
+            vrGpuFaulted = 1;
+        }
+    }
+    if (vrGpuFaulted && !vrGpuFaultLogged) {
+        vrGpuFaultLogged = 1;
+        SDL_Log("SheepDogVR VR: GPU rendering suspended after a resource/command failure; restart required");
     }
     /* Cine::Stop may run during the simulation update, after the historical
      * render passes but before PresentVR. The composition layer is deliberately
      * driven by Cine's authoritative active state; a stale historical texture
      * must not keep the cinematic renderer or its native-world isolation alive. */
-    cinematicActive = nativeWorld && cinematicPresentationEnabled &&
-                      (staticCrtTest || Cine_IsActiveBridge());
+    cinematicActive = nativeWorld && cinematicPresentationEnabled && historicalTv;
+    vrSamCaptureTvWasActive = cinematicActive && samCaptureTv;
     vrNativeCinematicIsolationActive = isolateNativeDuringCinematic && cinematicActive &&
                                        compositionLayerRequestedByConfig;
     if (vrNativeCinematicIsolationActive != isolationRequestedThisFrame && cinematicTrace)
@@ -6871,7 +6985,7 @@ long Sdl3RenderDevice::PresentVR()
         vrCinematicWasActive = 1;
     }
     if (compositionLayerRequestedByConfig && VR_CompositionQuadAvailable() &&
-        (staticCrtTest || Cine_IsActiveBridge()) && !vrGpuFaulted) {
+        historicalTv && !vrGpuFaulted) {
         const int cinematicSkyMaskFix = SDL_getenv("SDW_VR_CINEMATIC_SKY_MASK_FIX") &&
                                         SDL_getenv("SDW_VR_CINEMATIC_SKY_MASK_FIX")[0] == '1';
         /* Letterbox_Update queues the curtain after the last historical world

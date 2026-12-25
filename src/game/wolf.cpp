@@ -3258,6 +3258,10 @@ sptr Wolf::HandleMessage(ScnObject *sender, u32 msgId, void *arg)
                                     } else
                                         Die(WOLF_ST_DIE_SAM_PUNCH_WINDUP, WOLF_DROP_RELEASE | WOLF_DROP_STOP, 0x2000);
                                 }
+#ifdef SDW_ENABLE_VR
+                                if (this == g_pWolf && sender && sender->GetClassId() == CLASSID_SAM)
+                                    VR_BeginSamCaptureTv();
+#endif
                             }
                             break;
                         case CAUGHT_END:
@@ -3267,6 +3271,11 @@ sptr Wolf::HandleMessage(ScnObject *sender, u32 msgId, void *arg)
                             ClearFlags(WOLF_FB_DEAD);
                             DropHeld(WOLF_DROP_RELEASE | WOLF_DROP_STOP);
                             SetMode(WOLF_MODE_NORMAL, WOLF_ST_IDLE);
+#ifdef SDW_ENABLE_VR
+                            // A hit can already have committed a checkpoint restart.
+                            if (this == g_pWolf && !(g_gameFlags & GF_FADE_RESTART) && VR_EndSamCaptureTv())
+                                VR_NativeFpsSyncToWolf();
+#endif
                             break;
                     }
                     rv = 1;
@@ -4031,6 +4040,10 @@ void Wolf::Reset()
     ClearFlags(WOLF_FB_LOOK_ALLOWED | WOLF_FB_RESETTING);
     Inventory_DropUncommitted();
     Hud_ResetActionPrompt();
+#ifdef SDW_ENABLE_VR
+    if (this == g_pWolf && VR_EndSamCaptureTv())
+        VR_NativeFpsSyncToWolf();
+#endif
 }
 
 /* the two movement banks: bank 0 (on foot) with the 0xDF state descriptors and the 18 normal / ice

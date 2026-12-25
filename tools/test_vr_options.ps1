@@ -13,7 +13,7 @@ New-Item -ItemType Directory -Path $report -Force | Out-Null
 $profile = Join-Path $report 'profile'
 $resume = Join-Path $report 'resume.dat'
 
-function Invoke-OptionsCase($name, $mode, $scene, $pack, $title, $launcher = $false) {
+function Invoke-OptionsCase($name, $mode, $scene, $pack, $title, $launcher = $false, $samTv = '0', $perfume = '0', $quality = '') {
     $start = New-Object System.Diagnostics.ProcessStartInfo
     $start.UseShellExecute = $false
     $start.CreateNoWindow = $true
@@ -45,6 +45,10 @@ function Invoke-OptionsCase($name, $mode, $scene, $pack, $title, $launcher = $fa
         'SDW_VR_SCALE' = '0.75'
         'SDW_VR_LANGUAGE' = 'French'
         'SDW_VR_CHEAT_SAM_NEUTRALIZED' = '0'
+        'SDW_VR_SAM_CAPTURE_TV' = $samTv
+        'SDW_VR_LEVEL2_PERFUME_SMOKE_FIX' = $perfume
+        'SDW_VR_CRT_RENDERER' = '1'
+        'SDW_VR_CINEMATIC_TRACE' = $(if ($mode -eq 'sam-capture') { '1' } else { '0' })
         'SDW_VR_HD_PACK_DIR' = $pack
         'SDW_VR_HD_GPU_UPLOAD_FIX' = '1'
         'SDW_VR_XR_IMAGE_HANDOFF_FIX' = '1'
@@ -59,6 +63,9 @@ function Invoke-OptionsCase($name, $mode, $scene, $pack, $title, $launcher = $fa
         'SDW_VR_RESUME_PATH' = $resume
     }
     foreach ($key in $settings.Keys) { $start.EnvironmentVariables[$key] = $settings[$key] }
+    if ($mode -eq 'perfume-smoke') { $start.EnvironmentVariables['SDW_VR_NATIVE_DYNAMIC'] = '1' }
+    $start.EnvironmentVariables.Remove('SDW_VR_INITIAL_TEXTURE_QUALITY')
+    if ($quality -ne '') { $start.EnvironmentVariables['SDW_VR_INITIAL_TEXTURE_QUALITY'] = $quality }
     foreach ($key in 'SDW_VR_START_HUB','SDW_VR_START_LEVEL','SDW_VR_RESTART_AUTOMATIC','SDW_VR_RESTART_GUARD',
                      'SDW_VR_RESTART_GENERATION','SDW_VR_RESUME_SELF_TEST_ONLY','SDW_VR_RESUME_VICTORY_SELF_TEST',
                      'SDW_VR_RESUME_MULTI_SELF_TEST','SDW_LAUNCHER_RESUME_PROTOCOL_SELF_TEST',
@@ -265,4 +272,26 @@ if ($trace -notmatch 'hub-pause-exit result=PASS' -or (Get-FileHash -LiteralPath
     throw "Retour du hub au titre en echec. Voir $report"
 }
 Write-Host 'PASS choix du niveau 5 dans le slot 2, annulation, deux relances, slots 1 et 3 intacts et pause du hub'
+
+foreach ($case in @(@{Name='off'; Fix='0'; Quality='0'}, @{Name='original'; Fix='1'; Quality='0'}, @{Name='hd'; Fix='1'; Quality='1'})) {
+    $profile = Join-Path $report "perfume-$($case.Name)"
+    $trace = Invoke-OptionsCase "perfume-$($case.Name)" 'perfume-smoke' 2 $hd '0' $false '0' $case.Fix $case.Quality
+    if ($trace -notmatch 'perfume-smoke result=PASS' -or
+        ($case.Fix -eq '1' -and $trace -notmatch "two eye readbacks differ with smoke HD=$($case.Quality)\b") -or
+        ($case.Fix -eq '0' -and $trace -match 'two eye readbacks differ with smoke')) {
+        throw "Fumee du parfum en echec ($($case.Name)). Voir $report"
+    }
+    Write-Host "PASS fumee du parfum ($($case.Name))"
+}
+
+foreach ($enabled in '0','1') {
+    $profile = Join-Path $report "sam-capture-$enabled"
+    $trace = Invoke-OptionsCase "sam-capture-$enabled" 'sam-capture' 1 $hd '0' $false $enabled
+    if ($trace -notmatch 'sam-capture result=PASS' -or
+        ($enabled -eq '1' -and ($trace -notmatch 'Sam capture TV: start' -or $trace -notmatch 'stage=historical-pass-begin')) -or
+        ($enabled -eq '0' -and $trace -match 'Sam capture TV: start')) {
+        throw "Capture de Sam en echec, TV=$enabled. Voir $report"
+    }
+    Write-Host "PASS saisie, coup, liberation, respawn et changement de scene (TV=$enabled)"
+}
 Write-Host "PASS navigation, langue apres relance, audio, HD, replis et reprise de Sam. Journaux $report"

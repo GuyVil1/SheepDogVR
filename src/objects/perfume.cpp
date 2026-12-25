@@ -47,6 +47,13 @@ inline InlineEmitter32::InlineEmitter32()
 
 #include "sheep.h"
 #include "../engine/progress_inventory.h"
+#ifdef SDW_ENABLE_VR
+#include "../engine/emitter.h"
+#include "../platform/options.h"
+#include "../vr/vr.h"
+#include "../sdk/crt.h"
+extern "C" char *getenv(const char *name);
+#endif
 /* An array of one, so the name decays to the pointer Emitter_UpdatePerfume takes. */
 const EmitterPerfumeParams g_perfumeScentFxParams[1] = {{450, -15, 45056, 1408, 16, 64, 80, 3}};
 extern u32 g_gameTime;
@@ -108,8 +115,15 @@ void Perfume::Reset()
 void Perfume::Render(Camera *view)
 {
     ScnMobile::Render(view);
-    if (scentFx.base.flags.active && IsInWorld())
+    if (scentFx.base.flags.active && IsInWorld()) {
+#ifdef SDW_ENABLE_VR
+        const char *enabled = getenv("SDW_VR_LEVEL2_PERFUME_SMOKE_FIX");
+        if (g_options.vr && enabled && strcmp(enabled, "1") == 0 && VR_NativeFpsGetScene() == SCENE_LVL_02 &&
+            !VR_IsCinematicRenderActive() && !VR_IsSamCaptureTvActive())
+            Sfx_CapturePerfumeBillboards(scentFx.base);
+#endif
         scentFx.base.Emitter_Render(view, 0);
+    }
 }
 
 /* Perfume_Update */

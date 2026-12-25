@@ -3,6 +3,7 @@
 #ifdef SDW_ENABLE_VR
 #include "sdw_types.h"
 #include "sdw_enums.h"
+#include "scenaric_props.h"
 #include "sdw_classes.h"
 #include "../platform/options.h"
 #include "../platform/platform.h"
@@ -10,18 +11,25 @@
 #include "../vr/vr_resume_state.h"
 
 #include "draw2d.h"
+#include "fade.h"
 #include "fixed_math.h"
+#include "game_state.h"
 #include "input.h"
 #include "langpack.h"
+#include "maths.h"
+#include "object_lookup.h"
 #include "pause_menu.h"
 #include "progress.h"
 #include "scenaric.h"
+#include "scenaric_loop.h"
 #include "screen.h"
 #include "screen_inlines.h"
 #include "text.h"
+#include "time.h"
 #include "tex_scroll.h"
 #include "vr_title_menu.h"
 #include "../objects/mcard.h"
+#include "../objects/camera.h"
 
 #include "../sdk/crt.h"
 
@@ -660,8 +668,165 @@ void VR_OptionsMenu_RenderPanel()
     VR_SetHistoricalPanelCapture(VR_UI_NONE);
 }
 
+static int TestSamCapture()
+{
+    extern u32 g_gameFlags;
+    extern s32 g_dtMs;
+    extern Wolf *g_pWolf;
+    ScnObject *actor = nullptr;
+    if (!g_pWolf || !Scenaric_FindByClass(CLASSID_SAM, &actor, 1))
+        return 0;
+    auto *sam = static_cast<class Sam *>(actor);
+    const char *setting = getenv("SDW_VR_SAM_CAPTURE_TV");
+    const bool enabled = setting && !strcmp(setting, "1");
+    u8 before[0x2c], after[0x2c];
+    g_pProgress->CopyRecord(before);
+    const auto start = [&](s16 height, int state) {
+        Vec3s nearSam = sam->pos;
+        nearSam.x += 20;
+        nearSam.y += height;
+        g_pWolf->SetPosition(&nearSam);
+        Rand_Reset(); // The first sample selects the grab when height permits it.
+        return sam->TryCatchWolf() && g_pWolf->state == state &&
+               (g_pWolf->flags & WOLF_FB_DEAD) && VR_IsSamCaptureTvActive() == enabled;
+    };
+    const auto respawn = [&] {
+        if (!(g_gameFlags & GF_FADE_RESTART) || VR_IsSamCaptureTvActive() != enabled || g_fadeTimer <= 0)
+            return false;
+        g_dt = g_fadeTimer;
+        Fade_Update();
+        return g_pWolf->state == WOLF_ST_IDLE && !(g_pWolf->flags & WOLF_FB_DEAD) &&
+               !VR_IsSamCaptureTvActive() && (g_gameFlags & GF_FADE_IN) &&
+               g_pWolf->pos.x == g_pWolf->savedRespawnPos.x && g_pWolf->pos.z == g_pWolf->savedRespawnPos.z;
+    };
+    sam->HandleMessage(g_pWolf, MSG_SAM_IS_RED, nullptr);
+    if (VR_IsSamCaptureTvActive())
+        return 0;
+    if (!start(0, WOLF_ST_CAUGHT_BY_SAM) || (g_gameFlags & GF_FADE_RESTART) || VR_IsCinematicRenderActive())
+        return 0;
+    g_dt = 0;
+    g_pPolyBin->Render_BeginFrame();
+    Game_Frame_2();
+    g_pPolyBin->Render_EndFrame(1);
+    g_pPolyBin->Render_Present();
+    if (g_camMode != CAM_DIRECTED)
+        return 0;
+    g_dt = TIME_REFERENCE_STEP;
+    g_animDt = (g_dt * 1000) >> 2;
+    g_dtMs = 33;
+    for (int step = 0; step < 180 && !(g_gameFlags & GF_FADE_RESTART); ++step)
+        sam->Update(); // Finish the actual grab animation and deliver CAUGHT_END.
+    if (g_pWolf->state != WOLF_ST_DIE_SAM_PUNCH || !respawn())
+        return 0;
+    Platform_Log("SheepDogVR Sam test: grab, historical camera, animation end and respawn passed");
+    if (!start(60, WOLF_ST_DIE_SAM_PUNCH_WINDUP) || !respawn())
+        return 0;
+    Platform_Log("SheepDogVR Sam test: direct punch and respawn passed");
+    if (!start(0, WOLF_ST_CAUGHT_BY_SAM))
+        return 0;
+    sam->HandleMessage(g_pWolf, MSG_KILL, (void *)KILL_CRUSH);
+    if (VR_IsSamCaptureTvActive() || g_pWolf->state != WOLF_ST_IDLE || (g_pWolf->flags & WOLF_FB_DEAD))
+        return 0;
+    Platform_Log("SheepDogVR Sam test: release before death passed");
+    if (!start(60, WOLF_ST_DIE_SAM_PUNCH_WINDUP))
+        return 0;
+    sam->HandleMessage(g_pWolf, MSG_KILL, (void *)KILL_CRUSH);
+    if (!respawn())
+        return 0;
+    Platform_Log("SheepDogVR Sam test: release during restart retained the respawn path");
+    Options_VrSetSamNeutralized(1);
+    sam->ScnObject::flags &= ~SCN_OF_NO_BOX_COLLIDE;
+    sam->Update();
+    if (!(sam->ScnObject::flags & SCN_OF_NO_BOX_COLLIDE) || VR_IsSamCaptureTvActive() || g_pWolf->state != WOLF_ST_IDLE)
+        return 0;
+    Options_VrSetSamNeutralized(0);
+    g_pProgress->CopyRecord(after);
+    if (memcmp(before, after, sizeof(before)) || !start(0, WOLF_ST_CAUGHT_BY_SAM) ||
+        !g_pProgress->GotoScene(SCENE_HUB) || VR_IsSamCaptureTvActive())
+        return 0;
+    Platform_Log("SheepDogVR Sam test: neutralized Sam, unchanged progress and scene exit passed");
+    return 1;
+}
+
+static int TestPerfumeSmoke()
+{
+    extern Camera g_camera;
+    const auto fail = [](const char *step) {
+        Platform_Log("SheepDogVR perfume test failed: %s", step);
+        return 0;
+    };
+    ScnObject *perfumeObject = nullptr, *fan = nullptr;
+    if (g_pProgress->currentLevel != SCENE_LVL_02 ||
+        !Scenaric_FindByClass(CLASSID_PERFUME, &perfumeObject, 1) || !Scenaric_FindByClass(CLASSID_FAN, &fan, 1))
+        return fail("level resources");
+    auto *perfume = static_cast<Perfume *>(perfumeObject);
+    const char *setting = getenv("SDW_VR_LEVEL2_PERFUME_SMOKE_FIX");
+    const bool enabled = setting && !strcmp(setting, "1");
+    DropMsgArg drop = {};
+    drop.pos = perfume->pos;
+    drop.pos.y -= 2000; // Keep the off-headset readback clear of scenery.
+    drop.placed = 1;
+    perfume->AddToWorld(&drop.pos);
+    if (!perfume->HandleMessage(fan, MSG_DROP, &drop) || perfume->state != PERFUME_ST_EMITTING)
+        return fail("placed drop");
+
+    g_dt = TIME_REFERENCE_STEP;
+    const auto &emitter = perfume->scentFx.base;
+    for (unsigned step = 0; step < 60 && !emitter.particles[0].alive; ++step)
+        perfume->Update();
+    if (!emitter.particles[0].alive || emitter.sheetIndex != 3 || !(VR_GetTexturePageStateFlags(9) & RSF_BLEND_ALPHA))
+        return fail("particle spawn or historical alpha page");
+    // At spawn the first particle is below the fan's drift band. Let it rise into it.
+    for (int step = 0; step < 30; ++step)
+        perfume->Update();
+    const Vec3f initial = emitter.slotPool[0];
+    const s32 initialSize = emitter.particles[0].size;
+    for (int step = 0; step < 4; ++step) {
+        perfume->HandleMessage(fan, MSG_FAN_BLOW, nullptr); // Heading 0: negative Z.
+        perfume->Update();
+    }
+    const Vec3f north = emitter.slotPool[0];
+    if (north.x != initial.x || north.z >= initial.z || perfume->blowTime != 4 * g_dt)
+        return fail("first fan heading");
+    for (int step = 0; step < 4; ++step) {
+        perfume->HandleMessage(fan, MSG_FAN_BLOW, (void *)0x400); // Quarter-turn: negative X.
+        perfume->Update();
+    }
+    const Vec3f turned = emitter.slotPool[0];
+    if (turned.x >= north.x || turned.z != north.z || turned.y >= initial.y ||
+        emitter.particles[0].size <= initialSize || perfume->blowTime != 8 * g_dt)
+        return fail("quarter turn, rise or growth");
+    perfume->Update();
+    if (emitter.slotPool[0].x != turned.x || emitter.slotPool[0].z != turned.z || perfume->blowTime != 7 * g_dt)
+        return fail("fan switched off");
+
+    unsigned live = 0;
+    for (unsigned i = 0; i < emitter.count; ++i)
+        live += emitter.particles[i].alive != 0;
+    g_pPolyBin->Render_BeginFrame();
+    VR_BeginDynamicCollection();
+    perfume->Render(&g_camera);
+    g_pPolyBin->Render_EndFrame(1);
+    if (VR_GetPerfumeBillboardCount() != (enabled ? live : 0))
+        return fail("billboard collection");
+    // Both eyes sample the same world-space particle snapshot through the native sorted alpha pass.
+    const Vec3f &particle = emitter.slotPool[0];
+    const float center[] = {particle.x, particle.y, particle.z};
+    if (enabled && !VR_TestPerfumeGpu(center))
+        return fail("native GPU draw");
+    perfume->Reset();
+    VR_BeginDynamicCollection();
+    perfume->Render(&g_camera);
+    Platform_Log("SheepDogVR perfume test: placed emitter, fan headings, drift, rise and reset passed");
+    return VR_GetPerfumeBillboardCount() == 0;
+}
+
 int VR_OptionsMenu_SelfTest(const char *mode)
 {
+    if (!strcmp(mode, "perfume-smoke"))
+        return TestPerfumeSmoke();
+    if (!strcmp(mode, "sam-capture"))
+        return TestSamCapture();
     if (!strncmp(mode, "new-game-", 9) && mode[9] >= '1' && mode[9] <= '3' && mode[10] == '-')
         return VR_TitleMenu_TestNewGame(mode + 11, mode[9] - '1');
     const auto release = [] { UpdateInput(false, false, false, false, false, false, false); };

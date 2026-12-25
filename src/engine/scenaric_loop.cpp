@@ -330,7 +330,7 @@ void Game_Frame_2()
 {
     bool modalPanel = VR_TitleMenu_UsesWheelPresentation() != 0;
 #ifdef SDW_ENABLE_VR
-    modalPanel |= VR_GetActiveReadingPanel() != VR_UI_NONE;
+    modalPanel |= VR_GetActiveReadingPanel() != VR_UI_NONE || VR_IsSamCaptureTvActive();
     VR_ReadingPanelBlocksConfirm();
     Mine_ClearVrPanel();
     VR_SetTouchMenuContext(modalPanel || Game_IsPaused() || Map_IsOpen() ||
