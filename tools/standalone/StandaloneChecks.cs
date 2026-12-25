@@ -1,0 +1,115 @@
+using System;
+using System.IO;
+using System.IO.Compression;
+using System.Linq;
+using System.Windows.Forms;
+
+namespace SheepDogVR {
+    internal static class StandaloneChecks {
+        [STAThread]
+        public static void Main(string[] args) {
+            string packagePath = Path.GetFullPath(args[0]);
+            string archive = Path.GetFullPath(args[1]);
+            string game = Path.GetFullPath(args[2]);
+            string root = Path.GetFullPath(args[3]);
+            Directory.CreateDirectory(root);
+            Releases.VerifyFiles(packagePath, true);
+            LocalGame.RequireBundledAnime(packagePath);
+            var package = Releases.PackageAt(packagePath);
+            string source = Path.Combine(root, "seed");
+            Directory.CreateDirectory(source);
+            Reject(() => LocalGame.RequireBundledAnime(source), "missing Anime files do not select CPU or a system tool");
+            File.WriteAllText(Path.Combine(source, "Progress.dat"), "three isolated test slots");
+            File.WriteAllText(Path.Combine(source, "VrOptions.dat"), "isolated preferences");
+            string profile = Path.Combine(root, "profile");
+            var local = new LocalGame(profile);
+            local.Preferences.GameDirectory = game;
+            local.SavePreferences();
+            local.Import(source);
+            var nextRun = new LocalGame(profile);
+            Assert(nextRun.Preferences.GameDirectory == game, "first and second launch remember the game directory");
+            nextRun.Preferences.OpenXrLoader = @"C:\Tools\openxr_loader.dll";
+            nextRun.SavePreferences();
+            Assert(new LocalGame(profile).Preferences.OpenXrLoader == nextRun.Preferences.OpenXrLoader, "changed OpenXR path persists");
+            string gameKey = LocalGame.SourceKey(game);
+            Assert(gameKey.Length == 64, "PC data identity");
+            string cpu = local.PackFor(gameKey, package.PackSchema, LocalGame.CpuPack);
+            string anime = local.PackFor(gameKey, package.PackSchema, LocalGame.AnimePack);
+            string reference = local.PackFor(gameKey, package.PackSchema, LocalGame.ReferencePack);
+            Directory.CreateDirectory(Path.Combine(cpu, "retexture"));
+            File.WriteAllText(Path.Combine(cpu, "pack.json"), "{\"schema\":1,\"method\":\"local-cpu-x4\"}");
+            Assert(cpu != anime && anime != reference &&
+                LocalGame.PackReady(cpu, package.PackSchema, LocalGame.CpuPack, gameKey) &&
+                !LocalGame.PackReady(cpu, package.PackSchema, LocalGame.AnimePack, gameKey), "existing CPU packs remain explicit previews");
+            Directory.CreateDirectory(Path.Combine(anime, "retexture"));
+            File.WriteAllText(Path.Combine(anime, "pack.json"), Files.Json.Serialize(new { schema = package.PackSchema, method = LocalGame.AnimePack, source_key = gameKey }));
+            Assert(LocalGame.PackReady(anime, package.PackSchema, LocalGame.AnimePack, gameKey) &&
+                !LocalGame.PackReady(anime, package.PackSchema, LocalGame.AnimePack, new string('0', 64)), "Anime pack must match the game source");
+            local.Preferences.TexturePackMethod = LocalGame.AnimePack;
+            local.SavePreferences();
+            Assert(new LocalGame(profile).Preferences.TexturePackMethod == LocalGame.AnimePack, "texture method persists");
+            Reject(() => LocalGame.SourceKey(source), "unknown source");
+            Reject(() => local.Import(source), "second import must not overwrite progress");
+            string save = Path.Combine(local.Profile, "Progress.dat");
+            string checksum = Files.Sha256(save);
+            Assert(checksum == Files.Sha256(Path.Combine(source, "Progress.dat")), "profile copied without touching source");
+
+            const string repository = "local-fixture/project";
+            string zipHash = Files.Sha256(archive);
+            string download = "https://github.com/" + repository + "/releases/download/" + package.Version + "/" + Releases.AssetName;
+            var metadata = new Releases.GitHubRelease { tag_name = package.Version,
+                assets = new[] { new Releases.GitHubAsset { name = Releases.AssetName, state = "uploaded",
+                    browser_download_url = download, digest = "sha256:" + zipHash, size = new FileInfo(archive).Length } } };
+            Release release = Releases.ParseRelease(Files.Json.Serialize(metadata), repository);
+            Assert(release.Download != null && release.Digest == zipHash, "GitHub asset and checksum parsed");
+            metadata.assets[0].digest = null;
+            Assert(Releases.ParseRelease(Files.Json.Serialize(metadata), repository).Download == null, "missing digest disables install");
+            Reject(() => Releases.Check(""), "offline without configured repository");
+
+            string install = Path.Combine(root, "installation");
+            Directory.CreateDirectory(install);
+            // This local fixture models the preceding version and uses independent hashes.
+            string[] oldFiles = { "SheepDogVR.exe", @"runtime\SheepD3D.exe", @"runtime\SheepLauncher.exe",
+                @"runtime\python\python.exe", @"runtime\upscale\upscale.py", "package.json" };
+            foreach (string file in oldFiles) {
+                string path = Path.Combine(install, file);
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                File.WriteAllText(path, file == "package.json" ? "{\"Version\":\"v0.3.0\",\"Channel\":\"fixture\",\"PackSchema\":1}" : file);
+            }
+            File.WriteAllLines(Path.Combine(install, "package.sha256"), oldFiles.Select(file =>
+                Files.Sha256(Path.Combine(install, file)) + " *" + file.Replace('\\', '/')));
+            var releases = new Releases(install);
+            Reject(() => releases.InstallVerified(archive, new Release { Version = release.Version, Length = release.Length,
+                Digest = new string('0', 64) }), "wrong download checksum");
+            Assert(releases.State().Active == "base", "failed download preserves active install");
+            string malformed = Path.Combine(root, "invalid.zip");
+            using (var zip = ZipFile.Open(malformed, ZipArchiveMode.Create)) zip.CreateEntry("invalid:entry");
+            Reject(() => releases.InstallVerified(malformed, new Release { Version = release.Version,
+                Length = new FileInfo(malformed).Length, Digest = Files.Sha256(malformed) }), "invalid ZIP cannot be activated");
+            Assert(releases.State().Active == "base", "extraction failure preserves active install");
+            var activated = releases.InstallVerified(archive, release);
+            Assert(activated.Version == package.Version, "real package activated through simulated release");
+            Assert(releases.State().Previous == "base", "backup retained");
+            releases.Rollback();
+            Assert(releases.State().Active == "base", "rollback to base");
+            Assert(checksum == Files.Sha256(save), "save unchanged through install and rollback");
+
+            Application.EnableVisualStyles();
+            using (var form = new MainForm(packagePath, install, local, releases, null)) {
+                form.CreateControl();
+                Assert(form.Text == "SheepDogVR", "native window constructed");
+            }
+            Console.WriteLine("PASS package, PC source, remembered settings, import, native form, offline, release activation, failure and rollback");
+        }
+
+        private static void Assert(bool condition, string detail) {
+            if (!condition) throw new InvalidOperationException("FAIL " + detail);
+        }
+
+        private static void Reject(Action work, string detail) {
+            try { work(); }
+            catch (Exception error) when (error is IOException || error is InvalidOperationException || error is InvalidDataException) { return; }
+            throw new InvalidOperationException("FAIL " + detail);
+        }
+    }
+}

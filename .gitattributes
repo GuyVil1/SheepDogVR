@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+# Preserve the upstream bytes of this source file in the release snapshot.
+src/game/scn_controllable.cpp -text
