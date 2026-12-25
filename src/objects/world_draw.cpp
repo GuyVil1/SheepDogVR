@@ -32,6 +32,9 @@ struct SamScreenGeometry {
 #include "../engine/vr_title_menu.h"
 #include "animation.h"
 #include "../engine/scenaric.h"
+#define SDW_INLINE_FREE_SCENARIC_CLASSFLAGS_U16 1
+#include "../engine/scenaric_inlines.h"
+#undef SDW_INLINE_FREE_SCENARIC_CLASSFLAGS_U16
 #include "../engine/game_state.h"
 #include "../app/app_main.h"
 #include "../vr/vr.h"
@@ -39,6 +42,7 @@ struct SamScreenGeometry {
 #include <string.h>
 #include <stdlib.h>
 #include <math.h>
+extern Wolf *g_pWolf;
 #define SDW_INLINE_D3DAPP_SETTRANSFORM_U32_MAT44 1
 #include "../app/d3dapp_inlines.h"
 #undef SDW_INLINE_D3DAPP_SETTRANSFORM_U32_MAT44
@@ -1052,21 +1056,20 @@ static float *g_vrAnimatedPositions;
 static unsigned char *g_vrAnimatedHeadVertices;
 static unsigned g_vrAnimatedVertexCount;
 static int g_vrAnimatedIsRalph;
+static int g_vrAnimatedIsCarriedSheep;
+static float g_vrAnimatedCarriedSheepOpacity = 1.0f;
 static unsigned g_vrAnimatedMaterialFlags;
 static int g_vrAnimatedJointHidesHead;
 static float g_vrWolfEyeOffset[3];
 static float g_vrWolfEyeMinY;
 static float g_vrWolfEyeMaxY;
 
-/* Capture a rigid scenaric instance after the original renderer has built its
- * complete world matrix. Unlike the animated collector, this path is needed
- * for movable/interactable objects such as Rock (class 16), whose original
- * Render() calls Instance_DrawRigid(). It intentionally does not alter the
- * object state, collision boxes, or historical draw decision. */
-extern "C" void VR_CaptureRigidInstance(void *instancePointer, const float *worldMatrix)
+/* Copy one mesh's current world-space positions into the independent native
+ * geometry list. Generic rigid instances resolve their model key here; the
+ * elastic band passes the exact generated Mesh used by Mesh::DrawImmediate. */
+static void VR_CaptureRigidMesh(Instance *instance, Mesh *mesh, const float *worldMatrix,
+                                int elasticBand, int elasticState)
 {
-    Instance *instance = (Instance *)instancePointer;
-    Mesh *mesh;
     void *raw;
     u32 bytes;
     ScnObject *object;
@@ -1076,18 +1079,36 @@ extern "C" void VR_CaptureRigidInstance(void *instancePointer, const float *worl
     unsigned rigidSourceId;
     unsigned rigidTrianglesBefore;
     int traceThisFrame;
+    int elasticTraceThisFrame;
+    int scaleGroundGadget = 0;
+    float gadgetScale = 1.0f;
     float localMin[3], localMax[3], worldMin[3], worldMax[3];
 
-    if (!VR_NativeVisibilityOverrideEnabled() || !instance || !worldMatrix || !instance->inst_model)
+    if (!VR_NativeVisibilityOverrideEnabled() || !instance || !mesh || !worldMatrix)
         return;
     object = (ScnObject *)instance;
     classId = object->GetClassId();
+#ifdef SDW_ENABLE_VR
+    const char *gadgetScaleEnabled = getenv("SDW_VR_GADGET_WORLD_SCALE_FIX");
+    const char *gadgetScaleSetting = getenv("SDW_VR_GADGET_WORLD_SCALE");
+    if (gadgetScaleEnabled && gadgetScaleEnabled[0] == '1' && gadgetScaleSetting && gadgetScaleSetting[0]) {
+        const u32 classFlags = Scenaric_ClassFlags(classId);
+        gadgetScale = (float)atof(gadgetScaleSetting);
+        if (gadgetScale < 0.1f) gadgetScale = 0.1f;
+        if (gadgetScale > 4.0f) gadgetScale = 4.0f;
+        scaleGroundGadget = (classFlags & (SCN_CF_INTERACTABLE | SCN_CF_INVENTORY_ITEM)) ==
+                            (SCN_CF_INTERACTABLE | SCN_CF_INVENTORY_ITEM) &&
+                            (!g_pWolf || g_pWolf->heldObject != object);
+    }
+#endif
     modelResource = instance->record ? instance->record[0] : 0xffff;
     rigidSourceId = g_vrRigidInstances + 1;
     rigidTrianglesBefore = g_vrRigidTriangles;
     traceThisFrame = getenv("SDW_VR_RIGID_TRACE") && getenv("SDW_VR_RIGID_TRACE")[0] == '1' &&
                      (g_vrRigidTraceFrame % 60) == 1;
-    mesh = (Mesh *)Texture_FindByResource(instance->inst_model);
+    elasticTraceThisFrame = elasticBand && getenv("SDW_VR_ELASTIC_TRACE") &&
+                            getenv("SDW_VR_ELASTIC_TRACE")[0] == '1' &&
+                            (g_vrRigidTraceFrame % 60) == 1;
     if (!mesh || !mesh->vbPositions || !mesh->faces || !mesh->vertexCount || !mesh->faceCount)
         return;
     if (mesh->vbPositions->Lock(DDLOCK_WAIT, &raw, &bytes) != 0)
@@ -1139,7 +1160,8 @@ extern "C" void VR_CaptureRigidInstance(void *instancePointer, const float *worl
         const VRPolyVertex *flat = (const VRPolyVertex *)face.verts;
         out.texturePage = type >= RPOLY_TEXTURED_BASE ? type - RPOLY_TEXTURED_BASE : 0xffffffffu;
         out.materialType = face.type;
-        out.flags = VR_TRIANGLE_RIGID | (classId == CLASSID_ROCK ? VR_TRIANGLE_RIGID_ROCK : 0);
+        out.flags = VR_TRIANGLE_RIGID | (classId == CLASSID_ROCK ? VR_TRIANGLE_RIGID_ROCK : 0) |
+                    (elasticBand ? VR_TRIANGLE_ELASTIC_BAND : 0);
 #ifdef SDW_ENABLE_VR
         if (level2Materials)
             out.flags |= VR_Level2AlphaMaterial(face.type, textured, VR_LEVEL2_DYNAMIC_MATERIALS);
@@ -1150,7 +1172,7 @@ extern "C" void VR_CaptureRigidInstance(void *instancePointer, const float *worl
         out.flags |= VR_HubAtlasMaterial(type, textured, out.flags, hubScope);
         out.flags |= VR_CampaignMaterial(type, out.flags, campaignModes);
 #endif
-        out.sourceId = rigidSourceId;
+        out.sourceId = elasticBand ? (unsigned)elasticState : rigidSourceId;
         for (u32 corner = 0; corner < 3; corner++) {
             u32 index = face.poly.idx[corner];
             if (index >= mesh->vertexCount)
@@ -1162,7 +1184,21 @@ extern "C" void VR_CaptureRigidInstance(void *instancePointer, const float *worl
                                             position[2] * worldMatrix[9] + worldMatrix[13];
             out.positions[corner * 3 + 2] = position[0] * worldMatrix[2] + position[1] * worldMatrix[6] +
                                             position[2] * worldMatrix[10] + worldMatrix[14];
+            if (scaleGroundGadget) {
+                out.positions[corner * 3 + 0] = (float)instance->pos.x +
+                    (out.positions[corner * 3 + 0] - (float)instance->pos.x) * gadgetScale;
+                out.positions[corner * 3 + 1] = (float)instance->pos.y +
+                    (out.positions[corner * 3 + 1] - (float)instance->pos.y) * gadgetScale;
+                out.positions[corner * 3 + 2] = (float)instance->pos.z +
+                    (out.positions[corner * 3 + 2] - (float)instance->pos.z) * gadgetScale;
+            }
             out.colors[corner] = flat[corner].color;
+            /* The elastic band is a generated, untextured opaque mesh. Its
+             * historical RGB values are stored as 0x00RRGGBB, while the VR
+             * vertex format treats the high byte as alpha. Keep the opaque
+             * D3D7 material opaque in the native VR pipeline. */
+            if ((elasticBand || classId == CLASSID_ELASTIC) && face.type == RPOLY_OPAQUE)
+                out.colors[corner] |= 0xff000000u;
             out.uv[corner * 2 + 0] = 0.0f;
             out.uv[corner * 2 + 1] = 0.0f;
             if (type >= RPOLY_TEXTURED_BASE) {
@@ -1172,6 +1208,17 @@ extern "C" void VR_CaptureRigidInstance(void *instancePointer, const float *worl
             }
         }
         g_vrRigidTriangles++;
+    }
+    if (elasticTraceThisFrame) {
+        const float *positions = (const float *)raw;
+        Platform_Log("SheepDogVR elastic band source: state=%d vertices=%u faces=%u capturedTriangles=%u first=(%.3f,%.3f,%.3f) middle=(%.3f,%.3f,%.3f) last=(%.3f,%.3f,%.3f) bounds=(%.3f,%.3f,%.3f)-(%.3f,%.3f,%.3f)",
+                     elasticState, (unsigned)mesh->vertexCount, (unsigned)mesh->faceCount,
+                     (unsigned)(g_vrRigidTriangles - rigidTrianglesBefore),
+                     (double)positions[0], (double)positions[1], (double)positions[2],
+                     (double)positions[6], (double)positions[7], (double)positions[8],
+                     (double)positions[12], (double)positions[13], (double)positions[14],
+                     (double)worldMin[0], (double)worldMin[1], (double)worldMin[2],
+                     (double)worldMax[0], (double)worldMax[1], (double)worldMax[2]);
     }
     mesh->vbPositions->Unlock();
     if (g_vrDynamicTriangleCount == 0)
@@ -1197,6 +1244,21 @@ extern "C" void VR_CaptureRigidInstance(void *instancePointer, const float *worl
     } else if (classId == CLASSID_MAILBOX) {
         g_vrRigidMailboxInstances++;
     }
+}
+
+/* Capture a rigid scenaric instance after its original world transform has
+ * been built. This is used by ordinary interactable meshes such as rocks. */
+extern "C" void VR_CaptureRigidInstance(void *instancePointer, const float *worldMatrix)
+{
+    Instance *instance = (Instance *)instancePointer;
+    if (!instance || !instance->inst_model)
+        return;
+    VR_CaptureRigidMesh(instance, (Mesh *)Texture_FindByResource(instance->inst_model), worldMatrix, 0, 0);
+}
+
+extern "C" void VR_CaptureElasticBand(void *instancePointer, void *meshPointer, const float *worldMatrix, int state)
+{
+    VR_CaptureRigidMesh((Instance *)instancePointer, (Mesh *)meshPointer, worldMatrix, 1, state);
 }
 
 struct VRFpsDiagnosticState {
@@ -1470,7 +1532,9 @@ extern "C" int VR_GetWolfEyeOffset(float *offset, float *minY, float *maxY)
     return g_vrWolfEyeMaxY != g_vrWolfEyeMinY;
 }
 
-extern "C" void VR_BeginAnimatedInstance(void *meshPointer, unsigned vertexCount, int isRalph, unsigned materialFlags)
+extern "C" void VR_BeginAnimatedInstance(void *meshPointer, unsigned vertexCount, int isRalph,
+                                           int isCarriedSheep, float carriedSheepOpacity,
+                                           unsigned materialFlags)
 {
     Mesh *mesh = (Mesh *)meshPointer;
     void *raw;
@@ -1478,6 +1542,8 @@ extern "C" void VR_BeginAnimatedInstance(void *meshPointer, unsigned vertexCount
     g_vrAnimatedMesh = 0;
     g_vrAnimatedVertexCount = 0;
     g_vrAnimatedIsRalph = 0;
+    g_vrAnimatedIsCarriedSheep = 0;
+    g_vrAnimatedCarriedSheepOpacity = 1.0f;
     g_vrAnimatedMaterialFlags = 0;
     g_vrAnimatedJointHidesHead = 0;
     if (!mesh || !mesh->vbPositions || !mesh->faces || !vertexCount ||
@@ -1507,6 +1573,10 @@ extern "C" void VR_BeginAnimatedInstance(void *meshPointer, unsigned vertexCount
     g_vrAnimatedMesh = mesh;
     g_vrAnimatedVertexCount = vertexCount;
     g_vrAnimatedIsRalph = isRalph != 0;
+    g_vrAnimatedIsCarriedSheep = isCarriedSheep != 0;
+    if (carriedSheepOpacity < 0.0f) carriedSheepOpacity = 0.0f;
+    if (carriedSheepOpacity > 1.0f) carriedSheepOpacity = 1.0f;
+    g_vrAnimatedCarriedSheepOpacity = carriedSheepOpacity;
     g_vrAnimatedMaterialFlags = materialFlags;
 }
 
@@ -1588,6 +1658,8 @@ extern "C" void VR_EndAnimatedInstance(void)
         out.texturePage = type >= RPOLY_TEXTURED_BASE ? type - RPOLY_TEXTURED_BASE : 0xffffffffu;
         out.materialType = face.type;
         out.flags = g_vrAnimatedMaterialFlags & VR_TRIANGLE_HUB_SPRITE;
+        if (g_vrAnimatedIsCarriedSheep)
+            out.flags |= VR_TRIANGLE_WORLD_SORTED_ALPHA;
 #ifdef SDW_ENABLE_VR
         if (level2Scope)
             out.flags |= VR_Level2AlphaMaterial(face.type, textured, level2Scope);
@@ -1616,12 +1688,17 @@ extern "C" void VR_EndAnimatedInstance(void)
                 out.uv[corner * 2 + 0] = textured[corner].u;
                 out.uv[corner * 2 + 1] = textured[corner].v;
             }
+            if (g_vrAnimatedIsCarriedSheep)
+                out.colors[corner] = (out.colors[corner] & 0x00ffffffu) |
+                                     ((unsigned)(g_vrAnimatedCarriedSheepOpacity * 255.0f + 0.5f) << 24);
         }
         if (out.flags & VR_TRIANGLE_FIRSTPERSON_RALPH_HEAD)
             g_vrHeadTriangles++;
     }
     g_vrAnimatedMesh = 0;
     g_vrAnimatedVertexCount = 0;
+    g_vrAnimatedIsCarriedSheep = 0;
+    g_vrAnimatedCarriedSheepOpacity = 1.0f;
 }
 
 extern "C" int VR_CopyDynamicWorldTriangles(VRWorldTriangle *triangles, unsigned capacity,

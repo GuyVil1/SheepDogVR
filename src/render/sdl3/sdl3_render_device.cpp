@@ -3812,6 +3812,10 @@ int Sdl3RenderDevice::PrepareNativeDynamicGeometry()
     }
     nativeDynamicVertexCount = nativeDynamicBatchCount = 0;
     unsigned skippedHeadTriangles = 0;
+    unsigned elasticTriangles = 0;
+    unsigned elasticState = 0;
+    float elasticNativeMin[3] = {3.402823466e+38f, 3.402823466e+38f, 3.402823466e+38f};
+    float elasticNativeMax[3] = {-3.402823466e+38f, -3.402823466e+38f, -3.402823466e+38f};
     float rockNativeMin[64][3], rockNativeMax[64][3];
     unsigned rockNativeCounts[64] = {0};
     SDL_memset(rockNativeMin, 0x7f, sizeof(rockNativeMin));
@@ -3821,6 +3825,20 @@ int Sdl3RenderDevice::PrepareNativeDynamicGeometry()
             rockNativeMax[source][axis] = -3.402823466e+38f;
     for (u32 t = 0; t < triangleCount; t++) {
         VRWorldTriangle *src = &nativeDynamicTriangles[t];
+        if (src->flags & VR_TRIANGLE_ELASTIC_BAND) {
+            elasticTriangles++;
+            elasticState = src->sourceId;
+            for (u32 corner = 0; corner < 3; corner++) {
+                const float native[3] = {
+                    src->positions[corner * 3 + 0] - nativeWorldOrigin[0],
+                    -(src->positions[corner * 3 + 1] - nativeWorldOrigin[1]),
+                    -(src->positions[corner * 3 + 2] - nativeWorldOrigin[2])};
+                for (u32 axis = 0; axis < 3; axis++) {
+                    if (native[axis] < elasticNativeMin[axis]) elasticNativeMin[axis] = native[axis];
+                    if (native[axis] > elasticNativeMax[axis]) elasticNativeMax[axis] = native[axis];
+                }
+            }
+        }
         if (VR_IsFirstPersonActive() &&
             SDL_getenv("SDW_VR_FIRSTPERSON_HIDE_HEAD") &&
             SDL_getenv("SDW_VR_FIRSTPERSON_HIDE_HEAD")[0] == '1' &&
@@ -3856,7 +3874,7 @@ int Sdl3RenderDevice::PrepareNativeDynamicGeometry()
             (VR_TRIANGLE_HUB_SPRITE | VR_TRIANGLE_CAVE_LIGHT | VR_TRIANGLE_CAVE_LIGHT_ADD |
              VR_TRIANGLE_CULLED_CUTOUT | VR_TRIANGLE_WORLD_ADD | VR_TRIANGLE_WORLD_CULLED_ADD |
              VR_TRIANGLE_WORLD_SORTED_ALPHA | VR_TRIANGLE_CAMPAIGN_SORTED | VR_TRIANGLE_MINE_RING |
-             VR_TRIANGLE_SNOW_FOOTPRINT | VR_TRIANGLE_PERFUME_SMOKE);
+             VR_TRIANGLE_SNOW_FOOTPRINT | VR_TRIANGLE_PERFUME_SMOKE | VR_TRIANGLE_ELASTIC_BAND);
         if (!nativeDynamicBatchCount || nativeDynamicBatches[nativeDynamicBatchCount - 1].texturePage != page ||
             nativeDynamicBatches[nativeDynamicBatchCount - 1].batchFlags != batchFlags) {
             if (nativeDynamicBatchCount == nativeDynamicBatchCapacity) {
@@ -3963,6 +3981,13 @@ int Sdl3RenderDevice::PrepareNativeDynamicGeometry()
         }
         SDL_ReleaseGPUTransferBuffer(gpu, transfer);
     }
+    if (elasticTriangles && SDL_getenv("SDW_VR_ELASTIC_TRACE") &&
+        SDL_getenv("SDW_VR_ELASTIC_TRACE")[0] == '1' && (traceSlot % 60) == 5)
+        SDL_Log("SheepDogVR elastic band GPU upload queued: state=%u triangles=%u vertices=%u nativeBounds=(%.3f,%.3f,%.3f)-(%.3f,%.3f,%.3f) frameTriangles=%u",
+                elasticState, elasticTriangles, elasticTriangles * 3,
+                (double)elasticNativeMin[0], (double)elasticNativeMin[1], (double)elasticNativeMin[2],
+                (double)elasticNativeMax[0], (double)elasticNativeMax[1], (double)elasticNativeMax[2],
+                nativeDynamicFrameTriangles);
     if (dynamicTrace && (traceSlot % 60) == 4)
         SDL_Log("SheepDogVR rigid performance: triangles=%u vertices=%u batches=%u collectMs=%.3f uploadMs=%.3f gpuMs=unmeasured",
                 nativeDynamicFrameTriangles, nativeDynamicVertexCount, nativeDynamicBatchCount,

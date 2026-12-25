@@ -22,8 +22,86 @@ namespace SheepDogVR {
         public string Previous { get; set; }
     }
 
+    internal sealed class SemanticVersion : IComparable<SemanticVersion> {
+        internal readonly string Tag;
+        private readonly string major;
+        private readonly string minor;
+        private readonly string patch;
+        private readonly string[] prerelease;
+        private readonly string build;
+
+        private SemanticVersion(string tag, string major, string minor, string patch, string prerelease, string build) {
+            Tag = tag;
+            this.major = major;
+            this.minor = minor;
+            this.patch = patch;
+            this.prerelease = prerelease == null ? null : prerelease.Split('.');
+            this.build = build;
+        }
+
+        internal static SemanticVersion Parse(string tag) {
+            Match match = tag == null ? Match.Empty : Regex.Match(tag,
+                @"\Av(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?\z");
+            if (!match.Success) throw new InvalidDataException("Numéro de version attendu : vX.Y.Z avec un suffixe SemVer facultatif.");
+            string prerelease = match.Groups[4].Success ? match.Groups[4].Value : null;
+            if (prerelease != null && prerelease.Split('.').Any(IsNumericWithLeadingZero))
+                throw new InvalidDataException("Un identifiant numérique de préversion SemVer ne peut pas commencer par zéro.");
+            return new SemanticVersion(tag, match.Groups[1].Value, match.Groups[2].Value, match.Groups[3].Value,
+                prerelease, match.Groups[5].Success ? match.Groups[5].Value : null);
+        }
+
+        private static bool IsNumericWithLeadingZero(string value) {
+            return value.Length > 1 && value[0] == '0' && value.All(character => character >= '0' && character <= '9');
+        }
+
+        private static int CompareNumeric(string left, string right) {
+            int leftStart = left.TrimStart('0').Length;
+            int rightStart = right.TrimStart('0').Length;
+            if (leftStart != rightStart) return leftStart.CompareTo(rightStart);
+            return String.CompareOrdinal(left.TrimStart('0'), right.TrimStart('0'));
+        }
+
+        private static bool IsNumeric(string value) {
+            return value.Length != 0 && value.All(character => character >= '0' && character <= '9');
+        }
+
+        public int CompareTo(SemanticVersion other) {
+            if (other == null) return 1;
+            int result = CompareNumeric(major, other.major);
+            if (result != 0) return result;
+            result = CompareNumeric(minor, other.minor);
+            if (result != 0) return result;
+            result = CompareNumeric(patch, other.patch);
+            if (result != 0) return result;
+            if (prerelease == null) return other.prerelease == null ? 0 : 1;
+            if (other.prerelease == null) return -1;
+            for (int index = 0; index < Math.Min(prerelease.Length, other.prerelease.Length); index++) {
+                string left = prerelease[index];
+                string right = other.prerelease[index];
+                bool leftNumeric = IsNumeric(left);
+                bool rightNumeric = IsNumeric(right);
+                if (leftNumeric && rightNumeric) result = CompareNumeric(left, right);
+                else if (leftNumeric != rightNumeric) result = leftNumeric ? -1 : 1;
+                else result = String.CompareOrdinal(left, right);
+                if (result != 0) return result;
+            }
+            return prerelease.Length.CompareTo(other.prerelease.Length);
+        }
+
+        public override string ToString() {
+            return major + "." + minor + "." + patch +
+                (prerelease == null ? "" : "-" + String.Join(".", prerelease)) +
+                (build == null ? "" : "+" + build);
+        }
+
+        public static bool operator <=(SemanticVersion left, SemanticVersion right) { return left.CompareTo(right) <= 0; }
+        public static bool operator >=(SemanticVersion left, SemanticVersion right) { return left.CompareTo(right) >= 0; }
+        public static bool operator <(SemanticVersion left, SemanticVersion right) { return left.CompareTo(right) < 0; }
+        public static bool operator >(SemanticVersion left, SemanticVersion right) { return left.CompareTo(right) > 0; }
+    }
+
     internal sealed class Release {
-        internal Version Version;
+        internal SemanticVersion Version;
         internal Uri Download;
         internal string Digest;
         internal long Length;
@@ -52,7 +130,7 @@ namespace SheepDogVR {
         }
 
         private static bool ValidId(string id) {
-            return id != null && (id == "base" || Regex.IsMatch(id, @"\Av[0-9.]+-[a-f0-9]{32}\z"));
+            return id != null && (id == "base" || Regex.IsMatch(id, @"\Av[0-9A-Za-z.+-]+-[a-f0-9]{32}\z"));
         }
 
         internal string DirectoryFor(string id) {
@@ -84,18 +162,15 @@ namespace SheepDogVR {
             return !String.IsNullOrEmpty(repository) && Regex.IsMatch(repository, @"\A[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_][A-Za-z0-9_.-]*\z") && !repository.EndsWith(".git", StringComparison.OrdinalIgnoreCase);
         }
 
-        internal static Version VersionNumber(string version) {
-            Version parsed;
-            if (version == null || !Regex.IsMatch(version, @"\Av[0-9]+\.[0-9]+\.[0-9]+\z") ||
-                !Version.TryParse(version.Substring(1), out parsed)) throw new InvalidDataException("Numéro de version attendu : vX.Y.Z.");
-            return parsed;
+        internal static SemanticVersion VersionNumber(string version) {
+            return SemanticVersion.Parse(version);
         }
 
         internal static Release ParseRelease(string json, string repository) {
             if (!ValidRepository(repository)) throw new InvalidOperationException("Dépôt GitHub SheepDogVR non configuré.");
             var data = Files.Json.Deserialize<GitHubRelease>(json);
-            if (data == null || data.draft || data.prerelease) throw new InvalidDataException("Aucune Release stable compatible.");
-            Version version = VersionNumber(data.tag_name);
+            if (data == null || data.draft) throw new InvalidDataException("Aucune Release publiée compatible.");
+            SemanticVersion version = VersionNumber(data.tag_name);
             var asset = (data.assets ?? new GitHubAsset[0]).SingleOrDefault(item => item.name == AssetName);
             string expected = "https://github.com/" + repository + "/releases/download/" + data.tag_name + "/" + AssetName;
             if (asset == null || asset.state != "uploaded" || !String.Equals(expected, asset.browser_download_url, StringComparison.OrdinalIgnoreCase) ||
@@ -137,7 +212,7 @@ namespace SheepDogVR {
                 throw new InvalidOperationException("La Release doit être plus récente que l'installation active.");
             Directory.CreateDirectory(stored);
             RequirePlainDirectory(stored);
-            string id = "v" + release.Version + "-" + Guid.NewGuid().ToString("N");
+            string id = release.Version.Tag + "-" + Guid.NewGuid().ToString("N");
             string work = Path.Combine(stored, "staging-" + id);
             string ready = Path.Combine(stored, id);
             Directory.CreateDirectory(work);
@@ -145,7 +220,7 @@ namespace SheepDogVR {
                 Extract(zip, work);
                 VerifyFiles(work, true);
                 var package = PackageAt(work);
-                if (VersionNumber(package.Version) != release.Version)
+                if (!String.Equals(VersionNumber(package.Version).Tag, release.Version.Tag, StringComparison.Ordinal))
                     throw new InvalidDataException("Le paquet annonce une version différente de la Release.");
                 LocalGame.CheckGameIsClosed();
                 Directory.Move(work, ready);

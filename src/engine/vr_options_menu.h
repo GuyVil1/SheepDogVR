@@ -5,6 +5,7 @@
 void VR_ReadMenuNavigation(bool *up, bool *down, bool *left, bool *right);
 void VR_OptionsMenu_Open(bool fromPause);
 void VR_OptionsMenu_OpenHubPause();
+void VR_OptionsMenu_OpenLevelPause();
 bool VR_OptionsMenu_Active();
 bool VR_OptionsMenu_Update(); // true requests closing the pause and recentering
 void VR_OptionsMenu_Close();

@@ -965,8 +965,9 @@ void elastic::RenderBand(Camera *view)
 #ifdef SDW_ENABLE_VR
     const char *bandFix = getenv("SDW_VR_ELASTIC_BAND_FIX");
     if (bandFix && strcmp(bandFix, "1") == 0 && VR_NativeFpsGetScene() == SCENE_LVL_03) {
-        // UpdateBandMesh has already written world positions for either anchor mode.
-        VR_CaptureRigidInstance(this, (const float *)&a);
+        /* Capture the same generated mesh that the historical path below
+         * submits through Mesh::DrawImmediate, without changing its state. */
+        VR_CaptureElasticBand(this, b, (const float *)&a, state);
     }
 #endif
     g_pD3DAppMain->SetTransform(D3DTRANSFORMSTATE_WORLD, &a);

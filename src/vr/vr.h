@@ -136,6 +136,7 @@ typedef struct VRWorldTriangle {
 #define VR_TRIANGLE_MINE_RING 65536u
 #define VR_TRIANGLE_SNOW_FOOTPRINT 131072u
 #define VR_TRIANGLE_PERFUME_SMOKE 262144u
+#define VR_TRIANGLE_ELASTIC_BAND 524288u
 int VR_CopyStaticWorldTriangles(unsigned ordinal, VRWorldTriangle *triangles, unsigned capacity,
                                 unsigned *triangleCount);
 unsigned long long VR_GetStaticWorldSignature(void);
@@ -147,11 +148,14 @@ void VR_BeginDynamicCollection(void);
  * native VR collection while preserving script-hidden objects. */
 int VR_NativeVisibilityOverrideEnabled(void);
 void VR_NativeVisibilityRecordSceneVisibility(int scriptVisible);
-void VR_BeginAnimatedInstance(void *mesh, unsigned vertexCount, int isRalph, unsigned materialFlags);
+void VR_BeginAnimatedInstance(void *mesh, unsigned vertexCount, int isRalph, int isCarriedSheep,
+                              float carriedSheepOpacity, unsigned materialFlags);
 /* Collects a rigid scenaric instance after its original world transform has
  * been built. This keeps interactive objects such as Rock in native VR while
  * leaving their simulation and historical draw path unchanged. */
 void VR_CaptureRigidInstance(void *instance, const float *worldMatrix);
+/* Captures the exact generated band mesh used by elastic::RenderBand. */
+void VR_CaptureElasticBand(void *instance, void *mesh, const float *worldMatrix, int state);
 void VR_CaptureGroundParticle(const float *corners, const float *uv, unsigned color, unsigned texturePage,
                               unsigned effect);
 void VR_CapturePerfumeBillboard(const float *center, float halfSize, const float *uv, unsigned color,

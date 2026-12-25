@@ -114,7 +114,8 @@ int LanguageColumn()
 const char *Tr(Label label) { return labels[label][LanguageColumn()]; }
 
 enum Page { Root, AudioPage, ComfortPage, ControlsPage, DisplayPage, CheatsPage, TextList, VoiceList,
-            RestartConfirm, LevelList, LevelSlot, LevelConfirm, LevelSaved, HubPause, HubExitConfirm };
+            RestartConfirm, LevelList, LevelSlot, LevelConfirm, LevelSaved, HubPause, LevelPause,
+            LevelRestartConfirm, HubExitConfirm };
 constexpr int kVisibleRows = 6;
 constexpr Label categories[] = {Audio, Comfort, Controls, Display, Cheats};
 constexpr Label audioRows[] = {TextLanguage, Voices, Music, VoiceVolume, Effects, Subtitles, Back};
@@ -139,6 +140,7 @@ struct MenuState {
     bool saveFailed;
     bool restartFailed;
     bool hubPause;
+    bool levelPause;
     bool hubSavePending;
     bool replaceSlot;
     bool occupied[3];
@@ -195,9 +197,10 @@ int RowCount()
         case RestartConfirm: return 2;
         case LevelList: return SCENE_LVL_16;
         case LevelSlot: return 4;
-        case LevelConfirm: case HubExitConfirm: return 2;
+        case LevelConfirm: case LevelRestartConfirm: case HubExitConfirm: return 2;
         case LevelSaved: return 1;
         case HubPause: return 5;
+        case LevelPause: return 4;
     }
     return 0;
 }
@@ -213,9 +216,9 @@ Label Heading()
         case CheatsPage: return Cheats;
         case TextList: return TextLanguage;
         case VoiceList: return Voices;
-        case RestartConfirm: return Textures;
+        case RestartConfirm: case LevelRestartConfirm: return Textures;
         case LevelList: case LevelSlot: case LevelConfirm: case LevelSaved: return Cheats;
-        case HubPause: case HubExitConfirm: return Options;
+        case HubPause: case LevelPause: case HubExitConfirm: return Options;
     }
     return Options;
 }
@@ -315,6 +318,7 @@ void BackOnePage()
     switch (menu.page) {
         case Root:
             if (menu.hubPause) SetPage(HubPause, 1);
+            else if (menu.levelPause) SetPage(LevelPause, 1);
             else VR_OptionsMenu_Close();
             break;
         case TextList: SetPage(AudioPage, 0); break;
@@ -322,7 +326,8 @@ void BackOnePage()
         case LevelList: case LevelSaved: SetPage(CheatsPage, 1); break;
         case LevelSlot: SetPage(LevelList, menu.level - 1); break;
         case LevelConfirm: SetPage(LevelSlot, menu.slot); break;
-        case HubExitConfirm: SetPage(HubPause, 3); break;
+        case LevelRestartConfirm: SetPage(LevelPause, 2); break;
+        case HubExitConfirm: SetPage(menu.levelPause ? LevelPause : HubPause, 3); break;
         default: SetPage(Root, menu.page - AudioPage); break;
     }
 }
@@ -337,6 +342,16 @@ bool Confirm()
             case 3: SetPage(HubExitConfirm, 1); break;
             case 4: VR_OptionsMenu_Close(); break; // Continue with the historical pause root.
         }
+    } else if (menu.page == LevelPause) {
+        switch (menu.row) {
+            case 0: PauseMenu_Exit(); break;
+            case 1: SetPage(Root, 0); break;
+            case 2: SetPage(LevelRestartConfirm, 1); break;
+            case 3: SetPage(HubExitConfirm, 1); break;
+        }
+    } else if (menu.page == LevelRestartConfirm) {
+        if (menu.row == 0) PauseMenu_VrRestartLevel();
+        else BackOnePage();
     } else if (menu.page == HubExitConfirm) {
         if (menu.row == 0) PauseMenu_VrLeaveHub();
         else BackOnePage();
@@ -422,6 +437,14 @@ const char *RowText(int row, char *line, unsigned size)
             default: return CampaignText("Classic pause menu", "Menu Pause classique");
         }
     }
+    if (menu.page == LevelPause) {
+        switch (row) {
+            case 0: return CampaignText("Resume", "Reprendre");
+            case 1: return Tr(Options);
+            case 2: return CampaignText("Restart level", "Recommencer le niveau");
+            default: return CampaignText("Return to hub", "Retour au hub");
+        }
+    }
     if (row == RowCount() - 1)
         return Tr(Back);
     if (menu.page == LevelList) {
@@ -497,6 +520,13 @@ void VR_OptionsMenu_OpenHubPause()
     SetPage(HubPause, 0);
 }
 
+void VR_OptionsMenu_OpenLevelPause()
+{
+    VR_OptionsMenu_Open(true);
+    menu.levelPause = true;
+    SetPage(LevelPause, 0);
+}
+
 void VR_OptionsMenu_Close()
 {
     if (menu.active && menu.editing && menu.page == AudioPage)
@@ -548,7 +578,7 @@ static bool UpdateInput(bool up, bool down, bool left, bool right, bool accept, 
         }
         return false;
     }
-    if (back && menu.page == HubPause)
+    if (back && (menu.page == HubPause || menu.page == LevelPause))
         PauseMenu_Exit();
     else if (back)
         BackOnePage();
@@ -574,8 +604,9 @@ void VR_OptionsMenu_Draw()
     const float z = g_screen.Draw2D_LayerToZ(g_screenLayerBase + 7);
     Draw2D_FlatRect(z, g_screen.ScaleX(8), g_screen.ScaleY(8), g_screen.ScaleX(504), g_screen.ScaleY(233),
                     Color_RgbToBgr(0x101827) | 0xff000000u, 0);
-    Print(20, menu.page == HubPause || menu.page == HubExitConfirm ? "Pause" : Tr(Heading()));
-    if (menu.page == LevelConfirm || menu.page == HubExitConfirm) {
+    Print(20, menu.page == HubPause || menu.page == LevelPause || menu.page == HubExitConfirm ?
+          "Pause" : Tr(Heading()));
+    if (menu.page == LevelConfirm || menu.page == HubExitConfirm || menu.page == LevelRestartConfirm) {
         if (menu.page == LevelConfirm) {
             char subject[96];
             snprintf(subject, sizeof(subject), "%s %d - %s %s", menu.replaceSlot ?
@@ -587,8 +618,12 @@ void VR_OptionsMenu_Draw()
             Print(113, CampaignText("B1/B2 and purchases remain unearned.", "B1/B2 et achats restent \xe0 obtenir."));
             Print(133, menu.fromPause ? Tr(RestartWarning) :
                   CampaignText("The selected level stays unfinished.", "Le niveau choisi reste \xe0 terminer."));
+        } else if (menu.page == LevelRestartConfirm) {
+            Print(64, CampaignText("Restart this level?", "Recommencer ce niveau ?"));
+            Print(97, Tr(RestartWarning));
         } else {
-            Print(64, CampaignText("Return to title?", "Revenir au titre ?"));
+            Print(64, menu.levelPause ? CampaignText("Return to hub?", "Retourner au hub ?") :
+                  CampaignText("Return to title?", "Revenir au titre ?"));
             Print(97, Tr(RestartWarning));
         }
         Print(156, Tr(Yes), menu.row == 0);
@@ -894,6 +929,35 @@ int VR_OptionsMenu_SelfTest(const char *mode)
         Options_VrSetSamNeutralized(1);
         press();
         return VR_ResumeExitRequested();
+    }
+    if (!strcmp(mode, "level-pause")) {
+        extern u32 g_gameFlags;
+        extern u32 g_levelExitFlags;
+        if (Game_IsPaused())
+            return 0;
+        const s8 originalLevel = g_pProgress->currentLevel;
+        const u32 exitFlags = g_levelExitFlags;
+        /* Exercise the level gate even when the automated startup is in the
+         * hub. This follows the real Touch Plus path in Game_Frame_2. */
+        g_pProgress->currentLevel = SCENE_LVL_01;
+        g_gameFlags |= GF_PAUSE_TOGGLE;
+        PausedMenu_Open();
+        release();
+        if (!Game_IsPaused() || !VR_OptionsMenu_Active() || menu.page != LevelPause) {
+            if (Game_IsPaused()) PauseMenu_Exit();
+            g_pProgress->currentLevel = originalLevel;
+            return 0;
+        }
+        move(true); press(); // Open Options from the shared pause panel.
+        release(); press(true); // Return to the level pause page.
+        release(); move(true); press(); // Open restart confirmation.
+        release(); press(true); // Cancel restart.
+        release(); move(true); press(); // Open return-to-hub confirmation.
+        release(); press(true); // Cancel the exit.
+        release(); press(true); // Back from the level page resumes through the shared panel.
+        const bool ok = !Game_IsPaused() && !VR_OptionsMenu_Active() && g_levelExitFlags == exitFlags;
+        g_pProgress->currentLevel = originalLevel;
+        return ok;
     }
     if (!strcmp(mode, "hub-pause") || !strcmp(mode, "hub-pause-exit")) {
         extern u32 g_gameFlags;

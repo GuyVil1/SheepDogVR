@@ -36,6 +36,8 @@ char g_fmtAnimNotFound[] = "Cannot find AnimID %d, Model %s, Anim %s\n";
 #include "instance.h"
 #include "../engine/load_warmeshes.h"
 #include "scenaric_props.h"
+extern Wolf *g_pWolf;
+extern "C" double atof(const char *value);
 u16 Str_Length(const char *);
 u32 Anim_Start(Instance *instance, Animator *animation, u16 id, u32 mode);
 
@@ -723,6 +725,21 @@ void Instance_DrawAnimParts(Instance *instance, Animator *animation, Camera *cam
          * can be discarded instead of becoming tinted white quads. */
         const int classId = instance->inst_mode == INST_MODE_SCN_BODY ?
                             static_cast<ScnObject *>(instance)->classId : -1;
+        int isCarriedSheep = 0;
+        float carriedSheepOpacity = 1.0f;
+#ifdef SDW_ENABLE_VR
+        const char *carriedOpacityEnabled = getenv("SDW_VR_CARRIED_SHEEP_OPACITY_FIX");
+        const char *carriedOpacitySetting = getenv("SDW_VR_CARRIED_SHEEP_OPACITY");
+        isCarriedSheep = classId == CLASSID_SHEEP && g_pWolf &&
+                         g_pWolf->heldObject == static_cast<ScnObject *>(instance) &&
+                         carriedOpacityEnabled && carriedOpacityEnabled[0] == '1' &&
+                         carriedOpacitySetting && carriedOpacitySetting[0];
+        if (isCarriedSheep) {
+            carriedSheepOpacity = (float)atof(carriedOpacitySetting);
+            if (carriedSheepOpacity < 0.0f) carriedSheepOpacity = 0.0f;
+            if (carriedSheepOpacity > 1.0f) carriedSheepOpacity = 1.0f;
+        }
+#endif
         unsigned materialFlags = classId == CLASSID_CROWD ? VR_TRIANGLE_HUB_SPRITE : 0;
 #ifdef SDW_ENABLE_VR
         if (classId == CLASSID_BUTTERFLY && VR_NativeFpsGetScene() == SCENE_LVL_02) {
@@ -753,7 +770,8 @@ void Instance_DrawAnimParts(Instance *instance, Animator *animation, Camera *cam
                         getenv("SDW_VR_FIRSTPERSON_HEAD_JOINTS") ?
                         getenv("SDW_VR_FIRSTPERSON_HEAD_JOINTS") : "auto");
         }
-        VR_BeginAnimatedInstance(mesh_9, mesh_9->vertexCount, isRalph, materialFlags);
+        VR_BeginAnimatedInstance(mesh_9, mesh_9->vertexCount, isRalph, isCarriedSheep,
+                                 carriedSheepOpacity, materialFlags);
         if (joint_13->vertexCount) {
             Mat44 rootCapture = *matrix_6;
             rootCapture.MulInPlace(g_matUnk6d5428);

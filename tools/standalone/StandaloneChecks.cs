@@ -9,6 +9,10 @@ namespace SheepDogVR {
     internal static class StandaloneChecks {
         [STAThread]
         public static void Main(string[] args) {
+            if (args.Length == 1 && args[0] == "--versions") {
+                VersionChecks();
+                return;
+            }
             string packagePath = Path.GetFullPath(args[0]);
             string archive = Path.GetFullPath(args[1]);
             string game = Path.GetFullPath(args[2]);
@@ -117,6 +121,23 @@ namespace SheepDogVR {
             Assert(shortcut.TargetPath == executable && shortcut.WorkingDirectory == packagePath &&
                 shortcut.IconLocation == executable + ",0", "Start Menu shortcut target and icon");
             Console.WriteLine("PASS package, PC source, settings, import, native form, branding, shortcut, offline and release rollback");
+        }
+
+        private static void VersionChecks() {
+            Assert(Releases.VersionNumber("v1.1.6").Tag == "v1.1.6", "stable SemVer version accepted");
+            Assert(Releases.VersionNumber("v1.1.6-rc.3").Tag == "v1.1.6-rc.3", "release candidate accepted");
+            Assert(Releases.VersionNumber("v1.1.6-rc.3+windows.1").Tag == "v1.1.6-rc.3+windows.1", "build metadata accepted");
+            Assert(Releases.VersionNumber("v1.1.6-rc.3") < Releases.VersionNumber("v1.1.6"), "stable version sorts after prerelease");
+            Assert(Releases.VersionNumber("v1.1.6-rc.10") > Releases.VersionNumber("v1.1.6-rc.2"), "numeric prerelease identifiers sort numerically");
+            Assert(Releases.VersionNumber("v1.1.6+build.1").CompareTo(Releases.VersionNumber("v1.1.6+build.2")) == 0,
+                "build metadata does not change SemVer precedence");
+            foreach (string invalid in new[] { null, "1.1.6", "v1.1", "v1.1.6.1", "v01.1.6", "v1.1.6-01", "v1.1.6-rc..3", "v1.1.6+" })
+                Reject(() => Releases.VersionNumber(invalid), "invalid SemVer rejected: " + (invalid ?? "null"));
+
+            var preview = new Releases.GitHubRelease { tag_name = "v1.1.6-rc.3", prerelease = true };
+            Assert(Releases.ParseRelease(Files.Json.Serialize(preview), "local-fixture/project").Version.Tag == preview.tag_name,
+                "GitHub prerelease metadata accepted without enabling unverified downloads");
+            Console.WriteLine("PASS stable, prerelease, build metadata, precedence, invalid versions and GitHub prerelease metadata");
         }
 
         private static void Assert(bool condition, string detail) {

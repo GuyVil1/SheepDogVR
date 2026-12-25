@@ -448,6 +448,9 @@ void PauseMenu_ReturnToRoot()
 
 /* opens the pause menu: snapshots the saved record, pauses the sounds and the game (g_gameFlags 0x40, clears
  * 0x4001), makes the pause menu current at its root. */
+#ifdef SDW_ENABLE_VR
+static bool PauseMenu_VrLevelPanelEnabled();
+#endif
 void PauseMenu_Open()
 {
     g_pProgress->CopyRecord(g_progressPauseCopy);
@@ -472,7 +475,9 @@ void PauseMenu_Open()
     g_inputMgr.ResetEdges();
 #ifdef SDW_ENABLE_VR
     const char *panel = getenv("SDW_VR_HUB_PAUSE_PANEL");
-    if (g_pProgress->currentLevel == SCENE_HUB && Options_VrMenuEnabled() &&
+    if (PauseMenu_VrLevelPanelEnabled())
+        VR_OptionsMenu_OpenLevelPause();
+    else if (g_pProgress->currentLevel == SCENE_HUB && Options_VrMenuEnabled() &&
         VR_GameIsActive() && panel && panel[0] == '1' && panel[1] == 0)
         VR_OptionsMenu_OpenHubPause();
 #endif
@@ -530,6 +535,14 @@ void PauseMenu_Exit()
 }
 
 #ifdef SDW_ENABLE_VR
+static bool PauseMenu_VrLevelPanelEnabled()
+{
+    const char *panel = getenv("SDW_VR_LEVEL_PAUSE_PANEL");
+    return g_pProgress->currentLevel >= SCENE_LVL_00 &&
+           g_pProgress->currentLevel < SCENE_LEVEL_COUNT && Options_VrMenuEnabled() &&
+           VR_GameIsActive() && panel && panel[0] == '1' && panel[1] == 0;
+}
+
 static MCardManager *PauseMenu_HubCard()
 {
     ScnObject *object = nullptr;
@@ -554,6 +567,12 @@ void PauseMenu_VrSaveAtHub()
 void PauseMenu_VrLeaveHub()
 {
     g_pauseExitRequested = 1;
+    PauseMenu_Exit();
+}
+
+void PauseMenu_VrRestartLevel()
+{
+    g_pauseRestartRequested = 1;
     PauseMenu_Exit();
 }
 
@@ -2133,6 +2152,16 @@ void Menu_Printf(MenuPage *item, u8 align, const char *fmt, ...)
  * record, game paused (0x40), flags 0x4001 cleared. */
 void PausedMenu_Open()
 {
+#ifdef SDW_ENABLE_VR
+    if (PauseMenu_VrLevelPanelEnabled()) {
+        /* Game_Frame_2 has already set GF_PAUSE_TOGGLE before dispatching the
+         * dedicated Pause button here. Keep it set while entering the common
+         * pause path, just as the Escape path does; clearing it makes the
+         * first VR pause update immediately close the panel. */
+        PauseMenu_Open();
+        return;
+    }
+#endif
     Stub_Ret();
     g_pad.SetActuator(0);
     g_pProgress->CopyRecord(g_progressPauseCopy);

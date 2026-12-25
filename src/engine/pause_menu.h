@@ -58,6 +58,7 @@ void PauseMenu_KeepVrAudio();
 bool PauseMenu_CanSaveAtHub();
 u8 PauseMenu_ActuatorSetting();
 void PauseMenu_VrLeaveHub();
+void PauseMenu_VrRestartLevel();
 void PauseMenu_VrSaveAtHub();
 #endif
 void PausedMenu_Build();
