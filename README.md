@@ -1,24 +1,50 @@
 # SheepDogVR
 
-SheepDogVR est une adaptation VR pour Windows x64 qui s’appuie sur le projet communautaire [Sheep, Dog ’n’ Wolf: Rewooled](https://github.com/SDW-Community/Sheep-Dog-n-Wolf-Rewooled). Le joueur fournit sa copie PC du jeu et ses fichiers de données.
+English · [Français](README.fr.md)
 
-## Jouer à la préversion
+*A classic Looney Tunes adventure, reimagined in virtual reality.*
 
-1. Téléchargez le ZIP Windows x64 depuis les Releases GitHub et extrayez-le en entier dans un dossier utilisateur.
-2. Ouvrez `SheepDogVR.exe`, puis sélectionnez le dossier de votre jeu qui contient `Levels`.
-3. Configurez Quest Link et SteamVR comme indiqué dans le guide. Lancez en **Originales** ou préparez le pack **Anime ×4** pour jouer en **Upscalées**.
+Play **Sheep, Dog 'n' Wolf** (2001), also known as **Looney Tunes: Sheep Raider**, from Ralph’s point of view. SheepDogVR is an unofficial PCVR adaptation by Belgium Video Gaming, built on [Rewooled](https://github.com/SDW-Community/Sheep-Dog-n-Wolf-Rewooled).
 
-Le paquet Windows embarque les outils de génération. Le mode Anime utilise un pilote GPU Vulkan et produit ses atlas localement. Les archives du jeu, les sauvegardes et les textures générées restent sur le PC du joueur.
+<!-- Add a captured SheepDogVR gameplay image or trailer here when available. -->
 
-- [Guide Windows](docs/standalone-windows.md)
-- [Compiler le code et préparer un paquet](BUILDING.md)
-- [Préversion PCVR v1.1.6-rc.5 / Release notes](docs/release-provenance-v1.1.6-rc.5.md)
-- [Provenance du paquet v1.1.6-rc.4](docs/release-provenance-v1.1.6-rc.4.md)
-- [Procédure pour publier une version](docs/publication.md)
-- [Provenance du paquet v0.3.4](docs/release-provenance-v0.3.4.md)
-- [Provenance du paquet v0.3.3](docs/release-provenance-v0.3.3.md)
-- [Licences et notices](NOTICE.md)
+## Download
 
-## Crédits
+**[Download SheepDogVR for Windows x64 (ZIP, 24 MiB)](https://github.com/GuyVil1/SheepDogVR/releases/download/v1.1.6-rc.5/SheepDogVR-Windows-x64-v1.1.6-rc.5.zip)**
 
-Merci aux auteurs et contributeurs de Rewooled, ainsi qu’à la communauté pour les essais. Les [crédits amont](res/credits.txt) et la [licence du projet](LICENSE) accompagnent la source. Les composants Anime ont leurs propres [notices et références de provenance](tools/standalone/anime-notices/PROVENANCE.md).
+v1.1.6-rc.5 · Public prerelease · PCVR · [All releases](https://github.com/GuyVil1/SheepDogVR/releases)
+
+## Features
+
+- First-person gameplay with native stereoscopic rendering and Meta Quest Touch Plus controls.
+- VR menus and inventory, gadget combinations and cutscenes on a virtual TV.
+- Adjustable turning and walking motion, with three save slots.
+- Built-in Windows launcher with original textures or optional 4× HD textures generated locally.
+
+## Requirements
+
+- 64-bit Windows, a Direct3D 12 GPU and driver, .NET Framework 4.8 and the Visual C++ x64 runtime for SteamVR.
+- SteamVR as the active OpenXR runtime. Tested on **Meta Quest 3S** connected to a PC via Quest Link. There is no standalone Quest app yet.
+- Your own PC copy of the game. A Vulkan driver is needed only for Anime 4× generation.
+
+## Getting started
+
+1. Download and fully extract the ZIP.
+2. Open **SheepDogVR.exe**.
+3. Select the game folder containing `Levels`.
+4. Connect your headset and start SteamVR.
+5. Click **Lancer en VR** to play.
+
+[Windows guide](docs/standalone-windows.en.md) · [Controls](docs/controls.md)
+
+## Project status
+
+The main campaign has been completed on Quest 3S in PCVR. The original level 0 tutorial is only partially restored. Visual glitches and rare crashes remain possible. Testing the RC5 package on a second PC and broader hardware testing are still pending.
+
+Next steps are to finish PCVR polish, restore level 0, refine VR comfort options and release a stable PCVR version. A standalone Quest port is planned for later.
+
+## Credits and legal
+
+Thanks to the authors and contributors of Rewooled. This community project is unaffiliated with the original rights holders. You must own the original game files. The download includes neither game archives nor derived texture packs. The MIT license does not cover the original game program, data or assets.
+
+[Notice](NOTICE.md) · [License](LICENSE) · [Upstream credits](res/credits.txt) · [Technical documentation](docs/technical.md)
