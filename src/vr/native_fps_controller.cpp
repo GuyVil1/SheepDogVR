@@ -183,7 +183,7 @@ extern "C" int VR_NativeFpsGetScene(void)
 
 extern "C" void VR_NativeFpsBeginFrame(void)
 {
-    if (!VR_IsFirstPersonActive() || VR_IsSamCaptureTvActive())
+    if (!VR_IsFirstPersonActive() || VR_IsSamCaptureTvActive() || VR_IsMapMenuActive())
         return;
 
     static Uint64 lastTicks;

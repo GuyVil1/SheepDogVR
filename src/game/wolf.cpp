@@ -87,6 +87,7 @@
 #ifdef SDW_ENABLE_VR
 #include "../platform/options.h"
 #include "../vr/vr.h"
+#include "../objects/doorlevel.h"
 extern "C" char *getenv(const char *name);
 #endif
 s32 Vec3s_DistSqXZ(Vec3s *a, Vec3s *b); /* dx*dx + dz*dz */
@@ -2775,8 +2776,11 @@ void Wolf::Update()
     if (!grabber || !grabber->HandleMessage(this, MSG_DRAW_PROMPT, 0)) {
         inControl = (!(flags & WOLF_FB_FROZEN) || (flags & WOLF_FB_FROZEN_BUT_PROMPT)) &&
                     !(flags & (WOLF_FB_DEAD | WOLF_FB_WON));
-        DrawActionPrompt(&ctxAction, heldActionType, ctx4PromptIndex, &coverAction,
-                         inControl && !(g_gameFlags & GF_ITEM_WHEEL_OPEN) && !(flags & WOLF_FB_PROMPT_DISABLED));
+        const bool showAction = inControl && !(g_gameFlags & GF_ITEM_WHEEL_OPEN) && !(flags & WOLF_FB_PROMPT_DISABLED);
+#ifdef SDW_ENABLE_VR
+        if (!DoorLevel_QueueVrInfo(this, showAction))
+#endif
+            DrawActionPrompt(&ctxAction, heldActionType, ctx4PromptIndex, &coverAction, showAction);
         Hud_DrawItemPrompt(&itemPromptClassId, inControl && itemPromptClassId);
     }
 }

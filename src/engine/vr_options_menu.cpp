@@ -1,6 +1,9 @@
 #include "vr_options_menu.h"
+#include "../objects/battery.h"
+#include "../objects/doorlevel.h"
 
 #ifdef SDW_ENABLE_VR
+#include "../objects/animation.h"
 #include "sdw_types.h"
 #include "sdw_enums.h"
 #include "scenaric_props.h"
@@ -17,6 +20,8 @@
 #include "input.h"
 #include "langpack.h"
 #include "maths.h"
+#include "map.h"
+#include "progress_inventory.h"
 #include "object_lookup.h"
 #include "pause_menu.h"
 #include "progress.h"
@@ -34,6 +39,7 @@
 #include "../sdk/crt.h"
 
 extern "C" char *getenv(const char *name);
+extern "C" double atof(const char *value);
 extern u32 *g_screenLayerBase;
 extern const char *g_levelLabels[18];
 
@@ -856,8 +862,383 @@ static int TestPerfumeSmoke()
     return VR_GetPerfumeBillboardCount() == 0;
 }
 
+static int TestMapMenu()
+{
+    extern Map g_map;
+    extern u32 g_gameFlags;
+    extern Wolf *g_pWolf;
+    extern s32 g_dtRawMs;
+    const auto fail = [](const char *why) {
+        Platform_Log("Map test failed %s state=%d mode=%d action=%d item=%d rows=%d", why,
+                     g_map.state, g_map.mode, g_map.actionIndex, g_map.selectedClassId, g_map.itemCount);
+        return 0;
+    };
+    if (!g_pWolf || !g_map.visibleCount || VR_IsMapMenuActive())
+        return fail("initial state");
+    const bool rodTest = g_pProgress->currentLevel == SCENE_LVL_13;
+    if (rodTest) {
+        ScnObject *rod = nullptr, *magnet = nullptr;
+        if (!Scenaric_FindByClass(CLASSID_FISHINGROD, &rod, 1) ||
+            !Scenaric_FindByClass(CLASSID_MAGNET, &magnet, 1))
+            return fail("objects");
+        g_map.AcquireItem(rod);
+        g_map.AcquireItem(magnet);
+    }
+    g_gameFlags &= ~(GF_FADE_IN | GF_FADE_EXIT | GF_FADE_RESTART);
+    g_pWolf->SetState(WOLF_ST_IDLE);
+    g_dtRawMs = 40;
+    g_pad.menuCur = PAD_ALL_RELEASED;
+    auto frame = [](u16 button, unsigned *hashes = nullptr) {
+        g_pad.menuPrev = g_pad.menuCur;
+        g_pad.menuCur = g_pad.menuRepeat.output = (u16)~button;
+        g_pPolyBin->Render_BeginFrame();
+        if (Map_IsOpen())
+            Map_Update();
+        else
+            SelectMenu_UpdateWipe();
+        g_pPolyBin->Render_EndFrame(hashes ? 1 : 0);
+        return !hashes || VR_TestMapGpu(hashes);
+    };
+    auto press = [&](u16 button) {
+        frame(button);
+        for (int i = 0; i < 5; ++i)
+            frame(0);
+    };
+    SelectMenu_SetState(SEL_OPEN_WIPE);
+    for (int i = 0; i < 100 && g_map.state != SEL_INTERACTIVE; ++i)
+        frame(0);
+    if (g_map.state != SEL_INTERACTIVE || (g_gameFlags & (GF_UPDATE_OBJECTS | GF_RENDER_WORLD)))
+        return fail("open");
+    const char *enabled = getenv("SDW_VR_MAP_MENU_FIX");
+    if (!enabled || *enabled != '1')
+        return !VR_IsMapMenuActive();
+    unsigned list[2], help[2];
+    if (!frame(0, list))
+        return fail("list GPU");
+    press(PAD_CROSS);
+    press(PAD_CROSS);
+    if (g_map.mode != MAP_MODE_HELP_SCROLL || !frame(0, help) || list[0] == help[0] || list[1] == help[1])
+        return fail("help GPU");
+    press(PAD_DOWN);
+    press(PAD_TRIANGLE);
+    if (rodTest) {
+        press(PAD_RIGHT);
+        press(PAD_RIGHT);
+        if (g_map.actionIndex != MAP_ACT_COMBINE)
+            return fail("combine action");
+        press(PAD_CROSS);
+        press(PAD_DOWN);
+        if (!g_map.swapPending || !frame(0, help))
+            return fail("partner");
+        press(PAD_CROSS);
+        if (!Inventory_CountClass(CLASSID_MAGNETROD) || Inventory_CountClass(CLASSID_MAGNET) ||
+            Inventory_CountClass(CLASSID_FISHINGROD))
+            return fail("recipe");
+        press(PAD_LEFT);
+        if (g_map.actionIndex != MAP_ACT_USE)
+            return fail("use");
+        press(PAD_CROSS);
+        if (!g_pWolf->heldObject || g_pWolf->heldObject->classId != CLASSID_MAGNETROD)
+            return fail("equip");
+        const int rod = g_pWolf->heldObject->classId;
+        const char *fix = getenv("SDW_VR_MAGNET_ROD_HORIZONTAL_FIX");
+        const int sign = fix && !strcmp(fix, "1") ? -1 : 1;
+        const int inputs[] = {-256, -90, 0, 90, 256};
+        for (int x : inputs) {
+            for (int state = WOLF_ST_FISHING_IDLE; state <= WOLF_ST_FISHING_STEP_B; ++state) {
+                if (VR_MagnetRodAxisX(x, state, rod, 1) != sign * x ||
+                    VR_MagnetRodAxisX(x, state, CLASSID_FISHINGROD, 1) != x ||
+                    VR_MagnetRodAxisX(x, state, rod, 0) != x)
+                    return fail("magnet steering");
+            }
+            if (VR_MagnetRodAxisX(x, WOLF_ST_IDLE, rod, 1) != x ||
+                VR_MagnetRodAxisX(x, WOLF_ST_FISHING_REEL, rod, 1) != x)
+                return fail("outside magnet steering");
+        }
+        Platform_Log("Magnet rod horizontal sign=%d", sign);
+    } else {
+        press(PAD_TRIANGLE);
+        press(PAD_TRIANGLE);
+    }
+    for (int i = 0; i < 100 && g_map.state != SEL_CLOSED; ++i)
+        frame(0);
+    const unsigned restored = GF_UPDATE_OBJECTS | GF_RENDER_WORLD;
+    if (g_map.state != SEL_CLOSED || VR_IsMapMenuActive() || (g_gameFlags & restored) != restored)
+        return fail("close");
+    Platform_Log("Map test scene=%d equipped=%d HD=%d", g_pProgress->currentLevel,
+                 g_pWolf->heldObject ? g_pWolf->heldObject->classId : -1, Options_VrActiveHd());
+    return 1;
+}
+
 int VR_OptionsMenu_SelfTest(const char *mode)
 {
+    if (!strcmp(mode, "map-menu"))
+        return TestMapMenu();
+    if (!strcmp(mode, "cannon-sight")) {
+        extern Camera g_camera;
+        ScnObject *object = nullptr;
+        VRCannonSight sight = {};
+        if (g_pProgress->currentLevel != SCENE_LVL_13 || VR_GetCannonSight(&sight) ||
+            !Scenaric_FindByClass(CLASSID_CANONSIMPLE, &object, 1))
+            return 0;
+        auto *gun = static_cast<CanonSimple *>(object);
+        gun->SetState(CS_ST_AIM);
+        gun->csFlags |= CSF_AIM_CAM_STARTED;
+        auto *dir = g_camera.viewMatS.rot + 6;
+        dir[0] = 0;
+        dir[1] = 0;
+        dir[2] = -4096;
+        const char *enabled = getenv("SDW_VR_CANNON_RETICLE_FIX");
+        if (!enabled || *enabled != '1')
+            return !VR_GetCannonSight(&sight);
+        if (!VR_GetCannonSight(&sight) || sight.position[2] >= gun->muzzlePos.z ||
+            sight.position[1] <= gun->muzzlePos.y || !VR_TestCannonSightGpu())
+            return 0;
+        ScnObject *target = nullptr;
+        if (!Scenaric_FindByClass(CLASSID_CROCODILELEVEL11, &target, 1))
+            return 0;
+        auto *shot = static_cast<CannonBall *>(gun->ball);
+        Platform_Log("Cannon launch=%d,%d,%d target=%d,%d,%d gravity=%d lifetime=%d",
+                     shot->pos.x, shot->pos.y, shot->pos.z, target->pos.x, target->pos.y, target->pos.z,
+                     shot->gravityWeight, shot->lifetimeMs);
+        const char *feedback = getenv("SDW_VR_CANNON_TARGET_FEEDBACK");
+        bool found = false;
+        for (int pitch = 0; pitch < gun->vertLimit && !found; pitch += 4) {
+            double radians = pitch * 6.283185307 / 4096;
+            dir[1] = (s16)(-4096 * sin(radians));
+            dir[2] = (s16)(-4096 * cos(radians));
+            if (!VR_GetCannonSight(&sight))
+                return 0;
+            found = sight.color == 0xff00ff00u;
+        }
+        if (found != (feedback && *feedback == '1'))
+            return 0;
+        if (found) {
+            if (!VR_TestCannonSightGpu())
+                return 0;
+            Vec3s direction = {dir[0], dir[1], dir[2]};
+            // In the isolated test scene, interpose a real solid actor on the same arc.
+            extern Wolf *g_pWolf;
+            Vec3s savedPos = g_pWolf->pos;
+            Vec3s obstacle = {shot->pos.x, (s16)(shot->pos.y + dir[1] / 16 + 96),
+                              (s16)(shot->pos.z + dir[2] / 16)};
+            g_pWolf->SetPosition(&obstacle);
+            const bool blocked = VR_GetCannonSight(&sight) && sight.color == 0xffffffffu;
+            g_pWolf->SetPosition(&savedPos);
+            Platform_Log("Cannon obstacle blocked=%d", (int)blocked);
+            if (!blocked || !VR_GetCannonSight(&sight) || sight.color != 0xff00ff00u)
+                return 0;
+            dir[0] = 2896;
+            dir[1] = 0;
+            dir[2] = -2896;
+            if (!VR_GetCannonSight(&sight) || sight.color != 0xffffffffu)
+                return 0;
+            extern s32 g_dtMs, g_dtDither;
+            shot->HandleMessage(gun, MSG_CB_LAUNCH, &direction);
+            for (int n = 1; n <= 360 && shot->state == CB_ST_FLY; ++n) {
+                g_dt = n * 4096 / 72 - (n - 1) * 4096 / 72;
+                g_dtMs = n * 1000 / 72 - (n - 1) * 1000 / 72;
+                g_dtDither = (n * 2531) & 4095;
+                shot->Update();
+            }
+            Platform_Log("Cannon live shot hit=%d", shot->hitClassId);
+            if (static_cast<CrocodileLevel11 *>(target)->state != CROC11_ST_DEAD)
+                return 0;
+        }
+        gun->SetState(CS_ST_IDLE);
+        return !VR_GetCannonSight(&sight);
+    }
+    if (!strcmp(mode, "lvl14-opacity")) {
+        extern Wolf *g_pWolf;
+        ScnObject *object = nullptr;
+        if (!g_pWolf || g_pProgress->currentLevel != SCENE_LVL_14 ||
+            !Scenaric_FindByClass(CLASSID_INFLATABLESHEEP, &object, 1))
+            return 0;
+        auto *balloon = static_cast<InflatableSheep *>(object);
+        auto check = [](ScnMobile *actor, const char *label, unsigned alpha, bool applied) {
+            extern Camera g_camera;
+            g_pPolyBin->Render_BeginFrame();
+            VR_BeginDynamicCollection();
+            Instance_DrawAnimParts(actor->Inst(), &actor->anim, &g_camera, nullptr);
+            unsigned count = 0;
+            VR_CopyDynamicWorldTriangles(nullptr, 0, &count);
+            auto *faces = (VRWorldTriangle *)malloc(count * sizeof(VRWorldTriangle));
+            if (!count || !faces || !VR_CopyDynamicWorldTriangles(faces, count, &count)) {
+                free(faces);
+                return false;
+            }
+            unsigned matched = 0;
+            for (unsigned i = 0; i < count; ++i)
+                if (faces[i].flags & VR_TRIANGLE_WORLD_SORTED_ALPHA)
+                    for (auto color : faces[i].colors)
+                        if ((color >> 24) == alpha)
+                            ++matched;
+            free(faces);
+            Platform_Log("Lvl14 %s faces=%u alpha=%u matched=%u", label, count, alpha, matched);
+            return matched == (applied ? count * 3 : 0);
+        };
+        auto enabled = [](const char *name) { return getenv(name) && !strcmp(getenv(name), "1"); };
+        const bool ghost = enabled("SDW_VR_GHOST_COSTUME_OPACITY_FIX");
+        const char *setting = getenv("SDW_VR_CARRIED_SHEEP_OPACITY");
+        if (!setting || !*setting)
+            return 0;
+        const unsigned sheepAlpha = (unsigned)(atof(setting) * 255 + 0.5);
+        const bool carried = enabled("SDW_VR_BALLOON_SHEEP_OPACITY_FIX");
+        g_pWolf->SetState(WOLF_ST_GHOSTCOSTUME_IDLE);
+        bool ok = check(g_pWolf, "ghost", 191, ghost);
+        g_pWolf->SetState(WOLF_ST_IDLE);
+        ok &= check(g_pWolf, "normal", 191, false);
+        g_pWolf->heldObject = balloon;
+        balloon->SetState(INFSHEEP_ST_CARRIED_FLAT, 0);
+        ok &= check(balloon, "flat", sheepAlpha, false);
+        balloon->SetInflated();
+        balloon->SetState(INFSHEEP_ST_CARRIED_INFLATED, 0);
+        ok &= check(balloon, "carried", sheepAlpha, carried);
+        g_pWolf->heldObject = nullptr;
+        balloon->SetState(INFSHEEP_ST_STANDING, 0);
+        return check(balloon, "standing", sheepAlpha, false) && ok;
+    }
+    if (!strcmp(mode, "battery-hud")) {
+        extern Wolf *g_pWolf;
+        if (g_pProgress->currentLevel != SCENE_LVL_14 || !g_pWolf)
+            return 0;
+        ScnObject *objects[64];
+        const auto count = Scenaric_FindByClass(CLASSID_BATTERY, objects, 64);
+        Battery *master = nullptr;
+        for (int i = 0; i < count; ++i) {
+            auto *battery = static_cast<Battery *>(objects[i]);
+            if (battery->isMaster) {
+                master = battery;
+                break;
+            }
+        }
+        if (!master)
+            return 0;
+        Battery *group[5] = {};
+        int groupSize = 0;
+        for (int i = 0; i < count && groupSize < 5; ++i) {
+            auto *battery = static_cast<Battery *>(objects[i]);
+            if (battery->master == master)
+                group[groupSize++] = battery;
+        }
+        if (groupSize != 5)
+            return 0;
+        const auto update = [&]() {
+            g_pPolyBin->Render_BeginFrame();
+            master->Update();
+            g_pPolyBin->Render_EndFrame(1);
+        };
+        const auto &box = *master->triggerBox;
+        g_pWolf->pos.x = box.min[0];
+        g_pWolf->pos.z = box.min[2];
+        master->wolfInBox = 0;
+        for (int frame = 0; frame < 9; ++frame)
+            update();
+        if (master->hudOffsetY != 0)
+            return 0;
+        if (!Battery_VrHudEnabled())
+            return VR_GetHistoricalUiType() != VR_UI_BATTERY_HUD;
+        unsigned previous[2] = {};
+        for (int collected = 0; collected <= 5; ++collected) {
+            if (collected) {
+                group[collected - 1]->SetState(BATTERY_ST_COLLECTED);
+                update();
+            }
+            if (master->collectedCount != collected || VR_GetHistoricalUiType() != VR_UI_BATTERY_HUD ||
+                VR_GetHistoricalUiState() != collected)
+                return 0;
+            unsigned hashes[2];
+            if (!VR_TestBatteryHudGpu(hashes) || hashes[0] == previous[0] || hashes[1] == previous[1])
+                return 0;
+            previous[0] = hashes[0];
+            previous[1] = hashes[1];
+        }
+        g_pWolf->pos.x = box.max[0] + 1;
+        update();
+        if (master->hudState != BATTERY_ST_HUD_HIDE || VR_GetHistoricalUiType() != VR_UI_BATTERY_HUD)
+            return 0;
+        for (int frame = 0; frame < 8; ++frame)
+            update();
+        return master->charged && master->collectedCount == 5 && VR_GetHistoricalUiType() != VR_UI_BATTERY_HUD;
+    }
+    if (!strcmp(mode, "elastic-band")) {
+        extern Camera g_camera;
+        ScnObject *object = nullptr;
+        if (!Scenaric_FindByClass(CLASSID_ELASTIC, &object, 1))
+            return 0;
+        auto *band = static_cast<elastic *>(object);
+        const char *setting = getenv(g_pProgress->currentLevel == SCENE_LVL_03 ?
+                                    "SDW_VR_ELASTIC_BAND_FIX" : "SDW_VR_LVL08_ELASTIC_FIX");
+        const bool enabled = setting && !strcmp(setting, "1");
+        band->inst_model = (Model *)band->bandMeshKey;
+        band->anchorA = {100, 160, 300};
+        band->anchorB = {300, 180, 400};
+        band->flags |= ELASTIC_F_BAND_VISIBLE;
+        const Vec3s handle = {200, 190, 450};
+        for (int twoAnchors = 0; twoAnchors <= 1; ++twoAnchors) {
+            band->state = twoAnchors ? ELASTIC_ST_STRUNG : ELASTIC_ST_TIED_ONE;
+            band->UpdateBandMesh(&handle, twoAnchors);
+            g_pPolyBin->Render_BeginFrame();
+            VR_BeginDynamicCollection();
+            band->Render(&g_camera);
+            g_pPolyBin->Render_EndFrame(1);
+            unsigned count = 0;
+            VRWorldTriangle triangles[8] = {};
+            if (!VR_CopyDynamicWorldTriangles(triangles, 8, &count) || count != (enabled ? 8u : 0u))
+                return 0;
+            bool foundAnchor = false, foundEnd = false;
+            for (unsigned i = 0; i < count; ++i) {
+                const auto &face = triangles[i];
+                if (!(face.flags & VR_TRIANGLE_ELASTIC_BAND) || face.sourceId != (unsigned)band->state)
+                    return 0;
+                for (u32 color : face.colors)
+                    if ((color >> 24) != 0xff)
+                        return 0;
+                for (unsigned corner = 0; corner < 3; ++corner) {
+                    const float x = face.positions[corner * 3];
+                    foundAnchor |= x == band->anchorA.x;
+                    foundEnd |= x == (twoAnchors ? band->anchorB.x : handle.x);
+                }
+            }
+            if (enabled && (!foundAnchor || !foundEnd))
+                return 0;
+            Platform_Log("SheepDogVR elastic test: scene=%d anchors=%d triangles=%u",
+                         (int)g_pProgress->currentLevel, twoAnchors + 1, count);
+        }
+        return 1;
+    }
+    if (!strcmp(mode, "hub-level-info")) {
+        extern Wolf *g_pWolf;
+        if (g_pProgress->currentLevel != SCENE_HUB || !g_pWolf)
+            return 0;
+        ScnObject *doors[32];
+        DoorLevel *door = nullptr;
+        const auto count = Scenaric_FindByClass(CLASSID_DOORLEVEL, doors, 32);
+        for (int i = 0; i < count; ++i) {
+            auto *candidate = static_cast<DoorLevel *>(doors[i]);
+            if (candidate->levelNumber == SCENE_LVL_01) {
+                door = candidate;
+                break;
+            }
+        }
+        if (!door)
+            return 0;
+        g_pPolyBin->Render_BeginFrame();
+        const auto action = door->HandleMessage(g_pWolf, MSG_QUERY_ACTION, nullptr);
+        if (action != CTX_LEVELDOOR)
+            return 0;
+        g_pWolf->ctxAction.action = (s32)action;
+        g_pWolf->ctxAction.target = door;
+        const bool queued = DoorLevel_QueueVrInfo(g_pWolf, true);
+        g_pPolyBin->Render_EndFrame(1);
+        if (!DoorLevel_VrInfoEnabled())
+            return !queued && VR_GetHistoricalUiType() != VR_UI_HUB_LEVEL_INFO;
+        if (!queued || VR_GetHistoricalUiType() != VR_UI_HUB_LEVEL_INFO || !VR_TestHubLevelInfoGpu())
+            return 0;
+        g_pPolyBin->Render_BeginFrame();
+        g_pPolyBin->Render_EndFrame(1);
+        return VR_GetHistoricalUiType() != VR_UI_HUB_LEVEL_INFO;
+    }
     if (!strcmp(mode, "perfume-smoke"))
         return TestPerfumeSmoke();
     if (!strcmp(mode, "sam-capture"))

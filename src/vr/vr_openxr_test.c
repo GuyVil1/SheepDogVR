@@ -1655,10 +1655,32 @@ int VR_GetTouchControlState(int axes[5], unsigned char *buttons, int buttonCount
     previousDefuse = defuse;
     blockedDefuseFaces &= faces;
     faces &= ~blockedDefuseFaces;
+    // Do not turn a held map confirmation/cancel into an action/jump on return.
+    static int previousMap;
+    static unsigned blockedMapFaces;
+    const int map = VR_IsMapMenuActive();
+    if (map != previousMap)
+        blockedMapFaces |= faces & (faceA | faceB);
+    previousMap = map;
+    blockedMapFaces &= faces;
+    faces &= ~blockedMapFaces;
     if (blockedSwimA)
         faces &= ~faceA;
     SDL_memset(axes, 0, sizeof(touch_axes));
     SDL_memset(buttons, 0, (size_t)buttonCount);
+    if (map) {
+        if (moveEnabled) {
+            axes[0] = touch_axes[0];
+            axes[1] = touch_axes[1];
+        }
+        if (actionEnabled && buttonCount > 2) {
+            buttons[2] = (faces & faceA) != 0;
+            buttons[0] = (faces & faceB) != 0;
+        }
+        if (uiEnabled && buttonCount > 8)
+            buttons[8] = (faces & (1u << 3)) != 0;
+        return 1;
+    }
     if (uiEnabled) {
         if (touch_button_state[10] && buttonCount > 9)
             buttons[9] = 1; /* left stick click: historical Start/pause */

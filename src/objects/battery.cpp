@@ -28,6 +28,14 @@ extern Wolf *g_pWolf;
 #include "../engine/scn_tools.h"
 #include "../engine/id_list.h"
 #include "../engine/lerp.h"
+#include "battery.h"
+#ifdef SDW_ENABLE_VR
+#include "../engine/cine.h"
+#include "../engine/draw2d.h"
+#include "../platform/options.h"
+#include "../vr/vr.h"
+extern "C" char *getenv(const char *);
+#endif
 
 #define g_camPos (g_camera.pos)
 
@@ -42,6 +50,43 @@ u16 Sound_Play(u16, void *, u16, u8, s32);
 #define SDW_INLINE_FREE_SCREENHEIGHTS16 1
 #include "../engine/screen_inlines.h"
 #undef SDW_INLINE_FREE_SCREENHEIGHTS16
+#ifdef SDW_ENABLE_VR
+static Battery *s_vrBatteryHud;
+
+bool Battery_VrHudEnabled()
+{
+    const char *enabled = getenv("SDW_VR_BATTERY_HUD_FIX");
+    const char *world = getenv("SDW_VR_NATIVE_WORLD");
+    const char *panel = getenv("SDW_VR_PAUSE_PANEL");
+    return g_options.vr && enabled && enabled[0] == '1' && !enabled[1] &&
+           world && world[0] == '1' && (!panel || panel[0] != '0');
+}
+
+void Battery_ResetVrHud()
+{
+    s_vrBatteryHud = nullptr;
+    VR_SetHistoricalUiHint(VR_UI_BATTERY_HUD, 0, 0);
+}
+
+void Battery_FinishVrHud()
+{
+    Battery *master = s_vrBatteryHud;
+    s_vrBatteryHud = nullptr;
+    if (!master || VR_GetHistoricalUiType() != VR_UI_NONE || Cine_IsActiveBridge() || VR_IsSamCaptureTvActive())
+        return;
+    const s16 bottom = ScreenHeightS16();
+    if (master->hudSlots[0].y >= bottom)
+        return;
+    VR_SetHistoricalUiHint(VR_UI_BATTERY_HUD, master->collectedCount, 1);
+    VR_SetHistoricalPanelCapture(VR_UI_BATTERY_HUD);
+    HudElement hud(HudElement::Stretch);
+    for (auto &slot : master->hudSlots)
+        slot.UiQuad_Draw(0xb, bottom);
+    g_pPolyBin->Flush();
+    VR_SetHistoricalPanelCapture(VR_UI_NONE);
+}
+#endif
+
 void Battery::PostLoadInit()
 {
     u16 count;
@@ -123,6 +168,9 @@ void Battery::Update()
                     hudOffsetY = 30;
                 break;
         }
+#ifdef SDW_ENABLE_VR
+        const bool deferHud = Battery_VrHudEnabled() && VR_NativeFpsGetScene() == SCENE_LVL_14;
+#endif
         for (index = 0; index < 5; index++) {
             if (index == collectedCount - 1)
                 hudSlots[index].UiQuad_SetFromBitmap((u16 *)*hudFullBitmap, index * 25,
@@ -134,11 +182,18 @@ void Battery::Update()
                 hudSlots[index].UiQuad_SetFromBitmap((u16 *)*hudEmptyBitmap, index * 25,
                                                      hudOffsetY + ScreenHeightS16() - 30, 0, 0, 1024, 1024);
             hudSlots[index].SetColor(0x808080);
+#ifdef SDW_ENABLE_VR
+            if (!deferHud)
+#endif
             {
                 HudElement hud(HudElement::Start, HudElement::End);
                 hudSlots[index].UiQuad_Draw(0xb);
             }
         }
+#ifdef SDW_ENABLE_VR
+        if (deferHud)
+            s_vrBatteryHud = this;
+#endif
         if (g_pWolf->HandleMessage(this, MSG_WOLF_IS_DEAD, 0))
             hudState = BATTERY_ST_HUD_HIDE;
     }

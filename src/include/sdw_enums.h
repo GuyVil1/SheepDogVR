@@ -4725,6 +4725,7 @@ enum SceneId {
     SCENE_LVL_17 = 0x11,  // SceneId doc: 0..31 = disc level Lvl-NN (Progress_BuildScenePath)
     SCENE_LVL_08 = 0x8,  // SceneId doc: 0..31 = disc level Lvl-NN (Progress_BuildScenePath)
     SCENE_LVL_13 = 0xd,  // SceneId doc: 0..31 = disc level Lvl-NN (Progress_BuildScenePath)
+    SCENE_LVL_14 = 0xe,  // Lvl-14, level 12 in the hub.
     SCENE_LVL_04 = 0x4,  // SceneId doc: 0..31 = disc level Lvl-NN (Progress_BuildScenePath)
     SCENE_LVL_15 = 0xf,  // SceneId doc: 0..31 = disc level Lvl-NN (Progress_BuildScenePath)
     SCENE_LVL_12 = 0xc,  // SceneId doc: 0..31 = disc level Lvl-NN (Progress_BuildScenePath)

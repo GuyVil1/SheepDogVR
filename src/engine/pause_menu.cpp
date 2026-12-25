@@ -135,12 +135,12 @@ extern "C" int VR_IsPauseMenuVisible(void)
     return (g_gameFlags & GF_PAUSED) != 0;
 }
 
-static int g_vrHistoricalUiHints[VR_UI_OPTIONS + 1] = {};
-static int g_vrHistoricalUiStates[VR_UI_OPTIONS + 1] = {};
+static int g_vrHistoricalUiHints[VR_UI_BATTERY_HUD + 1] = {};
+static int g_vrHistoricalUiStates[VR_UI_BATTERY_HUD + 1] = {};
 
 extern "C" void VR_SetHistoricalUiHint(int type, int state, int active)
 {
-    if (type <= VR_UI_NONE || type > VR_UI_OPTIONS)
+    if (type <= VR_UI_NONE || type > VR_UI_BATTERY_HUD)
         return;
     g_vrHistoricalUiHints[type] = active != 0;
     g_vrHistoricalUiStates[type] = state;
@@ -171,6 +171,10 @@ extern "C" int VR_GetHistoricalUiType(void)
         return VR_UI_GADGETS;
     if (g_vrHistoricalUiHints[VR_UI_MINE_GAUGE])
         return VR_UI_MINE_GAUGE;
+    if (g_vrHistoricalUiHints[VR_UI_HUB_LEVEL_INFO])
+        return VR_UI_HUB_LEVEL_INFO;
+    if (g_vrHistoricalUiHints[VR_UI_BATTERY_HUD])
+        return VR_UI_BATTERY_HUD;
     return VR_UI_NONE;
 }
 
@@ -194,6 +198,8 @@ extern "C" const char *VR_GetHistoricalUiTypeName(int type)
         case VR_UI_SIGN: return "sign";
         case VR_UI_MINE_GAUGE: return "mine-gauge";
         case VR_UI_OPTIONS: return "options";
+        case VR_UI_HUB_LEVEL_INFO: return "hub-level-info";
+        case VR_UI_BATTERY_HUD: return "battery-hud";
         default: return "none";
     }
 }

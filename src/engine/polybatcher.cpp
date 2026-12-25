@@ -18,6 +18,8 @@
 #include "vr_title_menu.h"
 #include "vr_options_menu.h"
 #include "vr_reading_panel.h"
+#include "../objects/doorlevel.h"
+#include "../objects/battery.h"
 #include "../objects/mine.h"
 #include "../objects/minedetector.h"
 #include "../sdk/d3d7.h"
@@ -1200,6 +1202,8 @@ bool PolyBatcher::IsImmediateTexture(u32 textureIndex)
 void PolyBatcher::Render_BeginFrame()
 {
 #ifdef SDW_ENABLE_VR
+    DoorLevel_ResetVrInfo();
+    Battery_ResetVrHud();
     VR_SetHistoricalUiHint(VR_UI_MINE_GAUGE, 0, 0);
 #endif
     UpdateObjectOutlines();
@@ -1217,6 +1221,8 @@ void PolyBatcher::Render_BeginFrame()
 void PolyBatcher::Render_DiscardFrame()
 {
 #ifdef SDW_ENABLE_VR
+    DoorLevel_ResetVrInfo();
+    Battery_ResetVrHud();
     InvWheel_FinishVrPanel(false);
     Mine_FinishVrPanel(false);
     VR_SetHistoricalUiHint(VR_UI_MINE_GAUGE, 0, 0);
@@ -1250,6 +1256,8 @@ void PolyBatcher::Render_EndFrame(u8 flush)
         VR_TitleMenu_RenderPanel();
         VR_OptionsMenu_RenderPanel();
         MineDetector_FinishVrGauge();
+        DoorLevel_FinishVrInfo();
+        Battery_FinishVrHud();
     }
 #endif
     renderer->EndScene();

@@ -36,6 +36,10 @@ void VR_GameShutdown(void);
 int VR_GameIsActive(void);
 int VR_TestGameplayGpu(void);
 int VR_TestPerfumeGpu(const float *center);
+int VR_TestHubLevelInfoGpu(void);
+int VR_TestBatteryHudGpu(unsigned *eyeHashes);
+int VR_TestCannonSightGpu(void);
+int VR_TestMapGpu(unsigned *eyeHashes);
 /* Optional XrCompositionLayerQuad path. The renderer acquires and fills the
  * dedicated color target, then submits it before VR_GameEndFrame(). */
 int VR_CompositionQuadAvailable(void);
@@ -55,6 +59,8 @@ int VR_IsCinematicRenderActive(void);
 void VR_BeginSamCaptureTv(void);
 int VR_EndSamCaptureTv(void);
 int VR_IsSamCaptureTvActive(void);
+int VR_IsMapMenuActive(void);
+int VR_MagnetRodAxisX(int x, int state, int heldClass, int firstPerson);
 /* True while the original pause/paused menu owns the game state. The native
  * VR renderer uses this only to present the already-recorded 2D menu on its
  * floating panel; menu navigation and persistence remain historical. */
@@ -69,9 +75,18 @@ enum VRHistoricalUiType {
     VR_UI_SIGN = 7,
     VR_UI_MINE_GAUGE = 8,
     VR_UI_OPTIONS = 9,
+    VR_UI_HUB_LEVEL_INFO = 10,
+    VR_UI_BATTERY_HUD = 11,
+    VR_UI_MAP = 12,
 };
 int VR_IsPauseMenuVisible(void);
 int VR_GetHistoricalUiType(void);
+typedef struct VRCannonSight {
+    float position[3];
+    unsigned color;
+    const int (*rects)[4];
+} VRCannonSight;
+int VR_GetCannonSight(VRCannonSight *sight);
 int VR_GetHistoricalUiState(void);
 int VR_GetActiveReadingPanel(void);
 void VR_MarkHdAtlas(void *surface);
@@ -148,8 +163,8 @@ void VR_BeginDynamicCollection(void);
  * native VR collection while preserving script-hidden objects. */
 int VR_NativeVisibilityOverrideEnabled(void);
 void VR_NativeVisibilityRecordSceneVisibility(int scriptVisible);
-void VR_BeginAnimatedInstance(void *mesh, unsigned vertexCount, int isRalph, int isCarriedSheep,
-                              float carriedSheepOpacity, unsigned materialFlags);
+void VR_BeginAnimatedInstance(void *mesh, unsigned vertexCount, int isRalph, int useOpacity,
+                              float instanceOpacity, unsigned materialFlags);
 /* Collects a rigid scenaric instance after its original world transform has
  * been built. This keeps interactive objects such as Rock in native VR while
  * leaving their simulation and historical draw path unchanged. */

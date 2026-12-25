@@ -995,7 +995,7 @@ public:
     void SetFadeLevel(u8 level);
     void UiQuad_Mirror(s32 flipX, s32 flipY);
     void UiQuad_SetFromBitmap(const u16 *bitmap, s32 x, s32 y, s32 boxW, s32 boxH, s32 scaleX, s32 scaleY);
-    void UiQuad_Draw(u16 layer);/* inline: the fade level in drawFlags bits 6-8. */
+    void UiQuad_Draw(u16 layer, s32 clipBottom = 0);/* inline: the fade level in drawFlags bits 6-8. */
     u32 color;                                     // 24-bit RGB tint; passed through Color_RgbToBgr (which also zeroes the alpha byte) into all four vert
     u8 u;                                          // U origin of the sub-rect within the 256-pixel texture page
     u8 v;                                          // V origin of the sub-rect
@@ -8657,7 +8657,7 @@ public:
     void StoreActiveItemInInventory();
     s32 IsFalling();
     s32 CanJump();
-    void DrawActionPrompt(ActionHit *, s32 heldAction, s32 viewPrompt, ActionHit *, s32);
+    void DrawActionPrompt(ActionHit *, s32 heldAction, s32 viewPrompt, ActionHit *, s32, bool immediateLabel = false);
     void Hud_DrawItemPrompt(u16 *, s32);
     void InitActionPromptStrings();
     ZoneList climbZones;                           // prop CLIMBBOXES list (record+0x14) {Box **boxes; u16 count}; ctx action 0xF/0x11. One field: Wolf_Cl

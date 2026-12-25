@@ -964,7 +964,12 @@ void elastic::RenderBand(Camera *view)
     a.SetIdentity();
 #ifdef SDW_ENABLE_VR
     const char *bandFix = getenv("SDW_VR_ELASTIC_BAND_FIX");
-    if (bandFix && strcmp(bandFix, "1") == 0 && VR_NativeFpsGetScene() == SCENE_LVL_03) {
+    const char *extendedFix = getenv("SDW_VR_LVL08_ELASTIC_FIX");
+    const int scene = VR_NativeFpsGetScene();
+    const bool capture = scene == SCENE_LVL_03 ? bandFix && strcmp(bandFix, "1") == 0 :
+                         scene >= SCENE_LVL_00 && scene <= SCENE_LVL_17 &&
+                         extendedFix && strcmp(extendedFix, "1") == 0;
+    if (capture) {
         /* Capture the same generated mesh that the historical path below
          * submits through Mesh::DrawImmediate, without changing its state. */
         VR_CaptureElasticBand(this, b, (const float *)&a, state);

@@ -725,19 +725,32 @@ void Instance_DrawAnimParts(Instance *instance, Animator *animation, Camera *cam
          * can be discarded instead of becoming tinted white quads. */
         const int classId = instance->inst_mode == INST_MODE_SCN_BODY ?
                             static_cast<ScnObject *>(instance)->classId : -1;
-        int isCarriedSheep = 0;
-        float carriedSheepOpacity = 1.0f;
+        int useOpacity = 0;
+        float instanceOpacity = 1.0f;
 #ifdef SDW_ENABLE_VR
         const char *carriedOpacityEnabled = getenv("SDW_VR_CARRIED_SHEEP_OPACITY_FIX");
         const char *carriedOpacitySetting = getenv("SDW_VR_CARRIED_SHEEP_OPACITY");
-        isCarriedSheep = classId == CLASSID_SHEEP && g_pWolf &&
+        const bool balloon = classId == CLASSID_INFLATABLESHEEP &&
+                             VR_NativeFpsGetScene() == SCENE_LVL_14 &&
+                             static_cast<InflatableSheep *>(instance)->state == INFSHEEP_ST_CARRIED_INFLATED;
+        if (balloon)
+            carriedOpacityEnabled = getenv("SDW_VR_BALLOON_SHEEP_OPACITY_FIX");
+        useOpacity = (classId == CLASSID_SHEEP || balloon) && g_pWolf &&
                          g_pWolf->heldObject == static_cast<ScnObject *>(instance) &&
                          carriedOpacityEnabled && carriedOpacityEnabled[0] == '1' &&
                          carriedOpacitySetting && carriedOpacitySetting[0];
-        if (isCarriedSheep) {
-            carriedSheepOpacity = (float)atof(carriedOpacitySetting);
-            if (carriedSheepOpacity < 0.0f) carriedSheepOpacity = 0.0f;
-            if (carriedSheepOpacity > 1.0f) carriedSheepOpacity = 1.0f;
+        if (useOpacity) {
+            instanceOpacity = (float)atof(carriedOpacitySetting);
+            if (instanceOpacity < 0.0f) instanceOpacity = 0.0f;
+            if (instanceOpacity > 1.0f) instanceOpacity = 1.0f;
+        }
+        if (isRalph && g_pWolf->modelSet == WMS_GHOSTCOSTUME &&
+            VR_NativeFpsGetScene() == SCENE_LVL_14) {
+            const char *enabled = getenv("SDW_VR_GHOST_COSTUME_OPACITY_FIX");
+            if (enabled && !strcmp(enabled, "1")) {
+                useOpacity = 1;
+                instanceOpacity = 0.75f;
+            }
         }
 #endif
         unsigned materialFlags = classId == CLASSID_CROWD ? VR_TRIANGLE_HUB_SPRITE : 0;
@@ -770,8 +783,8 @@ void Instance_DrawAnimParts(Instance *instance, Animator *animation, Camera *cam
                         getenv("SDW_VR_FIRSTPERSON_HEAD_JOINTS") ?
                         getenv("SDW_VR_FIRSTPERSON_HEAD_JOINTS") : "auto");
         }
-        VR_BeginAnimatedInstance(mesh_9, mesh_9->vertexCount, isRalph, isCarriedSheep,
-                                 carriedSheepOpacity, materialFlags);
+        VR_BeginAnimatedInstance(mesh_9, mesh_9->vertexCount, isRalph, useOpacity,
+                                 instanceOpacity, materialFlags);
         if (joint_13->vertexCount) {
             Mat44 rootCapture = *matrix_6;
             rootCapture.MulInPlace(g_matUnk6d5428);

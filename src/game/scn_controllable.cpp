@@ -852,7 +852,8 @@ void ScnControllable::StopMotion()
  * and 4th words of the context block, after the 8-byte ActionHit; on 64-bit the ActionHit is 16 bytes and those words
  * are its target pointer, so the caller passes the two fields. */
 
-void Wolf::DrawActionPrompt(ActionHit *primary, s32 heldAction, s32 viewPrompt, ActionHit *secondary, s32 show)
+void Wolf::DrawActionPrompt(ActionHit *primary, s32 heldAction, s32 viewPrompt, ActionHit *secondary, s32 show,
+                            bool immediateLabel)
 {
     HudElement hud(HudElement::Start, HudElement::Start);
     struct Work {
@@ -886,7 +887,7 @@ void Wolf::DrawActionPrompt(ActionHit *primary, s32 heldAction, s32 viewPrompt, 
         else
             Str_Concat2(w.text, "$B_ACTION$ ", w.label);
         Text_SetFont(FONT_GAME);
-        if (!actionPromptText[0] || g_gameTimeMs > actionPromptTimeMs + 500) {
+        if (immediateLabel || !actionPromptText[0] || g_gameTimeMs > actionPromptTimeMs + 500) {
             Str_Copy(actionPromptText, w.text);
             actionPromptTimeMs = g_gameTimeMs;
             g_actionPromptWidth = (Str_Length(w.label) + 2) * g_pCurFont->glyphWidth;

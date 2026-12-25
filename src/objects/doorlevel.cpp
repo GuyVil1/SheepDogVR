@@ -17,6 +17,15 @@ u32 Anim_Start(Instance *instance, Animator *animator, u16 id, u32 flags);
 #include "animation.h"
 #include "../engine/fade.h"
 #include "../engine/text.h"
+#include "doorlevel.h"
+#ifdef SDW_ENABLE_VR
+#include "../engine/cine.h"
+#include "../engine/draw2d.h"
+#include "../engine/screen.h"
+#include "../platform/options.h"
+#include "../vr/vr.h"
+extern "C" char *getenv(const char *);
+#endif
 #define SDW_INLINE_INSTANCE_INST 1
 #include "instance_inlines.h"
 #undef SDW_INLINE_INSTANCE_INST
@@ -74,6 +83,68 @@ const char *DoorLevel::GetLevelLabel(s8 level)
     return g_levelLabels[level];
 }
 
+static void DrawLevelInfo(DoorLevel *door, s8 level)
+{
+    Text_SetWindow(g_screenLayerBase + 6, 32, ScreenHeightS32() - 48, ScreenWidthS32() - 64, 32, 1);
+    Text_SetFont(FONT_GAME);
+    const u8 status = !g_pProgress->IsLevelDone(level) ? DOORLEVELSTR_NOT_COMPLETED :
+                      (level && !g_pProgress->IsTimeKeeperDone(level)) ? DOORLEVELSTR_COMPLETED :
+                      DOORLEVELSTR_FULLY_COMPLETED;
+    Text_PrintfStyled(TEXTALIGN_CENTER, 1, "%s %s: %s", door->Text_GetClassString(DOORLEVELSTR_LEVEL),
+                     door->GetLevelLabel(level), door->Text_GetClassString(status));
+    Hud_EndBox_stub();
+}
+
+#ifdef SDW_ENABLE_VR
+static Wolf *s_vrInfoWolf;
+
+bool DoorLevel_VrInfoEnabled()
+{
+    const char *enabled = getenv("SDW_VR_HUB_LEVEL_INFO_FIX");
+    const char *world = getenv("SDW_VR_NATIVE_WORLD");
+    const char *panel = getenv("SDW_VR_PAUSE_PANEL");
+    return g_options.vr && enabled && enabled[0] == '1' && !enabled[1] &&
+           world && world[0] == '1' && (!panel || panel[0] != '0');
+}
+
+void DoorLevel_ResetVrInfo()
+{
+    s_vrInfoWolf = nullptr;
+    VR_SetHistoricalUiHint(VR_UI_HUB_LEVEL_INFO, 0, 0);
+}
+
+bool DoorLevel_QueueVrInfo(Wolf *wolf, bool show)
+{
+    if (!show || wolf->ctxAction.action != CTX_LEVELDOOR || !wolf->ctxAction.target ||
+        wolf->ctxAction.target->GetClassId() != CLASSID_DOORLEVEL ||
+        g_pProgress->currentLevel != SCENE_HUB || !DoorLevel_VrInfoEnabled())
+        return false;
+    s_vrInfoWolf = wolf;
+    return true;
+}
+
+void DoorLevel_FinishVrInfo()
+{
+    Wolf *wolf = s_vrInfoWolf;
+    s_vrInfoWolf = nullptr;
+    if (!wolf || wolf->ctxAction.action != CTX_LEVELDOOR || !wolf->ctxAction.target ||
+        VR_GetHistoricalUiType() != VR_UI_NONE ||
+        Cine_IsActiveBridge() || VR_IsSamCaptureTvActive())
+        return;
+    // The historical sky clear can discard draws made during interaction queries.
+    // Flush only this label into the existing stereo overlay after the scene.
+    VR_SetHistoricalUiHint(VR_UI_HUB_LEVEL_INFO, 0, 1);
+    VR_SetHistoricalPanelCapture(VR_UI_HUB_LEVEL_INFO);
+    HudElement hud(HudElement::Stretch);
+    auto *door = static_cast<DoorLevel *>(wolf->ctxAction.target);
+    wolf->DrawActionPrompt(&wolf->ctxAction, 0, 0, nullptr, 1, true);
+    g_pPolyBin->Flush();
+    DrawLevelInfo(door, door->levelNumber + (door->enteredFromBack != 0));
+    g_pPolyBin->Flush();
+    VR_SetHistoricalPanelCapture(VR_UI_NONE);
+}
+#endif
+
 void DoorLevel::PostLoadInit()
 {
     u16 *props;
@@ -121,8 +192,6 @@ void DoorLevel::Update()
 sptr DoorLevel::HandleMessage(ScnObject *sender, u32 msgId, void *arg)
 {
     struct Work {
-        const char *status;
-        u8 alignment[3];
         s8 levelIndex;
         s32 theta;
     } work;
@@ -135,20 +204,11 @@ sptr DoorLevel::HandleMessage(ScnObject *sender, u32 msgId, void *arg)
                     enteredFromBack = 1;
                     work.levelIndex++;
                 }
-                Text_SetWindow(g_screenLayerBase + 6, 32, ScreenHeightS32() - 48, ScreenWidthS32() - 64, 32, 1);
-                Text_SetFont(FONT_GAME);
-                if (!g_pProgress->IsLevelDone(work.levelIndex))
-                    work.status = Text_GetClassString(DOORLEVELSTR_NOT_COMPLETED);
-                else if (!g_pProgress->IsTimeKeeperDone(work.levelIndex)) {
-                    if (work.levelIndex)
-                        work.status = Text_GetClassString(DOORLEVELSTR_COMPLETED);
-                    else
-                        work.status = Text_GetClassString(DOORLEVELSTR_FULLY_COMPLETED);
-                } else
-                    work.status = Text_GetClassString(DOORLEVELSTR_FULLY_COMPLETED);
-                Text_PrintfStyled(TEXTALIGN_CENTER, 1, "%s %s: %s", Text_GetClassString(DOORLEVELSTR_LEVEL),
-                                  GetLevelLabel(work.levelIndex), work.status);
-                Hud_EndBox_stub();
+#ifdef SDW_ENABLE_VR
+                if (DoorLevel_VrInfoEnabled() && g_pProgress->currentLevel == SCENE_HUB)
+                    return CTX_LEVELDOOR;
+#endif
+                DrawLevelInfo(this, work.levelIndex);
                 return CTX_LEVELDOOR;
             }
             break;

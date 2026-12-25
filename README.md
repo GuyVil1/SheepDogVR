@@ -12,6 +12,7 @@ Le paquet Windows embarque les outils de génération. Le mode Anime utilise un 
 
 - [Guide Windows](docs/standalone-windows.md)
 - [Compiler le code et préparer un paquet](BUILDING.md)
+- [Préversion PCVR v1.1.6-rc.5 / Release notes](docs/release-provenance-v1.1.6-rc.5.md)
 - [Provenance du paquet v1.1.6-rc.4](docs/release-provenance-v1.1.6-rc.4.md)
 - [Procédure pour publier une version](docs/publication.md)
 - [Provenance du paquet v0.3.4](docs/release-provenance-v0.3.4.md)

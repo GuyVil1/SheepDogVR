@@ -5,7 +5,7 @@ La compilation Windows x64 utilise CMake, MSVC 2022 et un interpréteur Python d
 Dans PowerShell depuis la racine du dépôt, avec CMake disponible sur le `PATH` :
 
 ```powershell
-cmake -S . -B build-vr -A x64 '-DSDW_ENABLE_VR=ON' '-DSDW_STANDALONE_WINDOWS_PACKAGE=ON' '-DSDW_VERSION:STRING=v1.1.6-rc.4' '-DSDW_REPOSITORY:STRING='
+cmake -S . -B build-vr -A x64 '-DSDW_ENABLE_VR=ON' '-DSDW_STANDALONE_WINDOWS_PACKAGE=ON' '-DSDW_VERSION:STRING=v1.1.6-rc.5' '-DSDW_REPOSITORY:STRING='
 cmake --build build-vr --config Release --target SheepD3D SheepLauncher
 ```
 
@@ -23,7 +23,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/standalone/package
 
 Les variables de l’exemple désignent des chemins locaux fournis par la personne qui prépare le paquet. Le joueur utilise le ZIP fourni. Les dépendances de génération sont embarquées et le système fournit le pilote Vulkan.
 
-Pour la RC4, utilisez le ZIP de la Release. Il conserve le runtime validé de RC3 et contient le lanceur autonome corrigé. Voir la [provenance](docs/release-provenance-v1.1.6-rc.4.md) et la [procédure de publication](docs/publication.md).
+Pour la RC5, utilisez le ZIP de la Release. Il conserve le générateur local de RC4 et contient le lanceur autonome corrigé. Voir la [provenance](docs/release-provenance-v1.1.6-rc.5.md) et la [procédure de publication](docs/publication.md).
 
 ## Vérification hors casque
 

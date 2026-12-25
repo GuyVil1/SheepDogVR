@@ -12,6 +12,9 @@
  */
 #include "sdw_enums.h"
 #include "wolf.h"
+#ifdef SDW_ENABLE_VR
+#include "../vr/vr.h"
+#endif
 
 class Instance;
 struct Animator;
@@ -378,6 +381,18 @@ s32 Wolf::CanControl()
            !(g_gameFlags & (GF_BIT0 | GF_FADE_RESTART | GF_FADE_EXIT)) && !Map_IsOpen() && !g_camDebugMode;
 }
 
+#ifdef SDW_ENABLE_VR
+// Only these three states steer the magnet via SidestepHeldStep.
+int VR_MagnetRodAxisX(int x, int state, int heldClass, int firstPerson)
+{
+    if (heldClass != CLASSID_MAGNETROD || !firstPerson ||
+        (state != WOLF_ST_FISHING_IDLE && state != WOLF_ST_FISHING_STEP_A && state != WOLF_ST_FISHING_STEP_B))
+        return x;
+    const char *fix = getenv("SDW_VR_MAGNET_ROD_HORIZONTAL_FIX");
+    return fix && fix[0] == '1' && !fix[1] ? -x : x;
+}
+#endif
+
 /* read the pad into the stick and action bits, then mask them: no run (4) in a RESTRICTIONBOX with flag
  * 0x40000000, nor with flags 0x40000; in the rabbit costume neither run nor 0x10; no action (0x40) once after a
  * release (flags 0x20000000). */
@@ -389,6 +404,10 @@ void Wolf::FilterInput(Pad *pad, u32 inputMask)
     } work;
     work.canControl = CanControl();
     ReadPad(pad, g_camMode != CAM_LOOK && work.canControl, work.canControl || CanUseInventory());
+#ifdef SDW_ENABLE_VR
+    if (stickX && heldObject && heldObject->classId == CLASSID_MAGNETROD)
+        stickX = VR_MagnetRodAxisX(stickX, state, heldObject->classId, VR_IsFirstPersonActive());
+#endif
     work.box = restrictions.FindContaining(&pos);
     if (work.box && (work.box->flags & RESTRICT_F_NO_RUN))
         inputMask &= ~WOLF_ACT_RUN;

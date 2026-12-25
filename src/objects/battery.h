@@ -8,4 +8,10 @@ class ScnObject;
 
 ScnObject *Battery_Create(void *record);
 
+#ifdef SDW_ENABLE_VR
+bool Battery_VrHudEnabled();
+void Battery_ResetVrHud();
+void Battery_FinishVrHud();
+#endif
+
 #endif

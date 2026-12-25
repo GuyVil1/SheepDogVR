@@ -635,7 +635,7 @@ void UiQuad::UiQuad_SetFromBitmap(const u16 *bitmap, s32 x, s32 y, s32 boxW, s32
 }
 
 /* one textured rectangle at layer z = layer / 120. */
-void UiQuad::UiQuad_Draw(u16 layer)
+void UiQuad::UiQuad_Draw(u16 layer, s32 clipBottom)
 {
     u32 qh; /* declared before c: one bucket, and the later-declared local gets the higher slot */
     u32 c;
@@ -647,10 +647,16 @@ void UiQuad::UiQuad_Draw(u16 layer)
     v = this->v;
     qw = wMinus1;
     qh = hMinus1;
-    Draw2D_TexRect(z, g_screen.ScaleX(x), g_screen.ScaleY(y), g_screen.ScaleX(x + w), g_screen.ScaleY(y + h), texIndex,
-                   Tex_CornerUV(0, qw, u), Tex_CornerUV(0, qh, v), c, Tex_CornerUV(0, qw, u), Tex_CornerUV(qh, qh, v),
+    const s32 bottom = clipBottom && y + h > clipBottom ? clipBottom : y + h;
+    if (clipBottom && y >= bottom)
+        return;
+    const float topV = Tex_CornerUV(0, qh, v);
+    const float endV = Tex_CornerUV(qh, qh, v);
+    const float bottomV = bottom < y + h ? topV + (endV - topV) * (bottom - y) / h : endV;
+    Draw2D_TexRect(z, g_screen.ScaleX(x), g_screen.ScaleY(y), g_screen.ScaleX(x + w), g_screen.ScaleY(bottom), texIndex,
+                   Tex_CornerUV(0, qw, u), topV, c, Tex_CornerUV(0, qw, u), bottomV,
                    c, Tex_CornerUV(qw, qw, u), Tex_CornerUV(0, qh, v), c, Tex_CornerUV(qw, qw, u),
-                   Tex_CornerUV(qh, qh, v), c);
+                   bottomV, c);
 }
 
 /* loads the cursor skin: the base bitmap (resource 0x27) and the four frames (0x28..0x2b), at (x, y). */

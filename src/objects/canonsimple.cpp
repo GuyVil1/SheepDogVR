@@ -217,6 +217,110 @@ void CanonSimple::SetState(u8 next)
             break;
     }
 }
+static const int cannonSightRects[4][4] = {
+    {-7, -1, -3, 1}, {3, -1, 7, 1}, {-1, -5, 1, -2}, {-1, 2, 1, 5}
+};
+
+#ifdef SDW_ENABLE_VR
+#include "../vr/vr.h"
+#include "../engine/scenaric.h"
+#define SDW_INLINE_FREE_ZONES_GET_U8 1
+#include "../engine/scenaric_inlines.h"
+#undef SDW_INLINE_FREE_ZONES_GET_U8
+#define SDW_INLINE_ZONELIST_FINDCONTAINING_VEC3S 1
+#include "../engine/zone_list_inlines.h"
+#undef SDW_INLINE_ZONELIST_FINDCONTAINING_VEC3S
+extern "C" char *getenv(const char *);
+s32 Vec3s_DistXZ(Vec3s *, Vec3s *);
+
+// Read-only counterpart of CannonBall::SweepMove. Use the actual model box,
+// two half-steps, contact priorities and launcher exception, without messages.
+static bool CannonPreviewBlocked(CannonBall *shot, Vec3s probe, Vec3s step,
+                                 ScnObject *target, bool &hit)
+{
+    Vec3s half = {(s16)(step.x / 2), (s16)(step.y / 2), (s16)(step.z / 2)};
+    for (int i = 0; i < 2; ++i) {
+        ContactInfo contact = {};
+        if (shot->Collide_ResolveMove(&half, &contact, 0xb54, RESOLVE_SLIDE_ALL, &probe, 0, 10, 0, 0)) {
+            ScnObject *wall = contact.wallObj;
+            if (!contact.movableObj && wall && (wall->classId == CLASSID_CANONSIMPLE ||
+                wall->classId == CLASSID_CANONDUMMY || wall->classId == CLASSID_CANONSHEEP)) {
+                half = step;
+            } else {
+                hit = (contact.movableObj ? contact.movableObj : wall ? wall : contact.floorObj) == target;
+                return true;
+            }
+        }
+        probe.x += half.x;
+        probe.y += half.y;
+        probe.z += half.z;
+    }
+    return false;
+}
+
+// Sample the same launch vector as UpdateAim, never the tracked headset.
+// Project the flight at the target's horizontal range, without steering in X/Z.
+extern "C" int VR_GetCannonSight(VRCannonSight *sight)
+{
+    if (VR_NativeFpsGetScene() != SCENE_LVL_13)
+        return 0;
+    const char *enabled = getenv("SDW_VR_CANNON_RETICLE_FIX");
+    ScnObject *object = nullptr;
+    if (!enabled || enabled[0] != '1' || enabled[1] ||
+        !Scenaric_FindByClass(CLASSID_CANONSIMPLE, &object, 1))
+        return 0;
+    auto *gun = static_cast<CanonSimple *>(object);
+    if (gun->state != CS_ST_AIM || !(gun->csFlags & CSF_AIM_CAM_STARTED) ||
+        !gun->ball || gun->ball->classId != CLASSID_CANNONBALL)
+        return 0;
+    auto *shot = static_cast<CannonBall *>(gun->ball);
+    ScnObject *target = nullptr;
+    if (!Scenaric_FindByClass(CLASSID_CROCODILELEVEL11, &target, 1))
+        return 0;
+    const int range = Vec3s_DistXZ(&shot->pos, &target->pos);
+    const auto *dir = g_cullPlaneNormal;
+    const int vx = dir[0] * 1000 / 4095, vy = dir[1] * 1000 / 4095, vz = dir[2] * 1000 / 4095;
+    Vec3s pos = shot->pos;
+    const char *feedback = getenv("SDW_VR_CANNON_TARGET_FEEDBACK");
+    bool checking = feedback && *feedback == '1' && !feedback[1] &&
+                    static_cast<CrocodileLevel11 *>(target)->state != CROC11_ST_DEAD;
+    bool hit = false, reachedRange = false;
+    Vec3s marker = pos;
+    // Fixed 72 Hz preview with the engine's 4096 Hz clock and rounding sequence.
+    // Avoid feeding fluctuating frame durations into the stereo anchor.
+    int dither = 0;
+    for (int frame = 1; ; ++frame) {
+        const int ms = frame * 1000 / 72;
+        if (ms >= shot->lifetimeMs)
+            break;
+        const int dt = frame * 4096 / 72 - (frame - 1) * 4096 / 72;
+        const int gravity = shot->parabolic ? ms / 40 * shot->gravityWeight : 0;
+        dither = (dither + 2531) & 4095;
+        Vec3s delta = {(s16)((vx * dt + dither) >> 12),
+                       (s16)(((vy + gravity) * dt + dither) >> 12),
+                       (s16)((vz * dt + dither) >> 12)};
+        if (checking && ((shot->hasExplosionFx && Zones_Get(ZONE_WATER)->FindContaining(&pos)) ||
+                         CannonPreviewBlocked(shot, pos, delta, target, hit)))
+            checking = false;
+        pos.x += delta.x;
+        pos.y += delta.y;
+        pos.z += delta.z;
+        if (!reachedRange) {
+            marker = pos;
+            reachedRange = Vec3s_DistXZ(&shot->pos, &pos) >= range;
+        }
+        if (reachedRange && !checking)
+            break;
+    }
+    sight->position[0] = marker.x;
+    sight->position[1] = marker.y;
+    sight->position[2] = marker.z;
+    sight->rects = cannonSightRects;
+    sight->color = hit ? 0xff00ff00u : 0xffffffffu;
+    return 1;
+}
+#endif
+
 void CanonSimple::UpdateAim(Pad *pad)
 {
     s32 x;
@@ -234,14 +338,9 @@ void CanonSimple::UpdateAim(Pad *pad)
                     vertical = 0;
                     {
                         HudElement hud(HudElement::Centre, HudElement::Centre, HudElement::CentreScreen);
-                        Ui_DrawFlatRect(g_screenLayerBase, (ScreenWidthS32() >> 1) - 7, (ScreenHeightS32() >> 1) - 1,
-                                        (ScreenWidthS32() >> 1) - 3, (ScreenHeightS32() >> 1) + 1, 0xffffff);
-                        Ui_DrawFlatRect(g_screenLayerBase, (ScreenWidthS32() >> 1) + 3, (ScreenHeightS32() >> 1) - 1,
-                                        (ScreenWidthS32() >> 1) + 7, (ScreenHeightS32() >> 1) + 1, 0xffffff);
-                        Ui_DrawFlatRect(g_screenLayerBase, (ScreenWidthS32() >> 1) - 1, (ScreenHeightS32() >> 1) - 5,
-                                        (ScreenWidthS32() >> 1) + 1, (ScreenHeightS32() >> 1) - 2, 0xffffff);
-                        Ui_DrawFlatRect(g_screenLayerBase, (ScreenWidthS32() >> 1) - 1, (ScreenHeightS32() >> 1) + 2,
-                                        (ScreenWidthS32() >> 1) + 1, (ScreenHeightS32() >> 1) + 5, 0xffffff);
+                        const int cx = ScreenWidthS32() >> 1, cy = ScreenHeightS32() >> 1;
+                        for (const auto &r : cannonSightRects)
+                            Ui_DrawFlatRect(g_screenLayerBase, cx + r[0], cy + r[1], cx + r[2], cy + r[3], 0xffffff);
                     }
                     dpadRepeatMs += g_dtMs;
                     stickRepeatMs += g_dtMs;

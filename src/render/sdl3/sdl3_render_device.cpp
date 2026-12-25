@@ -28,8 +28,11 @@ struct Sdl3CinematicPassCapture {
 
 #include "../../objects/camera.h"
 #include "../../engine/cine.h"
+#include "../../engine/map.h"
 #include "../../engine/vr_title_menu.h"
 #include "../../vr/vr.h"
+#include "../../objects/doorlevel.h"
+#include "../../objects/battery.h"
 #include "../../objects/minedetector.h"
 #include "../../vr/testgpu/cube.frag.dxil.h"
 #include "../../vr/testgpu/cube.frag.spv.h"
@@ -43,6 +46,16 @@ static float s_nativeGameplayYawForInput;
 static int s_cinematicRenderActive;
 static bool s_samCaptureTvActive;
 static int s_historicalPanelCapture;
+
+extern "C" int VR_IsMapMenuActive(void)
+{
+    if (!g_options.vr || !Map_IsOpen() || s_cinematicRenderActive || s_samCaptureTvActive)
+        return 0;
+    const char *enabled = SDL_getenv("SDW_VR_MAP_MENU_FIX");
+    const char *test = SDL_getenv("SDW_VR_OPTIONS_SELF_TEST");
+    return enabled && !SDL_strcmp(enabled, "1") &&
+           (VR_IsFirstPersonActive() || (test && !SDL_strcmp(test, "map-menu")));
+}
 
 extern "C" int VR_IsGadgetPanelIsolationEnabled(void)
 {
@@ -910,7 +923,7 @@ public:
     Sdl3SourceVertex *ProcessedSource(const void *data, u32 index);
     void NoteProcessedRange() { vrProcessedRanges++; }
     u32 VrProcessedRanges() const { return vrProcessedRanges; }
-    bool TestVrGameplayGpu(const float *perfumeCenter = nullptr);
+    bool TestVrGameplayGpu(const float *perfumeCenter = nullptr, int panelTest = VR_UI_NONE, u32 *eyeHashes = nullptr);
 #endif
 
 private:
@@ -919,6 +932,7 @@ private:
 #ifdef SDW_ENABLE_VR
     long PresentVR();
     void RestoreStereoBatch();
+    void SnapshotStereoBatch();
     void PrepareVrRig(float *rigView);
     void PrepareNativeWorldRig(float *rigView);
     void PrepareNativeGameplayRig(float *rigView);
@@ -947,14 +961,14 @@ private:
                               u32 targetWidth, u32 targetHeight, SDL_GPUTexture *sourceTexture,
                               int preserveSourceColor = 0, u32 sourceWidth = 0, u32 sourceHeight = 0);
     void UpdateVrPausePanelAnchor(const float *rigView, const VRGameView *eyes, u32 eyeCount, int uiType);
-    int PrepareVrPausePanel(const float *panelPose, int staticContent = 0);
+    int PrepareVrPausePanel(const float *panelPose, int staticContent = 0, const VRCannonSight *sight = nullptr);
     int UploadVrPausePanel(SDL_GPUCommandBuffer *cmd);
     int DrawVrPausePanel(SDL_GPUCommandBuffer *cmd, const float *view, const float *projection,
                          SDL_GPUTexture *colorTexture, SDL_GPUTexture *depthTexture);
     int EnsureVrCinematicTargets();
     int BuildVrCinematicView(float *view);
     void BuildVrViewFromHistoricalCamera(const float *historicalView, const float *historicalPosition, float *view);
-    int PrepareVrCinematicPanel(const float *anchor);
+    int PrepareVrCinematicPanel(const float *anchor, bool map = false);
     int UploadVrCinematicPanel(SDL_GPUCommandBuffer *cmd);
     int QueueVrCinematicCapture(SDL_GPUCommandBuffer *cmd);
     void FinalizeVrCinematicCapture();
@@ -1676,12 +1690,14 @@ int Sdl3RenderDevice::InitVr3dPipeline()
     vr3dAddPipeline = SDL_CreateGPUGraphicsPipeline(gpu, &pi);
     if (!vr3dAddPipeline)
         return 0;
+    const char *caveBeams = SDL_getenv("SDW_VR_LVL01_LIGHT_BEAMS");
     const char *level2Beams = SDL_getenv("SDW_VR_LEVEL2_ENTRANCE_BEAMS");
     const char *level3Lights = SDL_getenv("SDW_VR_LEVEL3_LIGHTS");
     const char *level4Lights = SDL_getenv("SDW_VR_LEVEL4_LIGHTS");
     const char *campaignLights = SDL_getenv("SDW_VR_CAMPAIGN_LIGHTS");
     const char *hubLights = SDL_getenv("SDW_VR_HUB_WORLD_LIGHTS");
-    if ((level2Beams && SDL_strcmp(level2Beams, "1") == 0) || level3Sprites || level4Materials ||
+    if ((caveBeams && SDL_strcmp(caveBeams, "1") == 0) ||
+        (level2Beams && SDL_strcmp(level2Beams, "1") == 0) || level3Sprites || level4Materials ||
         (level3Lights && SDL_strcmp(level3Lights, "1") == 0) ||
         (level4Lights && SDL_strcmp(level4Lights, "1") == 0) ||
         (campaignLights && SDL_strcmp(campaignLights, "1") == 0) ||
@@ -1945,7 +1961,7 @@ int Sdl3RenderDevice::InitVrPausePanelPipeline()
     const char *reading = SDL_getenv("SDW_VR_READING_PANELS");
     const bool readingEnabled = reading && reading[0] == '1';
     const bool gaugeEnabled = MineDetector_VrGaugeEnabled();
-    if (readingEnabled || gaugeEnabled) {
+    if (readingEnabled || gaugeEnabled || DoorLevel_VrInfoEnabled() || Battery_VrHudEnabled()) {
         SDL_GPUColorTargetDescription opaque = color;
         opaque.blend_state.enable_blend = false;
         opaque.blend_state.color_write_mask &= ~SDL_GPU_COLORCOMPONENT_A;
@@ -2298,8 +2314,9 @@ void Sdl3RenderDevice::UpdateVrPausePanelAnchor(const float *rigView, const VRGa
         vrPausePanelAnchorType = VR_UI_NONE;
         return;
     }
-    // The detector accompanies locomotion, unlike modal panels fixed at opening.
-    if (vrPausePanelAnchorValid && vrPausePanelAnchorType == uiType && uiType != VR_UI_MINE_GAUGE)
+    // Nonmodal HUD elements accompany locomotion.
+    if (vrPausePanelAnchorValid && vrPausePanelAnchorType == uiType &&
+        uiType != VR_UI_MINE_GAUGE && uiType != VR_UI_HUB_LEVEL_INFO && uiType != VR_UI_BATTERY_HUD)
         return;
     if (!Sdl3_BuildVrUiAnchor(rigView, eyes, eyeCount, vrPausePanelAnchor)) {
         vrPausePanelAnchorValid = 0;
@@ -2310,7 +2327,7 @@ void Sdl3RenderDevice::UpdateVrPausePanelAnchor(const float *rigView, const VRGa
     vrPausePanelAnchorType = uiType;
 }
 
-int Sdl3RenderDevice::PrepareVrPausePanel(const float *panelPose, int staticContent)
+int Sdl3RenderDevice::PrepareVrPausePanel(const float *panelPose, int staticContent, const VRCannonSight *sight)
 {
     float center[3], right[3], up[3], forward[3];
     const int uiType = VR_GetHistoricalUiType();
@@ -2318,22 +2335,24 @@ int Sdl3RenderDevice::PrepareVrPausePanel(const float *panelPose, int staticCont
                                           uiType == VR_UI_OPTIONS);
     const bool reading = !staticContent && uiType != VR_UI_NONE && uiType == VR_GetActiveReadingPanel();
     const bool gauge = !staticContent && uiType == VR_UI_MINE_GAUGE;
+    const bool levelInfo = !staticContent && uiType == VR_UI_HUB_LEVEL_INFO;
+    const bool battery = !staticContent && uiType == VR_UI_BATTERY_HUD;
     const bool defuse = !staticContent && uiType == VR_UI_DEFUSE;
     const bool frameContent = defuse || gauge;
     const float worldUnits = Sdl3_VrSetting("SDW_VR_WORLD_UNITS_PER_METER", 256.0f);
     const float panelDistance = (staticContent ? Sdl3_VrSetting("SDW_VR_CRT_DISTANCE", 1.8f) :
-                                 (title || reading || gauge) ? 1.75f : Sdl3_VrSetting("SDW_VR_UI_DISTANCE_METERS",
+                                 (title || reading || gauge || levelInfo || battery) ? 1.75f : Sdl3_VrSetting("SDW_VR_UI_DISTANCE_METERS",
                                                 Sdl3_VrSetting("SDW_VR_PAUSE_DISTANCE_METERS", 1.8f))) *
                                 worldUnits;
     float panelWidth = (staticContent ? Sdl3_VrSetting("SDW_VR_CRT_WIDTH", 1.4375f) :
-                              gauge ? 0.16f : reading ? 1.65f : title ? 1.55f : Sdl3_VrSetting("SDW_VR_UI_WIDTH_METERS",
+                              gauge ? 0.16f : levelInfo ? 1.85f : battery ? 1.75f : reading ? 1.65f : title ? 1.55f : Sdl3_VrSetting("SDW_VR_UI_WIDTH_METERS",
                                              Sdl3_VrSetting("SDW_VR_PAUSE_WIDTH_METERS", 1.1f))) *
                        worldUnits;
     const float panelVerticalOffset = (staticContent ? Sdl3_VrSetting("SDW_VR_CRT_VERTICAL_OFFSET", 0.0f) :
                                        title ? 0.15f : reading ? -0.07f : gauge ? -0.24f :
                                        Sdl3_VrSetting("SDW_VR_UI_VERTICAL_OFFSET_METERS", 0.0f)) *
                                       worldUnits;
-    const float panelHorizontalOffset = gauge ? -0.42f * worldUnits : 0.0f;
+    const float panelHorizontalOffset = (gauge ? -0.42f : battery ? 0.26f : 0.0f) * worldUnits;
     /* Historical UI is authored on the fixed 512 x 240 virtual screen. The
      * headset swapchain size must not change its aspect ratio. */
     float panelHeight = panelWidth * (240.0f / 512.0f);
@@ -2352,7 +2371,7 @@ int Sdl3RenderDevice::PrepareVrPausePanel(const float *panelPose, int staticCont
     vrPausePanelVertexCount = 0;
     vrPausePanelSourceStart = 0;
     const bool gadgetsOnly = !staticContent && uiType == VR_UI_GADGETS && VR_IsGadgetPanelIsolationEnabled();
-    vrPausePanelCaptureType = frameContent || gadgetsOnly || title || reading ? uiType : VR_UI_NONE;
+    vrPausePanelCaptureType = frameContent || gadgetsOnly || title || reading || levelInfo || battery ? uiType : VR_UI_NONE;
     vrPausePanelDebugVertexStart = vrPausePanelDebugVertexCount = 0;
     vrPausePanelWidth = panelWidth;
     vrPausePanelHeight = panelHeight;
@@ -2367,7 +2386,7 @@ int Sdl3RenderDevice::PrepareVrPausePanel(const float *panelPose, int staticCont
         return 1;
     if (SDL_getenv("SDW_VR_PAUSE_PANEL") && SDL_getenv("SDW_VR_PAUSE_PANEL")[0] == '0')
         return 1;
-    u32 sourceVertexCount = staticContent ? 6u : stereoVertexCount;
+    u32 sourceVertexCount = sight ? 24u : staticContent ? 6u : stereoVertexCount;
     if (vrPausePanelCaptureType != VR_UI_NONE) {
         u32 first = stereoVertexCount, end = 0;
         for (u32 drawIndex = 0; drawIndex < stereoDrawCount; ++drawIndex) {
@@ -2441,6 +2460,32 @@ int Sdl3RenderDevice::PrepareVrPausePanel(const float *panelPose, int staticCont
     vrPausePanelCenter[2] = center[2];
     right[0] = panelPose[0]; right[1] = panelPose[1]; right[2] = panelPose[2];
     up[0] = panelPose[4]; up[1] = panelPose[5]; up[2] = panelPose[6];
+    if (sight) {
+        // Only the plane axes face the headset. Both eyes see one ballistic world point.
+        center[0] = sight->position[0] - nativeWorldOrigin[0];
+        center[1] = nativeWorldOrigin[1] - sight->position[1];
+        center[2] = nativeWorldOrigin[2] - sight->position[2];
+        float dist2 = 0;
+        for (int axis = 0; axis < 3; ++axis) {
+            const float d = center[axis] - panelPose[12 + axis];
+            dist2 += d * d;
+            vrPausePanelCenter[axis] = center[axis];
+        }
+        const float unit = SDL_sqrtf(dist2) * 0.002f;
+        static const unsigned corner[] = {0, 1, 3, 0, 3, 2};
+        for (unsigned n = 0; n < sourceVertexCount; ++n) {
+            const int *r = sight->rects[n / 6];
+            const unsigned c = corner[n % 6];
+            const float x = r[(c & 1) * 2] * unit, y = -r[1 + (c & 2)] * unit;
+            vrPausePanelVertices[n] = {center[0] + right[0]*x + up[0]*y,
+                                       center[1] + right[1]*x + up[1]*y,
+                                       center[2] + right[2]*x + up[2]*y,
+                                       sight->color, 0xff000000u, 0, 0};
+        }
+        vrPausePanelVertexCount = sourceVertexCount;
+        vrPausePanelReady = 1;
+        return 1;
+    }
     if (staticContent) {
         static const float local[6][2] = {
             {-0.5f, -0.5f}, {0.5f, -0.5f}, {0.5f, 0.5f},
@@ -2630,6 +2675,8 @@ int Sdl3RenderDevice::DrawVrPausePanel(SDL_GPUCommandBuffer *cmd, const float *v
     const bool reading = vrPausePanelCaptureType != VR_UI_NONE &&
                          vrPausePanelCaptureType == VR_GetActiveReadingPanel();
     const bool gauge = vrPausePanelCaptureType == VR_UI_MINE_GAUGE;
+    const bool levelInfo = vrPausePanelCaptureType == VR_UI_HUB_LEVEL_INFO;
+    const bool battery = vrPausePanelCaptureType == VR_UI_BATTERY_HUD;
     u32 i;
 
     if (!vrPausePanelReady || !vrPausePanelVertexBuffer || !vrPausePanelPipeline)
@@ -2641,7 +2688,7 @@ int Sdl3RenderDevice::DrawVrPausePanel(SDL_GPUCommandBuffer *cmd, const float *v
     SDL_zero(depthTarget);
     depthTarget.texture = depthTexture;
     depthTarget.load_op = depthTexture && vrPausePanelCaptureType != VR_UI_TITLE &&
-                          vrPausePanelCaptureType != VR_UI_OPTIONS && !reading && !gauge ?
+                          vrPausePanelCaptureType != VR_UI_OPTIONS && !reading && !gauge && !levelInfo && !battery ?
                           SDL_GPU_LOADOP_LOAD : SDL_GPU_LOADOP_DONT_CARE;
     depthTarget.store_op = SDL_GPU_STOREOP_DONT_CARE;
     depthTarget.stencil_load_op = SDL_GPU_LOADOP_DONT_CARE;
@@ -2678,7 +2725,7 @@ int Sdl3RenderDevice::DrawVrPausePanel(SDL_GPUCommandBuffer *cmd, const float *v
         sampler.sampler = pointSampler;
         SDL_BindGPUFragmentSamplers(pass, 0, &sampler, 1);
         SDL_PushGPUFragmentUniformData(cmd, 0, &params, sizeof(params));
-        SDL_DrawGPUPrimitives(pass, 6, 1, 0, 0);
+        SDL_DrawGPUPrimitives(pass, vrPausePanelVertexCount, 1, 0, 0);
     } else {
         for (i = 0; i < stereoDrawCount; i++) {
             const Sdl3Draw *draw = &stereoDraws[i];
@@ -2691,7 +2738,7 @@ int Sdl3RenderDevice::DrawVrPausePanel(SDL_GPUCommandBuffer *cmd, const float *v
             const u32 count = vrPausePanelVertexCount - vrPausePanelDebugVertexCount;
             if (first > count || draw->vertexCount > count - first)
                 continue;
-            if (reading || gauge) {
+            if (reading || gauge || levelInfo || battery) {
                 SDL_GPUGraphicsPipeline *pipeline = vrReadingOpaquePipeline;
                 if (draw->pipelineKey & PK_BLEND) {
                     const u32 src = (draw->pipelineKey >> PK_SRC_SHIFT) & 15u;
@@ -2804,11 +2851,11 @@ void Sdl3RenderDevice::BuildVrViewFromHistoricalCamera(const float *historicalVi
     Sdl3_ViewAtPosition(rotation, position, view);
 }
 
-int Sdl3RenderDevice::PrepareVrCinematicPanel(const float *anchor)
+int Sdl3RenderDevice::PrepareVrCinematicPanel(const float *anchor, bool map)
 {
     const float units = Sdl3_VrSetting("SDW_VR_WORLD_UNITS_PER_METER", 256.0f);
-    const float distance = Sdl3_VrSetting("SDW_VR_CRT_DISTANCE", 1.8f) * units;
-    const float outerWidth = Sdl3_VrSetting("SDW_VR_CRT_WIDTH", 1.25f) * units;
+    const float distance = (map ? 1.75f : Sdl3_VrSetting("SDW_VR_CRT_DISTANCE", 1.8f)) * units;
+    const float outerWidth = (map ? 2.2f : Sdl3_VrSetting("SDW_VR_CRT_WIDTH", 1.25f)) * units;
     const float outerHeight = outerWidth * 0.75f;
     const float screenWidth = outerWidth * 0.88f;
     const float screenHeight = screenWidth * 0.75f;
@@ -2852,8 +2899,11 @@ int Sdl3RenderDevice::PrepareVrCinematicPanel(const float *anchor)
     addQuad(-outerWidth * 0.5f, -screenHeight * 0.5f, -screenWidth * 0.5f, screenHeight * 0.5f, bezel, 0, 0, 0, 0);
     addQuad(screenWidth * 0.5f, -screenHeight * 0.5f, outerWidth * 0.5f, screenHeight * 0.5f, bezel, 0, 0, 0, 0);
     const u32 contentStart = count;
+    // The map's first texture row belongs at the top (+up) of the panel.
+    const char *orientation = map ? SDL_getenv("SDW_VR_MAP_MENU_ORIENTATION_FIX") : nullptr;
+    const bool flipMapV = orientation && !SDL_strcmp(orientation, "1");
     addQuad(-screenWidth * 0.5f, -screenHeight * 0.5f, screenWidth * 0.5f, screenHeight * 0.5f,
-            0xffffffffu, 0, 0, 1, 1);
+            0xffffffffu, 0, flipMapV ? 1 : 0, 1, flipMapV ? 0 : 1);
     if (testPatternEnabled) {
         static const u32 patternColors[6] = {
             0xffff3030u, 0xff30ff30u, 0xff3030ffu,
@@ -2863,7 +2913,7 @@ int Sdl3RenderDevice::PrepareVrCinematicPanel(const float *anchor)
             vrCinematicVertices[contentStart + n].diffuse = patternColors[n];
     }
     const char *scanlines = SDL_getenv("SDW_VR_CRT_SCANLINES");
-    if (!scanlines || scanlines[0] != '0') {
+    if (!map && (!scanlines || scanlines[0] != '0')) {
         for (int line = 1; line < 10; line += 2) {
             const float y = -screenHeight * 0.5f + screenHeight * (float)line / 10.0f;
             addQuad(-screenWidth * 0.5f, y, screenWidth * 0.5f, y + screenHeight * 0.008f,
@@ -5076,7 +5126,8 @@ void Sdl3RenderDevice::Flush()
      * passes such as the sky/depth clear and produce a black or incomplete TV.
      * With CRT and capture both disabled, keep the original target path and
      * do not allocate or route anything through the cinematic target. */
-    if ((VR_IsCinematicRenderActive() || VR_IsSamCaptureTvActive()) && cinematicPresentationEnabled) {
+    const bool mapCapture = VR_IsMapMenuActive();
+    if (mapCapture || ((VR_IsCinematicRenderActive() || VR_IsSamCaptureTvActive()) && cinematicPresentationEnabled)) {
         if (!EnsureVrCinematicTargets()) {
             SDL_Log("SheepDogVR cinematic: historical target unavailable: %s", SDL_GetError());
         } else {
@@ -5130,7 +5181,7 @@ void Sdl3RenderDevice::Flush()
          * below a 1024x768 target.  In the opt-in VR presentation mode, keep
          * the source aspect ratio but use a cover fit: the excess width is
          * cropped, while the cinematic image and subtitles fill the panel. */
-        const float scale = cinematicLetterboxFix ? SDL_max(scaleX, scaleY) : SDL_min(scaleX, scaleY);
+        const float scale = cinematicLetterboxFix && !mapCapture ? SDL_max(scaleX, scaleY) : SDL_min(scaleX, scaleY);
         const float offsetX = ((float)flushWidth - (float)width * scale) * 0.5f;
         const float offsetY = ((float)flushHeight - (float)height * scale) * 0.5f;
         for (i = 0; i < vertexCount; i++) {
@@ -6495,9 +6546,10 @@ int Sdl3RenderDevice::MirrorVrEye(SDL_GPUCommandBuffer *cmd, SDL_GPUTexture *sou
     return 1;
 }
 
-bool Sdl3RenderDevice::TestVrGameplayGpu(const float *perfumeCenter)
+static constexpr int cannonPanelTest = -1;
+bool Sdl3RenderDevice::TestVrGameplayGpu(const float *perfumeCenter, int panelTest, u32 *eyeHashes)
 {
-    constexpr u32 eyeWidth = 2900, eyeHeight = 3104;
+    const u32 eyeWidth = panelTest ? 512 : 2900, eyeHeight = panelTest ? 512 : 3104;
     constexpr u32 mirrorSize = 32;
     const SDL_GPUTextureFormat desktopFormat = SDL_GetGPUSwapchainTextureFormat(gpu, window);
     const bool bgra = desktopFormat == SDL_GPU_TEXTUREFORMAT_B8G8R8A8_UNORM ||
@@ -6518,12 +6570,132 @@ bool Sdl3RenderDevice::TestVrGameplayGpu(const float *perfumeCenter)
     info.width = info.height = mirrorSize;
     info.format = desktopFormat;
     info.usage = SDL_GPU_TEXTUREUSAGE_COLOR_TARGET;
-    SDL_GPUTexture *mirror = SDL_CreateGPUTexture(gpu, &info);
-    const SDL_GPUTransferBufferCreateInfo readbackInfo = {SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD, 4096, 0};
+    SDL_GPUTexture *mirror = panelTest ? nullptr : SDL_CreateGPUTexture(gpu, &info);
+    const SDL_GPUTransferBufferCreateInfo readbackInfo = {
+        SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD, panelTest ? eyeWidth * eyeHeight * 4 : 4096u, 0};
     SDL_GPUTransferBuffer *readback = SDL_CreateGPUTransferBuffer(gpu, &readbackInfo);
-    vrDesktopMirrorPipeline = CreateVrCompositionPipeline(desktopFormat);
+    if (!panelTest)
+        vrDesktopMirrorPipeline = CreateVrCompositionPipeline(desktopFormat);
 
     const auto run = [&]() {
+        if (panelTest) {
+            if (!eye || !eyeDepth || !readback)
+                return false;
+            SnapshotStereoBatch();
+            const float anchor[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
+            const float projection[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1.00001f, -1, 0, 0, -0.05f, 0};
+            VRCannonSight sight = {};
+            const bool cannon = panelTest == cannonPanelTest;
+            const bool map = panelTest == VR_UI_MAP;
+            if (map) {
+                if (!VR_IsMapMenuActive() || !eyeHashes)
+                    return false;
+                Flush();
+                if (!vrCinematicHistoricalFrameReady || !PrepareVrCinematicPanel(anchor, true))
+                    return false;
+                const char *orientation = SDL_getenv("SDW_VR_MAP_MENU_ORIENTATION_FIX");
+                const float bottomV = orientation && !SDL_strcmp(orientation, "1") ? 1.f : 0.f;
+                const auto *screen = vrCinematicVertices + 4 * 6;
+                if (screen[0].u != 0 || screen[1].u != 1 || screen[0].v != bottomV ||
+                    screen[1].v != bottomV || screen[2].v != 1.f - bottomV || screen[5].v != 1.f - bottomV)
+                    return SDL_SetError("Incorrect map screen UVs");
+                vrCinematicHistoricalFrameReady = 0;
+            } else if (cannon) {
+                if (!VR_GetCannonSight(&sight))
+                    return false;
+                sight.position[0] = nativeWorldOrigin[0];
+                sight.position[1] = nativeWorldOrigin[1];
+                sight.position[2] = nativeWorldOrigin[2] + 2048;
+                if (!PrepareVrPausePanel(anchor, 1, &sight) || !vrPausePanelReady || vrPausePanelVertexCount != 24)
+                    return false;
+            } else if (!PrepareVrPausePanel(anchor, 0) || !vrPausePanelReady || vrPausePanelCaptureType != panelTest)
+                return SDL_SetError("Historical HUD missing from stereo draw list");
+            if (!map && eyeHashes && vrPausePanelVertexCount != 5 * 6)
+                return SDL_SetError("Battery HUD must contain five sprite quads");
+            // Same order as PresentVR: retain the snapshot and upload pending texture pages.
+            vertexCount = drawCount = 0;
+            clearColor = clearDepth = 0;
+            if (!map)
+                Flush();
+            if (commands) {
+                const bool submitted = SDL_SubmitGPUCommandBuffer(commands);
+                commands = nullptr;
+                if (!submitted)
+                    return false;
+            }
+            flushWidth = eyeWidth;
+            flushHeight = eyeHeight;
+            for (int i = 0; i < 2; ++i) {
+                float view[16];
+                SDL_memcpy(view, anchor, sizeof(view));
+                view[12] = i ? 8.0f : -8.0f;
+                auto *cmd = SDL_AcquireGPUCommandBuffer(gpu);
+                if (!cmd)
+                    return false;
+                if (!(map ? UploadVrCinematicPanel(cmd) : UploadVrPausePanel(cmd)) ||
+                    !DrawVrBlackEye(cmd, eye, eyeDepth) ||
+                    !(map ? DrawVrCinematicPanel(cmd, view, projection, eye, eyeDepth) :
+                            DrawVrPausePanel(cmd, view, projection, eye, eyeDepth))) {
+                    SDL_CancelGPUCommandBuffer(cmd);
+                    return false;
+                }
+                auto *copy = SDL_BeginGPUCopyPass(cmd);
+                if (!copy) {
+                    SDL_CancelGPUCommandBuffer(cmd);
+                    return false;
+                }
+                SDL_GPUTextureRegion region = {};
+                region.texture = eye;
+                region.w = eyeWidth; region.h = eyeHeight; region.d = 1;
+                const SDL_GPUTextureTransferInfo transfer = {readback, 0, eyeWidth, eyeHeight};
+                SDL_DownloadFromGPUTexture(copy, &region, &transfer);
+                SDL_EndGPUCopyPass(copy);
+                if (!SDL_SubmitGPUCommandBuffer(cmd) || !SDL_WaitForGPUIdle(gpu))
+                    return false;
+                const auto *pixels = static_cast<const u8 *>(SDL_MapGPUTransferBuffer(gpu, readback, false));
+                if (!pixels)
+                    return false;
+                unsigned upper = 0, lower = 0, green = 0;
+                u32 lowerLeft = 0, hash = 2166136261u;
+                for (u32 y = 0; y < eyeHeight; ++y)
+                    for (u32 x = 0; x < eyeWidth; ++x) {
+                        const u8 *pixel = pixels + (y * eyeWidth + x) * 4;
+                        if (cannon && pixel[1] > pixel[0] && pixel[1] > pixel[2])
+                            ++green;
+                        if (pixel[0] || pixel[1] || pixel[2])
+                            ++(y < eyeHeight / 2 ? upper : lower);
+                        const bool sample = map ? (x > 132 && x < 380 && y > 200 && y < 312) :
+                                                  (y >= eyeHeight / 2 && x < eyeWidth / 2);
+                        if (eyeHashes && sample &&
+                            (pixel[0] || pixel[1] || pixel[2])) {
+                            ++lowerLeft;
+                            hash = (hash ^ (y * eyeWidth + x)) * 16777619u;
+                            hash = (hash ^ (pixel[0] | (pixel[1] << 8) | (pixel[2] << 16))) * 16777619u;
+                        }
+                    }
+                SDL_UnmapGPUTransferBuffer(gpu, readback);
+                if (map) {
+                    SDL_Log("Map GPU eye=%d pixels=%u hash=%08x source=%ux%u", i, lowerLeft, hash, width, height);
+                    if (lowerLeft < 1000)
+                        return false;
+                    eyeHashes[i] = hash;
+                } else if (cannon) {
+                    SDL_Log("Cannon GPU eye=%d upper=%u lower=%u green=%u", i, upper, lower, green);
+                    if (!upper || !lower || (green != 0) != (sight.color != 0xffffffffu))
+                        return false;
+                } else if (eyeHashes) {
+                    if (upper || !lowerLeft || lowerLeft != lower)
+                        return SDL_SetError("Battery HUD missing from the lower-left eye region");
+                    eyeHashes[i] = hash;
+                    SDL_Log("SheepDogVR battery HUD GPU test: eye=%d lower-left=%u hash=%08x", i, lowerLeft, hash);
+                } else {
+                    SDL_Log("SheepDogVR hub level info GPU test: eye=%d upper=%u lower=%u", i, upper, lower);
+                    if (!upper || !lower)
+                        return SDL_SetError("Door prompt or level status missing from eye readback");
+                }
+            }
+            return true;
+        }
         if (!eye || !eyeDepth || !mirror || !readback || !vrDesktopMirrorPipeline ||
             !InitNativeWorldGeometry() || !InitNativeWorldMaterials())
             return false;
@@ -6670,6 +6842,49 @@ extern "C" int VR_TestPerfumeGpu(const float *center)
     return center && g_renderDevice && static_cast<Sdl3RenderDevice *>(g_renderDevice)->TestVrGameplayGpu(center);
 }
 
+extern "C" int VR_TestHubLevelInfoGpu(void)
+{
+    return g_renderDevice && static_cast<Sdl3RenderDevice *>(g_renderDevice)->TestVrGameplayGpu(nullptr, VR_UI_HUB_LEVEL_INFO);
+}
+
+extern "C" int VR_TestCannonSightGpu(void)
+{
+    return g_renderDevice && static_cast<Sdl3RenderDevice *>(g_renderDevice)->TestVrGameplayGpu(nullptr, cannonPanelTest);
+}
+
+extern "C" int VR_TestMapGpu(unsigned *eyeHashes)
+{
+    return g_renderDevice && static_cast<Sdl3RenderDevice *>(g_renderDevice)->TestVrGameplayGpu(nullptr, VR_UI_MAP, eyeHashes);
+}
+
+extern "C" int VR_TestBatteryHudGpu(unsigned *eyeHashes)
+{
+    return g_renderDevice && static_cast<Sdl3RenderDevice *>(g_renderDevice)->TestVrGameplayGpu(nullptr,
+                                                                                                  VR_UI_BATTERY_HUD,
+                                                                                                  eyeHashes);
+}
+void Sdl3RenderDevice::SnapshotStereoBatch()
+{
+    if (stereoVertexCapacity < vertexCount) {
+        stereoVertexCapacity = vertexCount;
+        stereoVertices = (Sdl3Vertex *)SDL_realloc(stereoVertices, stereoVertexCapacity * sizeof(*stereoVertices));
+        stereoSourceVertices = (Sdl3SourceVertex *)SDL_realloc(stereoSourceVertices,
+                                                                stereoVertexCapacity * sizeof(*stereoSourceVertices));
+        stereoVr3dVertices = (Sdl3Vr3dVertex *)SDL_realloc(stereoVr3dVertices,
+                                                            stereoVertexCapacity * sizeof(*stereoVr3dVertices));
+    }
+    if (stereoDrawCapacity < drawCount) {
+        stereoDrawCapacity = drawCount;
+        stereoDraws = (Sdl3Draw *)SDL_realloc(stereoDraws, stereoDrawCapacity * sizeof(*stereoDraws));
+    }
+    stereoVertexCount = vertexCount;
+    stereoDrawCount = drawCount;
+    SDL_memcpy(stereoVertices, vertices, vertexCount * sizeof(*vertices));
+    SDL_memcpy(stereoSourceVertices, sourceVertices, vertexCount * sizeof(*sourceVertices));
+    SDL_memcpy(stereoVr3dVertices, vr3dVertices, vertexCount * sizeof(*vr3dVertices));
+    SDL_memcpy(stereoDraws, draws, drawCount * sizeof(*draws));
+}
+
 void Sdl3RenderDevice::RestoreStereoBatch()
 {
     SDL_memcpy(vertices, stereoVertices, stereoVertexCount * sizeof(*vertices));
@@ -6780,8 +6995,10 @@ long Sdl3RenderDevice::PresentVR()
     const bool historicalTv = staticCrtTest || Cine_IsActiveBridge() || samCaptureTv;
     // Capture also ends with ordinary world and fade draws. Submit their last
     // batch to the historical target before either TV presentation samples it.
-    if (samCaptureTv && cinematicPresentationEnabled && (vertexCount || drawCount || clearColor || clearDepth))
+    const bool mapTv = nativeWorld && !historicalTv && VR_IsMapMenuActive();
+    if ((mapTv || (samCaptureTv && cinematicPresentationEnabled)) && (vertexCount || drawCount || clearColor || clearDepth))
         Flush();
+    const bool mapReady = mapTv && vrCinematicHistoricalFrameReady;
 
     /* Cine::Stop() can run during the simulation update, after the final
      * historical submission but before this PresentVR() call.  Rebuilding the
@@ -6835,24 +7052,7 @@ long Sdl3RenderDevice::PresentVR()
         }
     }
 
-    if (stereoVertexCapacity < vertexCount) {
-        stereoVertexCapacity = vertexCount;
-        stereoVertices = (Sdl3Vertex *)SDL_realloc(stereoVertices, stereoVertexCapacity * sizeof(*stereoVertices));
-        stereoSourceVertices = (Sdl3SourceVertex *)SDL_realloc(stereoSourceVertices,
-                                                                stereoVertexCapacity * sizeof(*stereoSourceVertices));
-        stereoVr3dVertices = (Sdl3Vr3dVertex *)SDL_realloc(stereoVr3dVertices,
-                                                            stereoVertexCapacity * sizeof(*stereoVr3dVertices));
-    }
-    if (stereoDrawCapacity < drawCount) {
-        stereoDrawCapacity = drawCount;
-        stereoDraws = (Sdl3Draw *)SDL_realloc(stereoDraws, stereoDrawCapacity * sizeof(*stereoDraws));
-    }
-    stereoVertexCount = vertexCount;
-    stereoDrawCount = drawCount;
-    SDL_memcpy(stereoVertices, vertices, vertexCount * sizeof(*vertices));
-    SDL_memcpy(stereoSourceVertices, sourceVertices, vertexCount * sizeof(*sourceVertices));
-    SDL_memcpy(stereoVr3dVertices, vr3dVertices, vertexCount * sizeof(*vr3dVertices));
-    SDL_memcpy(stereoDraws, draws, drawCount * sizeof(*draws));
+    SnapshotStereoBatch();
 
     referenceCubeEnabled = referenceCubePipeline && SDL_getenv("SDW_VR_REFERENCE_CUBE") &&
                            SDL_getenv("SDW_VR_REFERENCE_CUBE")[0] == '1';
@@ -6879,8 +7079,9 @@ long Sdl3RenderDevice::PresentVR()
         else if (nativeMode && SDL_strcmp(nativeMode, "firstperson") == 0)
             PrepareNativeFirstPersonRig(nativeRigView,
                                         !transitionBlackout && !cinematicHandoffThisFrame &&
-                                        !historicalTv &&
-                                        (uiType == VR_UI_NONE || uiType == VR_UI_MINE_GAUGE));
+                                        !historicalTv && !mapTv &&
+                                        (uiType == VR_UI_NONE || uiType == VR_UI_MINE_GAUGE ||
+                                         uiType == VR_UI_HUB_LEVEL_INFO || uiType == VR_UI_BATTERY_HUD));
         else
             PrepareNativeGameplayRig(nativeRigView);
     }
@@ -7185,7 +7386,11 @@ long Sdl3RenderDevice::PresentVR()
         }
     }
     vrPausePanelReady = 0;
-    if (nativeWorld && !transitionBlackout && !vrGpuFaulted && VR_GetHistoricalUiType() != VR_UI_NONE) {
+    if (mapReady && !transitionBlackout && !vrGpuFaulted) {
+        // Keep the map out of cinematic isolation and its scene reset on exit.
+        UpdateVrPausePanelAnchor(nativeRigView, eye, eyeCount, VR_UI_MAP);
+        vrCinematicFrameReady = vrPausePanelAnchorValid && PrepareVrCinematicPanel(vrPausePanelAnchor, true);
+    } else if (nativeWorld && !transitionBlackout && !vrGpuFaulted && VR_GetHistoricalUiType() != VR_UI_NONE) {
         UpdateVrPausePanelAnchor(nativeRigView, eye, eyeCount, VR_GetHistoricalUiType());
         if (!vrPausePanelAnchorValid || !PrepareVrPausePanel(vrPausePanelAnchor, 0)) {
             SDL_Log("SheepDogVR VR: historical UI panel preparation failed: %s", SDL_GetError());
@@ -7193,6 +7398,12 @@ long Sdl3RenderDevice::PresentVR()
         }
     } else {
         UpdateVrPausePanelAnchor(nativeRigView, 0, 0, VR_UI_NONE);
+        VRCannonSight sight;
+        float pose[16];
+        if (nativeWorld && nativeWorldReady && !transitionBlackout && !vrGpuFaulted &&
+            !historicalTv && !cinematicHandoffThisFrame && !staticCrtTest &&
+            VR_GetCannonSight(&sight) && Sdl3_BuildVrUiAnchor(nativeRigView, eye, eyeCount, pose))
+            PrepareVrPausePanel(pose, 1, &sight);
     }
     if (staticCrtTest && crtEnabled && !vrGpuFaulted && vrCinematicAnchorValid) {
         if (!PrepareVrPausePanel(vrCinematicAnchor, 1)) {
@@ -7316,7 +7527,7 @@ long Sdl3RenderDevice::PresentVR()
              * flush pending texture uploads into the same command buffer before
              * opening the XR render pass. It discards the historical draw list
              * for this mode, while preserving the original classic path. */
-            if (i == 0) {
+            if (i == 0 && !mapReady) {
                 vertexCount = drawCount = 0;
                 clearColor = clearDepth = 0;
                 Flush();
@@ -7421,7 +7632,11 @@ long Sdl3RenderDevice::PresentVR()
                 if (vrPausePanelReady && SDL_getenv("SDW_VR_UI_TRACE") &&
                     SDL_getenv("SDW_VR_UI_TRACE")[0] == '1') {
                     static unsigned uiEyeTrace;
-                    if ((uiEyeTrace++ % 120) == 0)
+                    static unsigned hubInfoTrace;
+                    const bool traceEye = vrPausePanelCaptureType == VR_UI_HUB_LEVEL_INFO ||
+                                          vrPausePanelCaptureType == VR_UI_BATTERY_HUD ?
+                                          (hubInfoTrace++ % 120) < 2 : (uiEyeTrace++ % 120) == 0;
+                    if (traceEye)
                         SDL_Log("SheepDogVR VR UI: panel=%s submitted eye=%u",
                                 VR_GetHistoricalUiTypeName(VR_GetHistoricalUiType()), (unsigned)i);
                 }

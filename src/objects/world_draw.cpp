@@ -340,11 +340,10 @@ static int VR_IsSelectedLightBeamFace(const VRLightBeamSelection *selection, con
     return 1;
 }
 
-static const VRLightBeamSelection *VR_SelectHiddenLightBeam(WorldObj *object, Mesh *mesh)
+static const VRLightBeamSelection *VR_MatchLightBeam(const WorldObj *object, const Mesh *mesh)
 {
 #ifdef SDW_ENABLE_VR
-    const char *enabled = getenv("SDW_VR_HIDE_LIGHT_BEAMS");
-    if (!enabled || strcmp(enabled, "1") || !g_pDav || !g_pDav->war.header ||
+    if (!g_pDav || !g_pDav->war.header ||
         !g_pDav->war.table || !g_pDav->war.blob)
         return 0;
     static const VRLightBeamSelection selections[] = {
@@ -371,6 +370,26 @@ static const VRLightBeamSelection *VR_SelectHiddenLightBeam(WorldObj *object, Me
     }
 #endif
     return 0;
+}
+
+static bool VR_IsRestoredCaveBeam(const VRLightBeamSelection *selection)
+{
+#ifdef SDW_ENABLE_VR
+    return selection && selection->scene == SCENE_LVL_01 &&
+           (VR_GetTexturePageStateFlags(selection->page) & (RSF_BLEND_ADD | RSF_BLEND_ALPHA)) == RSF_BLEND_ADD;
+#else
+    return false;
+#endif
+}
+
+static const VRLightBeamSelection *VR_SelectHiddenLightBeam(const WorldObj *object, const Mesh *mesh)
+{
+#ifdef SDW_ENABLE_VR
+    const char *enabled = getenv("SDW_VR_HIDE_LIGHT_BEAMS");
+    if (enabled && strcmp(enabled, "1") == 0)
+        return VR_MatchLightBeam(object, mesh);
+#endif
+    return nullptr;
 }
 
 static void VR_LogHiddenLightBeam(const VRLightBeamSelection *selection, unsigned objectIndex)
@@ -901,6 +920,15 @@ extern "C" int VR_CopyStaticWorldTriangles(unsigned ordinal, VRWorldTriangle *tr
             continue;
         }
         const VRLightBeamSelection *hidden = VR_SelectHiddenLightBeam(object, mesh);
+        bool caveBeam = false;
+#ifdef SDW_ENABLE_VR
+        const char *restoreBeams = getenv("SDW_VR_LVL01_LIGHT_BEAMS");
+        if (VR_NativeFpsGetScene() == SCENE_LVL_01 && restoreBeams && strcmp(restoreBeams, "1") == 0) {
+            caveBeam = VR_IsRestoredCaveBeam(hidden ? hidden : VR_MatchLightBeam(object, mesh));
+            if (caveBeam)
+                hidden = nullptr;
+        }
+#endif
         unsigned chimneyReverseFaces = 0;
 #ifdef SDW_ENABLE_VR
         chimneyReverseFaces = VR_Level1ChimneyReverseFaces(object, mesh);
@@ -961,7 +989,7 @@ extern "C" int VR_CopyStaticWorldTriangles(unsigned ordinal, VRWorldTriangle *tr
                         out.flags |= VR_HubDoor2Material(face, out.texturePage);
                     if (chimneyReverseFaces)
                         out.flags |= VR_TRIANGLE_WORLD_ADD;
-                    if (level2Beam)
+                    if (level2Beam || caveBeam)
                         out.flags |= VR_TRIANGLE_WORLD_ADD | VR_TRIANGLE_WORLD_CULLED_ADD;
                     if (level2Scope)
                         out.flags |= VR_Level2AlphaMaterial(face.type, v, level2Scope);
@@ -1056,8 +1084,8 @@ static float *g_vrAnimatedPositions;
 static unsigned char *g_vrAnimatedHeadVertices;
 static unsigned g_vrAnimatedVertexCount;
 static int g_vrAnimatedIsRalph;
-static int g_vrAnimatedIsCarriedSheep;
-static float g_vrAnimatedCarriedSheepOpacity = 1.0f;
+static int g_vrAnimatedUseOpacity;
+static float g_vrAnimatedOpacity = 1.0f;
 static unsigned g_vrAnimatedMaterialFlags;
 static int g_vrAnimatedJointHidesHead;
 static float g_vrWolfEyeOffset[3];
@@ -1533,7 +1561,7 @@ extern "C" int VR_GetWolfEyeOffset(float *offset, float *minY, float *maxY)
 }
 
 extern "C" void VR_BeginAnimatedInstance(void *meshPointer, unsigned vertexCount, int isRalph,
-                                           int isCarriedSheep, float carriedSheepOpacity,
+                                           int useOpacity, float instanceOpacity,
                                            unsigned materialFlags)
 {
     Mesh *mesh = (Mesh *)meshPointer;
@@ -1542,8 +1570,8 @@ extern "C" void VR_BeginAnimatedInstance(void *meshPointer, unsigned vertexCount
     g_vrAnimatedMesh = 0;
     g_vrAnimatedVertexCount = 0;
     g_vrAnimatedIsRalph = 0;
-    g_vrAnimatedIsCarriedSheep = 0;
-    g_vrAnimatedCarriedSheepOpacity = 1.0f;
+    g_vrAnimatedUseOpacity = 0;
+    g_vrAnimatedOpacity = 1.0f;
     g_vrAnimatedMaterialFlags = 0;
     g_vrAnimatedJointHidesHead = 0;
     if (!mesh || !mesh->vbPositions || !mesh->faces || !vertexCount ||
@@ -1573,10 +1601,10 @@ extern "C" void VR_BeginAnimatedInstance(void *meshPointer, unsigned vertexCount
     g_vrAnimatedMesh = mesh;
     g_vrAnimatedVertexCount = vertexCount;
     g_vrAnimatedIsRalph = isRalph != 0;
-    g_vrAnimatedIsCarriedSheep = isCarriedSheep != 0;
-    if (carriedSheepOpacity < 0.0f) carriedSheepOpacity = 0.0f;
-    if (carriedSheepOpacity > 1.0f) carriedSheepOpacity = 1.0f;
-    g_vrAnimatedCarriedSheepOpacity = carriedSheepOpacity;
+    g_vrAnimatedUseOpacity = useOpacity != 0;
+    if (instanceOpacity < 0.0f) instanceOpacity = 0.0f;
+    if (instanceOpacity > 1.0f) instanceOpacity = 1.0f;
+    g_vrAnimatedOpacity = instanceOpacity;
     g_vrAnimatedMaterialFlags = materialFlags;
 }
 
@@ -1658,7 +1686,7 @@ extern "C" void VR_EndAnimatedInstance(void)
         out.texturePage = type >= RPOLY_TEXTURED_BASE ? type - RPOLY_TEXTURED_BASE : 0xffffffffu;
         out.materialType = face.type;
         out.flags = g_vrAnimatedMaterialFlags & VR_TRIANGLE_HUB_SPRITE;
-        if (g_vrAnimatedIsCarriedSheep)
+        if (g_vrAnimatedUseOpacity)
             out.flags |= VR_TRIANGLE_WORLD_SORTED_ALPHA;
 #ifdef SDW_ENABLE_VR
         if (level2Scope)
@@ -1688,17 +1716,17 @@ extern "C" void VR_EndAnimatedInstance(void)
                 out.uv[corner * 2 + 0] = textured[corner].u;
                 out.uv[corner * 2 + 1] = textured[corner].v;
             }
-            if (g_vrAnimatedIsCarriedSheep)
+            if (g_vrAnimatedUseOpacity)
                 out.colors[corner] = (out.colors[corner] & 0x00ffffffu) |
-                                     ((unsigned)(g_vrAnimatedCarriedSheepOpacity * 255.0f + 0.5f) << 24);
+                                     ((unsigned)(g_vrAnimatedOpacity * 255.0f + 0.5f) << 24);
         }
         if (out.flags & VR_TRIANGLE_FIRSTPERSON_RALPH_HEAD)
             g_vrHeadTriangles++;
     }
     g_vrAnimatedMesh = 0;
     g_vrAnimatedVertexCount = 0;
-    g_vrAnimatedIsCarriedSheep = 0;
-    g_vrAnimatedCarriedSheepOpacity = 1.0f;
+    g_vrAnimatedUseOpacity = 0;
+    g_vrAnimatedOpacity = 1.0f;
 }
 
 extern "C" int VR_CopyDynamicWorldTriangles(VRWorldTriangle *triangles, unsigned capacity,
