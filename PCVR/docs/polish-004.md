@@ -1,6 +1,6 @@
 # POLISH-004-001 · Ouverture et bande-son PCVR
 
-Essai Windows du 26 décembre 2026. Branche locale `feature/vr-audio-opening-experience`, base `polish-005-validated` (75dcc06). Code `ae4519a8b4a5bf61f018f263d6ef84ef2c0945b5`. Aucun essai physique de cette version à ce stade.
+Essai Windows du 26 décembre 2026. Branche locale `feature/vr-audio-opening-experience`, base `polish-005-validated` (75dcc06). Code `ae4519a8b4a5bf61f018f263d6ef84ef2c0945b5`. Retour physique et correctif du lanceur consignés en fin de journal.
 
 ## Installation manuelle facultative
 
@@ -44,8 +44,20 @@ Les treize boucles utilisent les bornes mesurées sur les remasters (seuil de 64
 - `PCVR/tools/Test-FullPolish.ps1 -AllLanguages` avec chemin HD, 34 contrôles réussis. Sélecteur, persistance, réinitialisation, captures stéréo des interfaces, ancrage TV simulé, sauvegarde témoin inchangée. Quinze scénarios supplémentaires réussis sur profils isolés, dont transitions, pause, capture par Sam, création, chargement, refus et écrasement. Journaux locaux `PCVR/build-vr/polish004-*.log`.
 - Pour reproduire une capture, utiliser `Start-FullPolish.ps1 -Capture -Page title -OpeningCaptureMs 9700 -Opening 1`. Les scripts Windows partent de la configuration locale du Manager. Le script de lancement accepte -AudioDirectory pour une racine d’essai, -Opening et -Remastered pour les surcharges 0 ou 1. Sans surcharge, le choix du joueur est modifiable. Variables équivalentes du moteur, SDW_VR_TITLE_OPENING et SDW_VR_REMASTERED_AUDIO.
 
-## Essai physique attendu sur Quest 3S en PCVR
+## Protocole initial sur Quest 3S en PCVR
 
 1. Ouverture avec HD. Observer le studio et Daffy, tourner la tête, vérifier le départ du logo sur la rupture musicale, le relief, le reflet, le rebond, le confort puis l’invite. Attendre la fin, revenir au titre, vérifier la lecture unique. Relancer puis passer immédiatement en maintenant A. Vérifier le fondu et une seule action. Comparer avec -Opening 0.
 2. Pack. Sans forcer -Remastered, écouter Jungle dans le menu puis le hub et le tutoriel en Originale. Passer en Remasterisée depuis la pause, contrôler le volume, les dialogues, les vidéos et les raccords sur la durée. Changer de niveau, relancer et réinitialiser. Tester une racine vide avec -AudioDirectory. Vérifier aussi la disparition d’une piste sur une copie de test.
 3. Ne pas fusionner ni publier avant retour physique et décision du responsable. Rétablir le gel après validation. La référence de retour reste polish-005-validated.
+
+## Retour physique POLISH-004-001 et essai correctif POLISH-004-002 · 26 décembre 2026
+
+Sur Quest 3S en PCVR (ae4519a), le testeur confirme le bon fonctionnement de l’ouverture, du rendu et de la bande-son. Seule réserve, le sélecteur était bloqué depuis les paramètres, y compris en jeu. Le premier lancement échouait sans -Remastered. Le lancement effectué avec -Remastered 1 imposait le remaster pour ce processus.
+
+**Diagnostic reproduit.** Hors capture, le script réaffectait la valeur absente de SDW_VR_REMASTERED_AUDIO au paramètre soumis à ValidateSet, provoquant ValidateSetFailure avant le lancement. Le script corrigé écarte toute surcharge héritée et ne transmet cette variable que pour -Remastered 0 ou 1 explicite. La lecture facultative de la variable Opening évite aussi de réaffecter une chaîne vide au paramètre validé. Aucun changement de comportement du générique.
+
+**Contrôles hôte.** Même exécutable et même SHA-256 que ci-dessus. Aucun moteur recompilé. Sous Windows PowerShell, contrôle du ProcessStartInfo du lancement normal avant démarrage du lanceur, sur répertoire de test vide. Absence de variable enfant sans argument, même si le terminal impose 1. Valeurs explicites 0 et 1 transmises, même face à une valeur héritée contraire. Lancement préparé aussi sans aucun des deux arguments facultatifs.
+
+Dix captures sur profil isolé avec HD et pack complet. Les modes forcés affichent respectivement Originale et Remasterisée. Sans surcharge, le test d’accueil modifie la ligne, relit Remasterisée au lancement suivant et rétablit Originale par réinitialisation. Empreinte de Progress.dat inchangée. Les tests de pause du hub et du niveau vérifient l’accès aux paramètres et le retour. Les deux entrées utilisent le même FullInput et la même condition Music_Available() && Music_Forced()<0, indépendamment de fromPause. Ces tests de pause ne changent pas eux-mêmes la piste. Journal local dans PCVR/build-vr/polish004-002.log.
+
+**À confirmer au casque.** Lancer Start-FullPolish.ps1 avec -TestProfile polish004, -Opening 1 et le pack HD, sans -Remastered. Choisir Remasterisée depuis l’accueil, entrer dans un niveau, choisir Originale depuis la pause puis reprendre. Faire le trajet inverse et relancer pour contrôler la persistance. Le générique et Jungle dans les menus restent indépendants du choix de jeu. Aucune fusion ou publication.

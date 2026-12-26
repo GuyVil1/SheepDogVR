@@ -71,10 +71,16 @@ if(!$PSBoundParameters.ContainsKey('TvAnchor') -and !$Capture -and $env:SDW_VR_T
     $TvAnchor=$env:SDW_VR_TV_SPATIAL_ANCHOR
 }
 if($TvAnchor -in '0','1'){$settings.SDW_VR_TV_SPATIAL_ANCHOR=$TvAnchor}
-if(!$Capture -and !$PSBoundParameters.ContainsKey('Opening')){$Opening=$env:SDW_VR_TITLE_OPENING}
-if(!$Capture -and !$PSBoundParameters.ContainsKey('Remastered')){$Remastered=$env:SDW_VR_REMASTERED_AUDIO}
-if($Opening -in '0','1'){$settings.SDW_VR_TITLE_OPENING=$Opening}
-if($Remastered -in '0','1'){$settings.SDW_VR_REMASTERED_AUDIO=$Remastered}
+if($PSBoundParameters.ContainsKey('Opening')){
+    $settings.SDW_VR_TITLE_OPENING=$Opening
+}elseif(!$Capture -and $env:SDW_VR_TITLE_OPENING -in '0','1'){
+    $settings.SDW_VR_TITLE_OPENING=$env:SDW_VR_TITLE_OPENING
+}
+# Only an explicit test argument may lock the soundtrack selector.
+$start.EnvironmentVariables.Remove('SDW_VR_REMASTERED_AUDIO')
+if($PSBoundParameters.ContainsKey('Remastered')){
+    $settings.SDW_VR_REMASTERED_AUDIO=$Remastered
+}
 if($AudioDirectory){$settings.SDW_VR_AUDIO_DIR=$AudioDirectory}
 if($Capture -and $OpeningCaptureMs -ge 0){$settings.SDW_VR_OPENING_CAPTURE_MS=[string]$OpeningCaptureMs}
 if($EnableHd){
