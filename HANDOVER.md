@@ -1,9 +1,7 @@
-# Passation
+# Passation · Manager 1.1.0
 
-Commencer par [les contrôles](docs/verification.md) et [les scripts](docs/build.md). Les identifiants dans [versions.json](Tools/versions.json) désignent les références historiques locales. L’historique Git public conserve sa propre lignée. Ne pas pousser les historiques privés ni leurs tags.
+Les versions fonctionnelles de référence restent PCVR v1.1.6-rc.6 et Quest 0.0.8-hd.1. La 1.0.1 du Manager a été validée par l’utilisateur sur les deux éditions. La livraison 1.1.0 conserve les deux paquets et la génération HD.
 
-Le lanceur Windows reste dans PCVR/tools/standalone. La chaîne Quest construit Hello XR, réutilise son chargeur arm64 puis lance la configuration Gameplay. La licence OpenXR vient de cette même extraction. Les transferts ADB prennent des chemins explicites. Le cache partagé des outils Android doit conserver sa clé de développement locale.
+Consulter le [journal](docs/manager-003.md), le [guide](Manager/README.md) et le [protocole final](docs/manager-test.md). Les sauvegardes exportées, profils locaux, clés et ressources restent privés. Conserver le certificat Android et sa clé hors Git pour les mises à jour. Ne jamais désinstaller automatiquement en cas de signature incompatible.
 
-Le [Manager Windows](Manager/README.md) est compilé avec Roslyn et .NET Framework. Le cœur réutilise LocalGame et Releases de la RC6. Les scripts Quest gardent leur mode de référence. Le Manager leur passe le dossier généré et la recette des atlas. Le chemin de réparation ne remplace un dossier privé qu’après vérification de son remplaçant.
-
-Les tests d’installation Windows et de reprise GPU utilisent des données locales exclues. ADB a été simulé pour les contrôles de déploiement. Reprendre par le [protocole physique](docs/manager-test.md). Vérifier séparément la publication des cinq fichiers de release et la signature avant une future mise à jour Android.
+Après confirmation utilisateur, clore Originale et HD et passer à la communication publique et aux bandes-annonces. Enhanced reste séparé.

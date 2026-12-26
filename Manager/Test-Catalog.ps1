@@ -1,6 +1,6 @@
 [CmdletBinding()]
 param(
-    [string]$Version='1.0.1',
+    [string]$Version='1.1.0',
     [string]$Csc = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\2022\BuildTools\MSBuild\Current\Bin\Roslyn\csc.exe"
 )
 $ErrorActionPreference='Stop'

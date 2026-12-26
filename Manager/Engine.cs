@@ -12,7 +12,7 @@ using System.Security.Cryptography;
 using System.Web.Script.Serialization;
 using static System.IO.Path;
 
-[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
 namespace SheepDogVR {
 public sealed class Item {
     public string version, file, sha256, edition;
@@ -22,8 +22,8 @@ public sealed class Item {
             String.Equals(Files.Sha256(path),sha256,StringComparison.OrdinalIgnoreCase);
     }
 }
-internal sealed class Engine {
-    public const string Version = "1.0.1";
+internal sealed partial class Engine {
+    public const string Version = "1.1.0";
     static Engine() {
         // The standalone .NET Framework host otherwise offers only SSL 3.0 and TLS 1.0.
         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
@@ -31,6 +31,15 @@ internal sealed class Engine {
     const string Repo = "GuyVil1/SheepDogVR";
     public readonly string root, core, home;
     public readonly LocalGame local;
+    public Action<int,string> progress = (p,t)=>{};
+    int previous=-1;
+    string last="";
+    void Progress(string label,long done,long total){
+        int p=total<=0?-1:(int)Math.Min(100,done*100/total);
+        if(p==previous&&label==last)return;
+        previous=p;last=label;
+        progress(p,label);
+    }
     public Action<string> report = x=>{};
     public volatile string stop;
     public Dictionary<string,Item> catalog;
@@ -104,7 +113,7 @@ internal sealed class Engine {
            !Regex.IsMatch(f,@"^[A-Za-z0-9][A-Za-z0-9_.-]+$"))throw new InvalidDataException("Release");
         return "https://github.com/"+Repo+"/releases/download/"+t+"/"+f;
     }
-    static byte[] Fetch(string url,int limit) {
+    byte[] Fetch(string url,int limit) {
         var request=(HttpWebRequest)WebRequest.Create(url);
         request.UserAgent="SheepDogVR-Manager/"+Version;
         request.Timeout=limit<10000000?8000:120000;
@@ -116,6 +125,7 @@ internal sealed class Engine {
             while((n=input.Read(bytes,0,bytes.Length))>0){
                 if(output.Length+n>limit)throw new InvalidDataException("Size");
                 output.Write(bytes,0,n);
+                if(limit>10000000)Progress(L("Téléchargement","Downloading"),output.Length,response.ContentLength);
             }
             return output.ToArray();
         }
@@ -135,8 +145,10 @@ internal sealed class Engine {
         foreach(string name in new[]{"Manager","PCVR","Quest"}){
             var i=next[name]; Url(rel.tag_name,i.file);
             var asset=rel.assets.Single(x=>x.name==i.file);
-            if(i.edition!=name||asset.digest!="sha256:"+i.sha256.ToLowerInvariant()||asset.size!=i.bytes||
+            if(!Regex.IsMatch(i.sha256,@"\A[0-9a-fA-F]{64}\z")||i.edition!=name||asset.digest!="sha256:"+i.sha256.ToLowerInvariant()||asset.size!=i.bytes||
                 i.bytes<1||i.bytes>200000000||!i.file.EndsWith(name=="Manager"?".exe":name=="PCVR"?".zip":".apk"))
+                throw new InvalidDataException(name+" SHA-256");
+            if(catalog.ContainsKey(name)&&catalog[name].version==i.version&&!String.Equals(catalog[name].sha256,i.sha256,StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException(name+" SHA-256");
             if(catalog.ContainsKey(name)&&Newer(catalog[name].version,i.version))throw new InvalidDataException("Version");
         }
@@ -148,6 +160,7 @@ internal sealed class Engine {
         Item it=catalog[name];
         string cached=PathOf(it.sha256+"-"+it.file);
         if(it.Valid(cached))return cached;
+        Writable(root,it.bytes+1048576);
         var temp=cached+"."+Unique();
         var side=Combine(home,it.file);
         if(it.Valid(side))File.Copy(side,temp);
@@ -185,10 +198,14 @@ internal sealed class Engine {
         string key=LocalGame.SourceKey(folder);
         var plan=json.Deserialize<Dictionary<string,object>>(File.ReadAllText(Combine(core,@"runtime\upscale\hd-v01-recipe.json")));
         if(key!=(string)plan["source_key"])throw new InvalidDataException(L("Copie PC PAL incompatible avec le pack HD.","Incompatible PAL game data."));
-        var dest=PathOf("game-"+Unique());
+        string data=Location("Original");
+        var dest=Combine(data,"game-"+Unique());
         if(Files.IsInside(dest,folder))throw new IOException("Overlapping directories");
+        Writable(data,new[]{"Levels","Voices","Bonus","References","Musics"}.Sum(d=>SizeOf(Combine(folder,d)))+1048576);
+        int part=0;
         foreach(var rule in new[]{"References bsc bsm bsv","Levels bvs dav mlt snd war h soundindex textindex","Voices wav","Musics wav","Bonus sdw"}){
             var parts=rule.Split(' ');
+            Progress("Import · "+parts[0],part++,5);
             CopyGame(Combine(folder,parts[0]),Combine(dest,parts[0]),parts.Skip(1).ToArray());
         }
         if(LocalGame.SourceKey(dest)!=key||!File.Exists(Combine(dest,@"References\GREET_txt.BSM"))||!File.Exists(Combine(dest,@"References\MusicVoice.BSV")))
@@ -207,7 +224,7 @@ internal sealed class Engine {
         }
         foreach(var d in Directory.GetDirectories(src))CopyGame(d,Combine(dest,GetFileName(d)),extensions);
     }
-    public string Pack(string key){return local.PackFor(key,1,LocalGame.AnimePack);}
+    public string Pack(string key){return Combine(Location("HD"),GetFileName(local.PackFor(key,1,LocalGame.AnimePack)));}
     public bool ValidateHD(string pack,string key) {
         if(!LocalGame.PackReady(pack,1,LocalGame.AnimePack,key))return false;
         var plan=json.Deserialize<Dictionary<string,object>>(File.ReadAllText(Combine(core,@"runtime\upscale\hd-v01-recipe.json")));
@@ -238,13 +255,19 @@ internal sealed class Engine {
         if(Directory.Exists(pack)&&!repair&&!LocalGame.PackReady(pack,1,LocalGame.AnimePack,key))
             throw new IOException(L("Pack endommagé. Choisissez Réparer.","Damaged pack. Select Repair."));
         var log=local.NewLogDirectory();
+        Writable(Location("HD"),1536L*1048576);
         var stage=pack+"-"+Unique();
         stop=Combine(log,"stop");
         try{
             var args=String.Join(" ",new[]{Combine(core,@"runtime\upscale\resume.py"),Source,stage,stop,key,pack}.Select(Files.Quote));
             var settings=LocalGame.ProcessStart(Combine(core,@"runtime\python\python.exe"),"-I -B -u "+args,log);
             int code=LocalGame.RunLogged(settings,Combine(log,"anime.log"),line=>{
-                if(line.StartsWith("GPU ")||line.StartsWith("PROGRESS "))report(line);
+                var match=Regex.Match(line,@"^GPU (\d+)/(\d+)");
+                if(match.Success)Progress("Anime ×4 · GPU",int.Parse(match.Groups[1].Value),int.Parse(match.Groups[2].Value));
+                else if(line.StartsWith("PROGRESS ")&&line.Contains("Assemblage")){
+                    var parts=line.Split(' ');
+                    Progress(L("Assemblage HD","HD assembly"),int.Parse(parts[1]),int.Parse(parts[2]));
+                }
             });
             if(code==2)throw new OperationCanceledException(L("Pause. Relancez l’installation pour reprendre.","Paused. Run installation again to resume."));
             if(code!=0)throw new IOException(L("Échec HD. Vérifiez le pilote Vulkan. ","HD failed. Check Vulkan driver. ")+log);
@@ -260,9 +283,11 @@ internal sealed class Engine {
     public void WindowsInstall(bool repair){
         LocalGame.CheckGameIsClosed();
         if(PcVersion!="—"&&PcVersion!="?"&&Newer(PcVersion,catalog["PCVR"].version))throw new IOException("PCVR downgrade");
+        Writable(Location("PCVR"),128L*1048576);
         var archive=Acquire("PCVR");
         Prepare(repair);
-        var dest=PathOf("pc-"+Unique());
+        var dest=Combine(Location("PCVR"),"pc-"+Unique());
+        report(L("Installation et vérification PCVR","Installing and verifying PCVR"));
         ZipFile.ExtractToDirectory(archive,dest);
         Releases.VerifyFiles(dest,true);
         if(Releases.PackageAt(dest).Version!=catalog["PCVR"].version)throw new InvalidDataException("PCVR version");
@@ -275,7 +300,7 @@ internal sealed class Engine {
         LocalGame.CheckGameIsClosed();
         string pc=Pc;
         if(pc=="")throw new IOException(L("Installez d’abord PCVR.","Install PCVR first."));
-        if(!Directory.Exists(local.Preferences.GameDirectory)&&Directory.Exists(Source))local.Preferences.GameDirectory=Source;
+        if(Directory.Exists(Source))local.Preferences.GameDirectory=Source;
         var key=LocalGame.SourceKey(local.Preferences.GameDirectory);
         var pack=Pack(key);
         var log=local.NewLogDirectory();
@@ -297,10 +322,13 @@ internal sealed class Engine {
         using(var z=new ZipArchive(new MemoryStream(b)))z.ExtractToDirectory(folder);
         Files.Write(PathOf("adb.txt"),folder);
     }
-    public string Quest(string action){
+    public string Quest(string action){return Quest(action,null);}
+    string Quest(string action,string save){
         if(Sdk==null)throw new IOException("Android platform-tools");
         string args=" -Action "+action+" -AndroidSdk "+Files.Quote(Sdk);
+        if(save!=null)args+=" -SaveFile "+Files.Quote(save);
         if(action=="Install"||action=="Repair"){
+            LocalGame.CheckGameIsClosed();
             var apk=Acquire("Quest");
             var pack=Prepare(action=="Repair");
             args+=" -Apk "+Files.Quote(apk)+" -Game "+Files.Quote(Source)+" -Pack "+Files.Quote(pack);
@@ -311,11 +339,18 @@ internal sealed class Engine {
         string result="";
         int exit=LocalGame.RunLogged(cmd,log,line=>{
             if(line.StartsWith("versionName=")||line=="NOT_INSTALLED")result=line;
-            if(new[]{"ORIGINAL","HD","APK","VERIFIED"}.Contains(line))report(line);
+            if(line=="APK")Progress("Quest · APK",5,100);
+            if(line=="ORIGINAL")Progress(L("Quest · Données originales","Quest · Game data"),15,100);
+            if(line=="HD")Progress("Quest · Anime ×4",80,100);
+            if(line=="VERIFIED")Progress(L("Quest · Vérifié","Quest · Verified"),100,100);
+            if(line.StartsWith("TRANSFER ")){
+                int pct;
+                if(int.TryParse(line.Substring(9),out pct))Progress(L("Transfert USB","USB transfer"),pct,100);
+            }
         });
         if(exit!=0)throw new IOException(L("Vérifiez le câble USB, le mode développeur et l’autorisation dans le casque. ","Check USB, developer mode and headset permission. ")+
             String.Join(" ",File.ReadLines(log).Take(4))+"\n"+log);
-        return result.Replace("versionName=","").Replace("NOT_INSTALLED",L("À installer","Not installed"));
+        return result.Replace("versionName=","");
     }
 }
 }

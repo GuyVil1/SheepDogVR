@@ -8,7 +8,7 @@ $core=(Get-ChildItem "$Fixture\state\core-*" -Directory)[0].FullName
 $stage="$Fixture\simulation-$([guid]::NewGuid().ToString('N'))"
 Copy-Item $core $stage -Recurse
 $game=Get-Content "$Fixture\state\source.txt" -Raw
-$pack=(Get-ChildItem "$Fixture\windows-test\packs\upscale*" -Directory | Where-Object Name -NotMatch '\.old-' | Select-Object -First 1).FullName
+$pack=(Get-ChildItem "$(Get-Content "$Fixture\state\HD.location" -Raw)\upscale*" -Directory | Where-Object Name -NotMatch '\.old-' | Select-Object -First 1).FullName
 $apk=(Get-ChildItem "$Fixture\state\*.apk" -File)[0].FullName
 $mockApk=(Get-FileHash $apk).Hash
 $mockOriginal=@(foreach($f in Get-ChildItem $game -File -Recurse){
@@ -24,6 +24,10 @@ function Invoke-QuestAdb([string[]]$Arguments){
     $line=$Arguments -join ' '
     $trace.Add($line)
     switch -Wildcard ($line) {
+        'shell pm uninstall -k *' {return 'Success'}
+        'uninstall *' {return 'Success'}
+        '*base64 Progress.dat*' {return 'U0RXS0FCQw=='}
+        '*sha256sum Progress.dat*' {return $mockSave}
         'install -r *' {return 'Success'}
         'shell pm path *' {return 'package:/data/app/~~example/org.sheepdogvr.original-ab/base.apk'}
         'shell sha256sum *' {return "$mockApk  /data/app/fixture/base.apk"}
@@ -56,4 +60,14 @@ $mockHd[0]='invalid'
 $failed=$false
 try{& "$stage\Deploy.ps1" -Action Install @params}catch{if($_ -match 'Invalid checksum response'){$failed=$true}else{throw}}
 if(!$failed -or ($trace -like '*mv *files/hd-v0.1*')){throw 'HD mismatch not contained'}
+if($trace -like '*uninstall*'){throw 'Automatic uninstall'}
+$testSave="$stage\save.dat"
+[IO.File]::WriteAllBytes("$stage\expected",[Convert]::FromBase64String('U0RXS0FCQw=='))
+$mockSave=(Get-FileHash "$stage\expected").Hash
+& "$stage\Deploy.ps1" -Action Backup -SaveFile $testSave @params
+& "$stage\Deploy.ps1" -Action Restore -SaveFile $testSave @params
+& "$stage\Deploy.ps1" -Action KeepData @params
+& "$stage\Deploy.ps1" -Action Remove @params
+if(!($trace -like '*backup-*') -or !($trace -like 'shell pm uninstall -k *') -or !($trace -like 'uninstall *')){throw 'Maintenance trace'}
+Write-Host 'PASS simulated save and uninstall commands'
 Write-Host 'PASS simulated ADB only - install, launch, repair, corrupt atlas rejection'

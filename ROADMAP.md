@@ -1,8 +1,8 @@
 # Feuille de route
 
-- [x] Conserver les sources PCVR RC6 et Quest HD dans deux arbres autonomes.
-- [x] Générer et vérifier séparément ZIP Windows et APK de développement ARM64.
-- [ ] Rejouer les parcours physiques sur les produits reconstruits, y compris reprise, retour au hub, rechargement et comparaison originale/HD. Compléter la campagne et tester le Quest 3 séparément.
-- [ ] Définir la signature de distribution Android et la migration du stockage avant une diffusion d’APK.
-- [x] Compiler le [Manager Windows](Manager/README.md), vérifier le générateur avec reprise et tester les paquets sur l’hôte.
-- [ ] Valider le déploiement USB réel du Manager sur Quest 3S, puis la mise à jour entre deux versions publiées et le comportement sur un autre GPU.
+- [x] Conserver les deux moteurs de référence et les textures originales et HD.
+- [x] Valider les installations et le jeu PCVR et Quest avec le Manager 1.0.1.
+- [x] Finaliser la version 1.1.0 et les contrôles techniques du stockage et de la maintenance.
+- [ ] Confirmer le [dernier essai utilisateur](docs/manager-test.md) et clore Originale et HD.
+
+La communication et les bandes-annonces suivront. Enhanced constitue un projet futur indépendant. Aucun travail Enhanced engagé.

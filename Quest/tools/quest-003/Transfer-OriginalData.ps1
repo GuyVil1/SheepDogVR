@@ -71,11 +71,15 @@ Invoke-PrivateShell "mkdir -p files && mkdir $stage"
 $remote = '/data/local/tmp/sdw-q003-' + [guid]::NewGuid().ToString('N')
 Invoke-QuestAdb @('shell',"mkdir -m 700 $remote")
 try {
+    $completed=0
     foreach ($folder in $rules.Keys) {
         Invoke-QuestAdb @('push','-Z',(Join-Path $source $folder),"$remote/")
+        $completed++
+        Write-Host "TRANSFER $(15+10*$completed)"
     }
     # Keep binary data on-device. run-as enters the debug app's private directory.
     Invoke-QuestAdb @('shell',"cd $remote && tar -cf - References Levels Voices Musics Bonus | run-as $package tar -xf - -C $stage")
+    Write-Host 'TRANSFER 72'
     Test-PrivateTree $stage
     if ($Repair) {
         $old = "files/backup-$([guid]::NewGuid().ToString('N'))"

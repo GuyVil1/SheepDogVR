@@ -1,7 +1,7 @@
 param(
-    [ValidateSet('Detect','Install','Repair','Play')][string]$Action,
+    [ValidateSet('Detect','Install','Repair','Play','Backup','Restore','KeepData','Remove')][string]$Action,
     [string]$AndroidSdk, [string]$Apk, [string]$Game, [string]$Pack,
-    [string]$Serial
+    [string]$SaveFile, [string]$Serial
 )
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\quest-000\QuestDevice.ps1"
@@ -23,6 +23,46 @@ if ($Action -eq 'Play') {
     return
 }
 if ($present -and (Invoke-QuestAdb @('shell',"pidof $package || true"))) {throw 'Close the game in the headset first'}
+if ($Action -in 'Remove','KeepData') {
+    if (!$present) {throw 'APK absent'}
+    if ($Action -eq 'KeepData') {
+        $removed=Invoke-QuestAdb @('shell','pm','uninstall','-k',$package)
+    } else {
+        $removed=Invoke-QuestAdb @('uninstall',$package)
+    }
+    if (!($removed -match '^Success')) {throw "Uninstall failed $removed"}
+    return
+}
+if ($Action -in 'Backup','Restore') {
+    if (!$present -or !$SaveFile) {throw 'Missing game or save path'}
+    # Build the apostrophe inside the private shell. No user path enters its command.
+    $dir='dir="files/Infogrames/Sheep, Dog$(printf "\047")n Wolf DX7"; '
+    function Invoke-SaveShell([string]$Line) {
+        Invoke-QuestAdb @('shell',"run-as $package sh -c '$dir$Line'")
+    }
+    if ($Action -eq 'Backup') {
+        $content=Invoke-SaveShell 'cd "$dir" && base64 Progress.dat'
+        $bytes=[Convert]::FromBase64String(($content -join ''))
+        [IO.File]::WriteAllBytes($SaveFile,$bytes)
+        $check=Invoke-SaveShell 'cd "$dir" && sha256sum Progress.dat'
+        if (($check -split '\s+')[0] -ne (Get-FileHash -LiteralPath $SaveFile).Hash) {throw 'Save SHA-256'}
+        return
+    }
+    $id=[guid]::NewGuid().ToString('N')
+    $remote="/data/local/tmp/sdw-restore-$id"
+    $hash=(Get-FileHash -LiteralPath $SaveFile).Hash.ToLowerInvariant()
+    Invoke-QuestAdb @('shell',"mkdir -m 700 $remote")
+    try {
+        Invoke-QuestAdb @('push',$SaveFile,"$remote/progress")
+        Invoke-SaveShell 'mkdir -p "$dir"'
+        $script='cd "$dir" && cat > incoming-ID && test "$(sha256sum incoming-ID | cut -d " " -f 1)" = "HASH" && (test ! -f Progress.dat || cp Progress.dat backup-ID) && mv incoming-ID Progress.dat'
+        $script=$script.Replace('ID',$id).Replace('HASH',$hash)
+        Invoke-QuestAdb @('shell',"cat $remote/progress | run-as $package sh -c '$dir$script'")
+    } finally {
+        Invoke-QuestAdb @('shell',"rm -f $remote/progress && rmdir $remote")
+    }
+    return
+}
 Write-Output 'APK'
 $status = Invoke-QuestAdb @('install','-r',$Apk)
 if (!($status -match '^Success')) {throw "Install failed $status"}

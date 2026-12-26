@@ -76,6 +76,7 @@ Invoke-QuestAdb @('shell',"mkdir -m 700 $remote")
 try {
     Invoke-QuestAdb @('push','-Z',$tree,"$remote/")
     Invoke-QuestAdb @('shell',"cd $remote && tar -cf - retexture | run-as $package tar -xf - -C $stage")
+    Write-Host 'TRANSFER 94'
     Test-HdAtlasTree $stage
     if ($Repair) {
         $old = "files/backup-$([guid]::NewGuid().ToString('N'))"
