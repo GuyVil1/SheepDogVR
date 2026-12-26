@@ -1111,7 +1111,10 @@ private:
     SDL_GPUBuffer *vrSkyGradientVertexBuffer;
     SDL_GPUTransferBuffer *vrSkyGradientTransfer;
     u32 vrSkyGradientBufferSize;
-    SDL_GPUTexture *titleLogo = nullptr;
+    SDL_GPUTexture *titleLogo = nullptr, *menuTexture = nullptr;
+    int menuPage = -1;
+    Uint64 menuSince = 0;
+    float menuAlpha = 0;
     float titleAspect = 1.0f;
     float titlePose[16] = {};
     Uint64 titleStart = 0, titleExit = 0;
@@ -2378,7 +2381,38 @@ int Sdl3RenderDevice::PrepareVrPausePanel(const float *panelPose, int staticCont
     const bool frameContent = defuse || gauge;
     titlePrompt = title && uiType == VR_UI_TITLE && titleLogo && VR_TitleMenu_LogoPrompt();
     const Uint64 now = SDL_GetTicks();
-    if (titlePrompt) {
+    int page = title && VR_TitleMenu_UsesWheelPresentation() && !titlePrompt &&
+               vrGadgetPanelPipeline ? VR_MenuPage() : -1;
+    if (page >= 0 && (!menuTexture || VR_MenuChanged())) {
+        auto *pixels = static_cast<unsigned int *>(SDL_malloc(VR_CARD_W * VR_CARD_H * 4));
+        Sdl3Texture card = {};
+        card.width = VR_CARD_W;
+        card.height = VR_CARD_H;
+        card.hdAtlas = true;
+        card.pixels = reinterpret_cast<u16 *>(pixels);
+        if (pixels && VR_MenuRaster(pixels) && Sdl3_MakeGpuTextures(gpu, &card, 1) &&
+            Sdl3_UploadNewHdAtlas(gpu, &card)) {
+            if (menuTexture) SDL_ReleaseGPUTexture(gpu, menuTexture);
+            menuTexture = card.gpu;
+            SDL_Log("POLISH-002: menu page %d uploaded", page);
+        } else {
+            Sdl3_FreeGpuTextures(gpu, &card);
+            if (menuTexture) SDL_ReleaseGPUTexture(gpu, menuTexture);
+            menuTexture = nullptr;
+            page = -1; // Draw the original batch if rasterization or upload fails.
+            SDL_Log("POLISH-002: menu fallback: %s", SDL_GetError());
+        }
+        SDL_free(pixels);
+    }
+    if (menuPage != page) menuSince = now;
+    menuPage = page;
+    if (page >= 0) {
+        panelPose = titlePose;
+        const float t = SDL_min(1.0f, (float)(now - menuSince) / 135.0f);
+        menuAlpha = t*t*(3.0f - 2.0f*t);
+        titleAlpha = page == 0 && titleLogo ? 1.0f : 0.0f;
+        titleStart = titleExit = 0;
+    } else if (titlePrompt) {
         if (!titleStart || titleExit)
             titleStart = now;
         titleExit = 0;
@@ -2489,7 +2523,7 @@ int Sdl3RenderDevice::PrepareVrPausePanel(const float *panelPose, int staticCont
     }
     {
         const u32 debugVertexCount = (!staticContent && uiDebug) ? 36u : 0u;
-        const u32 requiredVertexCount = sourceVertexCount + debugVertexCount + logoVertices;
+        const u32 requiredVertexCount = sourceVertexCount + debugVertexCount + logoVertices + (page >= 0 ? 6u : 0u);
         if (requiredVertexCount > vrPausePanelVertexCapacity) {
             Sdl3Vr3dVertex *grown = (Sdl3Vr3dVertex *)SDL_realloc(vrPausePanelVertices,
                                                                    requiredVertexCount * sizeof(*vrPausePanelVertices));
@@ -2655,21 +2689,23 @@ int Sdl3RenderDevice::PrepareVrPausePanel(const float *panelPose, int staticCont
 #undef SDW_UI_DEBUG_VERTEX
     }
     vrPausePanelVertexCount = sourceVertexCount + vrPausePanelDebugVertexCount;
-    if (logoVertices) {
-        // One stage-space quad for both eyes. Only the eye MVP follows head tracking.
+    // Both eyes share the stage pose. Keep the approved prompt geometry unchanged.
+    auto stageQuad = [&](float width, float centerY, float aspect) {
         static const int corner[] = {0, 1, 3, 0, 3, 2};
-        const float w = 1.16f * worldUnits;
+        const float w = width * worldUnits;
         for (int n = 0; n < 6; ++n) {
             const float u = (float)(corner[n] & 1), v = (float)(corner[n] >> 1);
             const float x = (u - 0.5f) * w;
-            const float y = 0.59f * worldUnits + (0.5f - v) * w / titleAspect;
+            const float y = centerY * worldUnits + (0.5f - v) * w / aspect;
             auto &dst = vrPausePanelVertices[vrPausePanelVertexCount++];
             dst = {titlePose[12] - titlePose[8]*panelDistance + titlePose[0]*x + titlePose[4]*y,
                    titlePose[13] - titlePose[9]*panelDistance + titlePose[1]*x + titlePose[5]*y,
                    titlePose[14] - titlePose[10]*panelDistance + titlePose[2]*x + titlePose[6]*y,
                    0xffffffffu, 0xff000000u, u, v};
         }
-    }
+    };
+    if (page >= 0) stageQuad(page == 0 ? 1.30f : page >= 100 ? 1.96f : 1.63f, page == 0 ? 0.04f : 0.12f, 2.0f);
+    if (logoVertices) stageQuad(page == 0 ? 0.88f : 1.16f, page == 0 ? 0.56f : 0.59f, titleAspect);
     vrPausePanelReady = 1;
     if (uiTrace && (previousUiDrawCount != stereoDrawCount || previousUiVertexCount != sourceVertexCount)) {
         SDL_Log("SheepDogVR VR UI: panel=%s primitives=%u vertices=%u state=%d",
@@ -2798,7 +2834,16 @@ int Sdl3RenderDevice::DrawVrPausePanel(SDL_GPUCommandBuffer *cmd, const float *v
         SDL_PushGPUFragmentUniformData(cmd, 0, &logo, sizeof(logo));
         SDL_DrawGPUPrimitives(pass, 6, 1, vrPausePanelVertexCount - 6, 0);
     }
-    if (vrPausePanelStaticContent) {
+    if (menuPage >= 0) {
+        Sdl3PsParams params = {};
+        params.mode[0] = 1.0f;
+        params.mode[3] = -1.0f - menuAlpha;
+        SDL_GPUTextureSamplerBinding image = {menuTexture, linearSampler};
+        SDL_BindGPUGraphicsPipeline(pass, vrGadgetPanelPipeline);
+        SDL_BindGPUFragmentSamplers(pass, 0, &image, 1);
+        SDL_PushGPUFragmentUniformData(cmd, 0, &params, sizeof(params));
+        SDL_DrawGPUPrimitives(pass, 6, 1, vrPausePanelVertexCount - (titleAlpha > 0 ? 12 : 6), 0);
+    } else if (vrPausePanelStaticContent) {
         SDL_GPUTextureSamplerBinding sampler;
         Sdl3PsParams params;
         SDL_zero(params);
@@ -4597,6 +4642,7 @@ Sdl3RenderDevice::~Sdl3RenderDevice()
     SDL_free(white.pixels);
 #ifdef SDW_ENABLE_VR
     VR_TitleMenu_SetLogoReady(false);
+    if (menuTexture) SDL_ReleaseGPUTexture(gpu, menuTexture);
     if (titleLogo)
         SDL_ReleaseGPUTexture(gpu, titleLogo);
 #endif
@@ -7544,7 +7590,7 @@ long Sdl3RenderDevice::PresentVR()
         vrCinematicFrameReady = vrPausePanelAnchorValid && PrepareVrCinematicPanel(vrPausePanelAnchor, true);
     } else if (nativeWorld && !transitionBlackout && !vrGpuFaulted && VR_GetHistoricalUiType() != VR_UI_NONE) {
         UpdateVrPausePanelAnchor(nativeRigView, eye, eyeCount, VR_GetHistoricalUiType());
-        if (titleLogo && VR_TitleMenu_LogoPrompt())
+        if ((titleLogo && VR_TitleMenu_LogoPrompt()) || (VR_TitleMenu_UsesWheelPresentation() && VR_MenuPage() >= 0))
             Sdl3_InvertRigid(nativeRigView, titlePose);
         if (!vrPausePanelAnchorValid || !PrepareVrPausePanel(vrPausePanelAnchor, 0)) {
             SDL_Log("SheepDogVR VR: historical UI panel preparation failed: %s", SDL_GetError());

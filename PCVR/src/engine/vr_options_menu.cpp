@@ -426,6 +426,7 @@ bool Confirm()
 
 void Print(int y, const char *text, bool selected = false)
 {
+    VR_MenuLine(y, text, selected);
     Text_SetColor(Color_RgbToBgr(selected ? 0xffe080 : 0xffffff));
     Text_SetWindow(g_screenLayerBase + 8, 24, y, 464, 19, 1);
     Text_Printf(TEXTALIGN_CENTER, "%s%s", selected ? "> " : "", text);
@@ -703,6 +704,9 @@ void VR_OptionsMenu_RenderPanel()
     Font *previousFont = g_pCurFont;
     VR_SetHistoricalPanelCapture(VR_UI_OPTIONS);
     Text_SetFont(FONT_GAME_SMALL);
+    const char *polish = getenv("SDW_VR_MENU_POLISH");
+    VR_MenuBegin(!menu.fromPause && VR_TitleMenu_UsesWheelPresentation() && polish && *polish == '1'
+                 ? 100 + (int)menu.page : -1);
     VR_OptionsMenu_Draw();
     g_pPolyBin->Flush();
     g_pCurFont = previousFont;
@@ -1394,6 +1398,21 @@ int VR_OptionsMenu_SelfTest(const char *mode)
         if (getenv("SDW_VR_TITLE_CAPTURE") && getenv("SDW_VR_TITLE_CAPTURE")[0] == '1') {
             VR_TitleMenu_SetEnabled(1);
             VR_TitleMenu_Update();
+            if (!VR_TitleMenu_TestPage(getenv("SDW_VR_MENU_CAPTURE")))
+                return false;
+            if (VR_OptionsMenu_Active()) {
+                auto input = [](bool accept, bool back) {
+                    UpdateInput(false, false, false, false, accept, back, accept || back);
+                };
+                input(false, false);
+                input(true, false);
+                if (menu.page != AudioPage) return false;
+                input(false, false);
+                input(false, true);
+                input(false, true); // A held back must not also close the root.
+                if (menu.page != Root || !menu.active) return false;
+                input(false, false);
+            }
             g_pPolyBin->Render_BeginFrame();
             g_pPolyBin->Render_EndFrame(1);
         }

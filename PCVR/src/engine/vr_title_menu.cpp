@@ -51,6 +51,7 @@ enum TitleMode {
     TITLE_LOAD_SLOT,
     TITLE_OPTIONS,
     TITLE_NEW_CONFIRM,
+    TITLE_QUIT_CONFIRM,
 };
 
 enum TitleEntry {
@@ -82,6 +83,49 @@ bool EnvEnabled(const char *name, bool defaultValue)
     return value[0] != '0';
 }
 
+bool FixBack()
+{
+    return EnvEnabled("SDW_VR_MENU_BACK_NAVIGATION_FIX", false);
+}
+
+static bool quitFromPrompt, waitRelease;
+
+void AskQuit(bool prompt)
+{
+    quitFromPrompt = prompt;
+    s_entry = TITLE_MENU_READY;
+    s_mode = TITLE_QUIT_CONFIRM;
+    s_selection = 1;
+    waitRelease = true;
+}
+
+bool QuitAccepted(bool up, bool down, bool accept, bool cancel)
+{
+    if (cancel || (accept && s_selection == 1)) {
+        s_mode = TITLE_MAIN;
+        s_selection = quitFromPrompt ? 0 : 3;
+        s_entry = quitFromPrompt ? TITLE_WAIT_FOR_NEUTRAL : TITLE_MENU_READY;
+        waitRelease = true;
+    } else if (accept) {
+        return s_selection == 0;
+    } else if (up != down) {
+        s_selection = up ? 0 : 1;
+    }
+    return false;
+}
+
+void AdvanceEntry(bool held, bool confirm, bool back)
+{
+    if (s_entry == TITLE_WAIT_FOR_NEUTRAL && !held)
+        s_entry = TITLE_WAIT_FOR_BUTTON;
+    else if (s_entry == TITLE_WAIT_FOR_BUTTON && back && FixBack())
+        AskQuit(true);
+    else if (s_entry == TITLE_WAIT_FOR_BUTTON && confirm)
+        s_entry = TITLE_WAIT_FOR_RELEASE;
+    else if (s_entry == TITLE_WAIT_FOR_RELEASE && !held)
+        s_entry = TITLE_MENU_READY;
+}
+
 void UpdateTitleEntry()
 {
     int axes[5] = {};
@@ -89,12 +133,8 @@ void UpdateTitleEntry()
     const bool touch = VR_GetTouchState(axes, buttons, 12) != 0;
     const bool faceHeld = touch && (buttons[0] || buttons[1] || buttons[2] || buttons[3]);
     const bool held = faceHeld || Pad_MenuHeld((u16)~PAD_CROSS) || Pad_MenuHeld((u16)~PAD_TRIANGLE);
-    if (s_entry == TITLE_WAIT_FOR_NEUTRAL && !held)
-        s_entry = TITLE_WAIT_FOR_BUTTON;
-    else if (s_entry == TITLE_WAIT_FOR_BUTTON && (faceHeld || Pad_MenuPressed((u16)~PAD_CROSS)))
-        s_entry = TITLE_WAIT_FOR_RELEASE;
-    else if (s_entry == TITLE_WAIT_FOR_RELEASE && !held)
-        s_entry = TITLE_MENU_READY;
+    AdvanceEntry(held, faceHeld || Pad_MenuPressed((u16)~PAD_CROSS),
+                 (touch && buttons[1]) || Pad_MenuPressed((u16)~PAD_TRIANGLE));
 }
 
 bool MovePressed(int value, int *latch)
@@ -185,6 +225,7 @@ void RefreshSlots()
 
 void PrintLine(int y, const char *text, bool selected)
 {
+    VR_MenuLine(y, text, selected);
     Text_SetColor(Color_RgbToBgr(selected ? 0xffe080 : 0xffffff));
     Text_SetWindow(g_screenLayerBase + 8, 48, y, 416, 22, 1);
     Text_Printf(TEXTALIGN_CENTER, "%s%s", selected ? "> " : "  ", text);
@@ -199,6 +240,19 @@ void DrawTitle(bool wheelPresentation)
         Text_SetWindow(g_screenLayerBase + 8, 48, 109, 416, 22, 1);
         Text_Printf(TEXTALIGN_CENTER, "Appuyez sur un bouton");
         return;
+    }
+    if (wheelPresentation && !showPrompt && EnvEnabled("SDW_VR_MENU_POLISH", false)) {
+        VR_MenuBegin(s_mode);
+        if (s_mode == TITLE_NEW_SLOT || s_mode == TITLE_LOAD_SLOT)
+            VR_MenuLine(32, s_mode == TITLE_NEW_SLOT ? "Choisir un emplacement" : "Charger une partie", false);
+        if (s_mode == TITLE_OPTIONS)
+            VR_MenuLine(32, "Options - langue", false);
+        if (s_mode == TITLE_NEW_CONFIRM) {
+            char slot[80];
+            sprintf(slot, "Le slot %d est d\xe9j\xe0 occup\xe9.", s_pendingSlot + 1);
+            VR_MenuLine(42, slot, false);
+            VR_MenuLine(80, "\xc9" "craser cette partie ?", false);
+        }
     }
     if (wheelPresentation) {
         Draw2D_FlatRect(z, g_screen.ScaleX(37), g_screen.ScaleY(showPrompt ? 64 : 12),
@@ -242,6 +296,9 @@ void DrawTitle(bool wheelPresentation)
             const int current = LangPack_ChosenText();
             for (int i = 0; i < count && i < 5; ++i) {
                 const char *name = LangPack_Name(i);
+                char language[96];
+                sprintf(language, "%s%.88s", i == current ? "* " : "", name ? name : "(inconnu)");
+                VR_MenuLine(58 + i * 27, language, i == s_selection);
                 Text_SetWindow(g_screenLayerBase + 8, 64, 100 + i * 22, 384, 20, 1);
                 Text_SetColor(Color_RgbToBgr(i == s_selection ? 0xffe080 : 0xffffff));
                 Text_Printf(TEXTALIGN_CENTER, "%s%s", i == current ? "* " : "  ", name ? name : "(inconnu)");
@@ -251,6 +308,15 @@ void DrawTitle(bool wheelPresentation)
             PrintLine(112, "Aucune langue disponible", false);
             PrintLine(152, "Retour", s_selection == 0);
         }
+    } else if (s_mode == TITLE_QUIT_CONFIRM) {
+        VR_MenuLine(84, "Voulez-vous vraiment quitter le jeu ?", false);
+        // Keep the legacy font inside the narrow fallback panel as well.
+        Text_SetWindow(g_screenLayerBase + 8, 48, 76, 416, 22, 1);
+        Text_Printf(TEXTALIGN_CENTER, "Voulez-vous vraiment");
+        Text_SetWindow(g_screenLayerBase + 8, 48, 98, 416, 22, 1);
+        Text_Printf(TEXTALIGN_CENTER, "quitter le jeu ?");
+        PrintLine(126, "Oui", s_selection == 0);
+        PrintLine(154, "Non", s_selection == 1);
     } else {
         Text_SetColor(Color_RgbToBgr(0xffffff));
         Text_SetWindow(g_screenLayerBase + 8, 42, 84, 428, 32, 1);
@@ -299,7 +365,14 @@ void HandleMain(bool up, bool down, bool accept, bool cancel)
     if (up && s_selection > 0) --s_selection;
     if (down && s_selection < 3) ++s_selection;
     if (cancel) {
-        Platform_RequestQuit();
+        if (FixBack() && VR_TitleMenu_UsesWheelPresentation()) {
+            s_entry = TITLE_WAIT_FOR_NEUTRAL;
+            s_selection = 0;
+        } else if (FixBack()) {
+            AskQuit(false);
+        } else {
+            Platform_RequestQuit();
+        }
         return;
     }
     if (!accept)
@@ -317,7 +390,10 @@ void HandleMain(bool up, bool down, bool accept, bool cancel)
             if (Options_VrMenuEnabled())
                 VR_OptionsMenu_Open(false);
             break;
-        default: Platform_RequestQuit(); break;
+        default:
+            if (FixBack()) AskQuit(false);
+            else Platform_RequestQuit();
+            break;
     }
 }
 
@@ -389,6 +465,7 @@ void VR_ReadMenuNavigation(bool *up, bool *down, bool *left, bool *right)
 
 extern "C" void VR_TitleMenu_SetEnabled(int enabled)
 {
+    waitRelease = false;
     s_enabled = enabled && EnvEnabled("SDW_VR_TITLE_SCREEN", true);
     s_entry = VR_TitleMenu_UsesWheelPresentation() ? TITLE_WAIT_FOR_NEUTRAL : TITLE_MENU_READY;
     if (!s_enabled)
@@ -463,8 +540,14 @@ extern "C" void VR_TitleMenu_Update(void)
         return;
     const bool wheelPresentation = VR_TitleMenu_UsesWheelPresentation() != 0;
     if (wheelPresentation && s_entry != TITLE_MENU_READY) {
+        waitRelease = false; // The prompt owns its own neutral/release gate.
         UpdateTitleEntry();
         VR_SetHistoricalUiHint(VR_UI_TITLE, s_mode, 1);
+        return;
+    }
+    if (waitRelease) {
+        if (!Pad_MenuHeld((u16)~PAD_TRIANGLE) && !Pad_MenuHeld((u16)~PAD_CROSS))
+            waitRelease = false;
         return;
     }
     if (VR_OptionsMenu_Active()) {
@@ -472,17 +555,21 @@ extern "C" void VR_TitleMenu_Update(void)
         if (!VR_OptionsMenu_Active()) {
             s_mode = TITLE_MAIN;
             s_selection = 2;
+            waitRelease = FixBack();
         }
         VR_SetHistoricalUiHint(VR_UI_TITLE, s_mode, s_enabled);
         return;
     }
     bool up, down, left, right;
     ReadNavigation(&up, &down, &left, &right);
-    (void)left;
-    (void)right;
     const bool accept = Pad_MenuPressed((u16)~PAD_CROSS);
     const bool cancel = Pad_MenuPressed((u16)~PAD_TRIANGLE);
-    if (s_mode == TITLE_MAIN)
+    if (FixBack() && cancel)
+        waitRelease = true;
+    if (s_mode == TITLE_QUIT_CONFIRM) {
+        if (QuitAccepted(up || left, down || right, accept, cancel))
+            Platform_RequestQuit();
+    } else if (s_mode == TITLE_MAIN)
         HandleMain(up, down, accept, cancel);
     else if (s_mode == TITLE_NEW_SLOT)
         HandleSlots(up, down, accept, cancel, false);
@@ -511,10 +598,58 @@ extern "C" void VR_TitleMenu_RenderPanel(void)
     Font *previousFont = g_pCurFont;
     VR_SetHistoricalPanelCapture(VR_UI_TITLE);
     Text_SetFont(FONT_GAME);
+    VR_MenuBegin(-1);
     DrawTitle(true);
     g_pPolyBin->Flush();
     g_pCurFont = previousFont;
     VR_SetHistoricalPanelCapture(VR_UI_NONE);
+}
+
+bool VR_TitleMenu_TestPage(const char *page)
+{
+    if (!page || !strcmp(page, "title")) return true;
+    if (FixBack()) {
+        s_entry = TITLE_WAIT_FOR_BUTTON;
+        AdvanceEntry(true, true, true);
+        if (s_mode != TITLE_QUIT_CONFIRM || s_selection != 1 || !waitRelease) return false;
+        if (QuitAccepted(false, false, true, false) || s_entry != TITLE_WAIT_FOR_NEUTRAL) return false;
+        AdvanceEntry(true, false, true);
+        if (s_entry != TITLE_WAIT_FOR_NEUTRAL) return false;
+        AdvanceEntry(false, false, false);
+        AdvanceEntry(true, true, false);
+        AdvanceEntry(false, false, false);
+        if (s_entry != TITLE_MENU_READY) return false;
+        HandleMain(false, false, false, true);
+        if (s_entry != TITLE_WAIT_FOR_NEUTRAL) return false;
+        s_entry = TITLE_MENU_READY;
+        s_selection = 3;
+        HandleMain(false, false, true, false);
+        if (s_mode != TITLE_QUIT_CONFIRM || s_selection != 1) return false;
+        QuitAccepted(true, false, false, false);
+        if (!QuitAccepted(false, false, true, false)) return false;
+        if (QuitAccepted(false, false, false, true) || s_mode != TITLE_MAIN || s_selection != 3) return false;
+        HandleMain(false, false, true, false);
+        if (QuitAccepted(false, false, true, false) || s_mode != TITLE_MAIN) return false;
+        s_selection = 1;
+        HandleMain(false, false, true, false);
+        HandleSlots(false, false, false, true, true);
+        if (s_mode != TITLE_MAIN) return false;
+    }
+    waitRelease = false;
+    s_entry = TITLE_MENU_READY;
+    s_selection = 0;
+    if (!strcmp(page, "quit") && FixBack()) AskQuit(false);
+    else if (!strcmp(page, "slots")) HandleMain(false, false, true, false);
+    else if (!strcmp(page, "load")) HandleMain(false, true, true, false);
+    else if (!strcmp(page, "options")) {
+        s_selection = 2;
+        HandleMain(false, false, true, false);
+    } else if (!strcmp(page, "overwrite")) {
+        s_mode = TITLE_NEW_CONFIRM;
+        s_pendingSlot = 0;
+    } else if (strcmp(page, "main")) return false;
+    VR_SetHistoricalUiHint(VR_UI_TITLE, s_mode, 1);
+    return true;
 }
 
 bool VR_TitleMenu_RestoreIntro()

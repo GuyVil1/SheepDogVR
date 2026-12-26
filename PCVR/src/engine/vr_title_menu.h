@@ -20,6 +20,8 @@ void VR_TitleMenu_RenderPanel(void);
 #ifdef SDW_ENABLE_VR
 void VR_TitleMenu_SetLogoReady(bool ready);
 bool VR_TitleMenu_LogoPrompt();
+bool VR_TitleMenu_TestPage(const char *page);
+#include "vr_menu_card.h"
 bool VR_TitleMenu_RestoreIntro();
 int VR_TitleMenu_TestNewGame(const char *action, int slot);
 #endif
