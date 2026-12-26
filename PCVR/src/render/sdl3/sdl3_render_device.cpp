@@ -1112,6 +1112,7 @@ private:
     SDL_GPUTransferBuffer *vrSkyGradientTransfer;
     u32 vrSkyGradientBufferSize;
     SDL_GPUTexture *titleLogo = nullptr, *menuTexture = nullptr;
+    int lastMirrorWidth = 0;
     int menuPage = -1;
     Uint64 menuSince = 0;
     float menuAlpha = 0;
@@ -2087,8 +2088,10 @@ int Sdl3RenderDevice::DrawVrCompositionQuad(SDL_GPUCommandBuffer *cmd, SDL_GPUTe
         0xffff3030u, 0xff30ff30u, 0xff3030ffu,
         0xffff3030u, 0xff3030ffu, 0xffffffffu
     };
-    const u32 bytes = 6 * sizeof(Sdl3Vr3dVertex);
-    Sdl3Vr3dVertex vertices[6];
+    // Subtle scan bands on the actual XR quad. Never affect the desktop mirror.
+    const bool bands = !preserveSourceColor && sourceTexture && Options_Polish() && Options_Extra(VX_LINES);
+    const u32 bytes = (bands ? 12 : 6) * sizeof(Sdl3Vr3dVertex);
+    Sdl3Vr3dVertex vertices[12];
     SDL_GPUTransferBufferCreateInfo transferInfo;
     SDL_GPUBufferCreateInfo bufferInfo;
     SDL_GPUTransferBufferLocation from;
@@ -2135,6 +2138,12 @@ int Sdl3RenderDevice::DrawVrCompositionQuad(SDL_GPUCommandBuffer *cmd, SDL_GPUTe
          * sampled over its complete [0,1] range. */
         vertices[i].u = (i == 0 || i == 3 || i == 5) ? 0.0f : 1.0f;
         vertices[i].v = (i == 0 || i == 1 || i == 3) ? 1.0f : 0.0f;
+    }
+    if (bands) {
+        for (int i=0; i<6; ++i) {
+            vertices[6+i] = vertices[i];
+            vertices[6+i].diffuse = 0xffdddddd;
+        }
     }
     if (!vrCompositionTransfer || vrCompositionTransferSize < bytes) {
         if (vrCompositionTransfer)
@@ -2203,6 +2212,13 @@ int Sdl3RenderDevice::DrawVrCompositionQuad(SDL_GPUCommandBuffer *cmd, SDL_GPUTe
     SDL_BindGPUFragmentSamplers(pass, 0, &sampler, 1);
     SDL_PushGPUFragmentUniformData(cmd, 0, &params, sizeof(params));
     SDL_DrawGPUPrimitives(pass, 6, 1, 0, 0);
+    if (bands) {
+        for (int j=1; j<10; j+=2) {
+            SDL_Rect strip = {0, (int)targetHeight*j/10, (int)targetWidth, SDL_max(1,(int)targetHeight/125)};
+            SDL_SetGPUScissor(pass, &strip);
+            SDL_DrawGPUPrimitives(pass, 6, 1, 6, 0);
+        }
+    }
     SDL_EndGPURenderPass(pass);
     return 1;
 }
@@ -2987,12 +3003,13 @@ void Sdl3RenderDevice::BuildVrViewFromHistoricalCamera(const float *historicalVi
 int Sdl3RenderDevice::PrepareVrCinematicPanel(const float *anchor, bool map)
 {
     const float units = Sdl3_VrSetting("SDW_VR_WORLD_UNITS_PER_METER", 256.0f);
-    const float distance = (map ? 1.75f : Sdl3_VrSetting("SDW_VR_CRT_DISTANCE", 1.8f)) * units;
-    const float outerWidth = (map ? 2.2f : Sdl3_VrSetting("SDW_VR_CRT_WIDTH", 1.25f)) * units;
+    const float distance = (map ? 1.75f : Options_Polish() ? Options_Extra(VX_TV_DISTANCE)/100.f : Sdl3_VrSetting("SDW_VR_CRT_DISTANCE", 1.8f)) * units;
+    const float outerWidth = (map ? 2.2f : Options_Polish() ? 1.25f*Options_Extra(VX_TV_SCALE)/100.f : Sdl3_VrSetting("SDW_VR_CRT_WIDTH", 1.25f)) * units;
     const float outerHeight = outerWidth * 0.75f;
     const float screenWidth = outerWidth * 0.88f;
     const float screenHeight = screenWidth * 0.75f;
-    const float offsetY = Sdl3_VrSetting("SDW_VR_CRT_VERTICAL_OFFSET", 0.0f) * units;
+    const float offsetY = (!map && Options_Polish() ? Options_Extra(VX_TV_Y)/100.f :
+                           Sdl3_VrSetting("SDW_VR_CRT_VERTICAL_OFFSET", 0.0f)) * units;
     const char *testPattern = SDL_getenv("SDW_VR_CRT_TEST_PATTERN");
     const int staticTest = SDL_getenv("SDW_VR_CRT_STATIC_TEST") && SDL_getenv("SDW_VR_CRT_STATIC_TEST")[0] == '1';
     const int testPatternEnabled = (testPattern && testPattern[0] == '1') || staticTest;
@@ -3046,7 +3063,7 @@ int Sdl3RenderDevice::PrepareVrCinematicPanel(const float *anchor, bool map)
             vrCinematicVertices[contentStart + n].diffuse = patternColors[n];
     }
     const char *scanlines = SDL_getenv("SDW_VR_CRT_SCANLINES");
-    if (!map && (!scanlines || scanlines[0] != '0')) {
+    if (!map && (Options_Polish() ? Options_Extra(VX_LINES) : !scanlines || scanlines[0] != '0')) {
         for (int line = 1; line < 10; line += 2) {
             const float y = -screenHeight * 0.5f + screenHeight * (float)line / 10.0f;
             addQuad(-screenWidth * 0.5f, y, screenWidth * 0.5f, y + screenHeight * 0.008f,
@@ -6636,7 +6653,13 @@ int Sdl3RenderDevice::MirrorVrEye(SDL_GPUCommandBuffer *cmd, SDL_GPUTexture *sou
         enabled = SDL_getenv("SDW_VR_MIRROR");
     Uint32 swapWidth = 0, swapHeight = 0;
     SDL_GPUTexture *swapchain = 0;
-    if (!enabled || SDL_strcmp(enabled, "1") != 0)
+    if (Options_Polish()) {
+        if (!Options_Extra(VX_MIRROR)) return 1;
+        const int wanted = Options_MirrorWidth();
+        if (wanted != lastMirrorWidth) {
+            if (SDL_SetWindowSize(window, wanted, wanted * 9 / 16)) lastMirrorWidth = wanted;
+        }
+    } else if (!enabled || SDL_strcmp(enabled, "1") != 0)
         return 1;
     const char *imageHandoff = SDL_getenv("SDW_VR_XR_IMAGE_HANDOFF_FIX");
     if (!imageHandoff || SDL_strcmp(imageHandoff, "1") != 0) {

@@ -53,6 +53,20 @@ typedef struct VrPlayerOptions {
     int hdTextures;
 } VrPlayerOptions;
 
+// Additional PCVR settings use a separate record to retain PlayerV1 compatibility.
+enum VrExtra {
+    VX_MIRROR, VX_SIZE, VX_MUSIC, VX_SPEED, VX_ACCEL, VX_HEAD, VX_INVERT, VX_DEAD,
+    VX_UI_SCALE, VX_UI_DISTANCE, VX_UI_Y, VX_TV_SCALE, VX_TV_DISTANCE, VX_TV_Y,
+    VX_LINES, VX_GADGET, VX_SHEEP, VX_COUNT
+};
+typedef struct VrLimit { int low, high, step, initial; } VrLimit;
+extern const VrLimit vrLimits[VX_COUNT];
+int Options_Polish(void);
+int Options_FullUI(void);
+int Options_Dialogue(void);
+int Options_Extra(int index);
+int Options_SaveExtra(int first, int end, int value);
+int Options_MirrorWidth(void);
 int Options_VrMenuEnabled(void);
 void Options_VrInit(void);
 const VrPlayerOptions *Options_VrPreferences(void);

@@ -2071,6 +2071,12 @@ void VR_GameEndFrame(void)
         quad.pose.position.z = distance_env ? (float)-SDL_atof(distance_env) : -1.8f;
         quad.size.width = width_env ? (float)SDL_atof(width_env) : 1.4375f;
         quad.size.height = height_env ? (float)SDL_atof(height_env) : 1.078125f;
+        if (Options_Polish()) {
+            quad.pose.position.z = -Options_Extra(VX_TV_DISTANCE)/100.f;
+            quad.pose.position.y = Options_Extra(VX_TV_Y)/100.f;
+            quad.size.width = 1.4375f * Options_Extra(VX_TV_SCALE)/100.f;
+            quad.size.height = quad.size.width * 0.75f;
+        }
         quad.subImage.swapchain = vr_composition_quad.swapchain;
         quad.subImage.imageRect.offset.x = 0;
         quad.subImage.imageRect.offset.y = 0;

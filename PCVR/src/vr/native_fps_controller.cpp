@@ -77,9 +77,9 @@ extern "C" void VR_NativeFpsUpdate(float dt)
     int axes[5] = {0};
     unsigned char buttons[12] = {0};
     const float pi = 3.14159265358979323846f;
-    const float deadzone = SDL_max(0.0f, SDL_min(0.95f, FpsSetting("SDW_VR_FIRSTPERSON_DEADZONE", 0.15f)));
-    const float turnAccel = FpsSetting("SDW_VR_FIRSTPERSON_TURN_ACCEL_DEG_PER_SEC2", 360.0f) * pi / 180.0f;
-    const float turnSpeed = FpsSetting("SDW_VR_FIRSTPERSON_TURN_DEG_PER_SEC", 100.0f) * pi / 180.0f;
+    const float deadzone = SDL_max(0.0f, SDL_min(0.95f, (Options_Polish() ? Options_Extra(VX_DEAD)/100.f : FpsSetting("SDW_VR_FIRSTPERSON_DEADZONE", 0.15f))));
+    const float turnAccel = (Options_Polish() ? (float)Options_Extra(VX_ACCEL) : FpsSetting("SDW_VR_FIRSTPERSON_TURN_ACCEL_DEG_PER_SEC2", 360.0f)) * pi / 180.0f;
+    const float turnSpeed = (Options_Polish() ? (float)Options_Extra(VX_SPEED) : FpsSetting("SDW_VR_FIRSTPERSON_TURN_DEG_PER_SEC", 100.0f)) * pi / 180.0f;
     const VrPlayerOptions *preferences = Options_VrMenuEnabled() ? Options_VrPreferences() : nullptr;
     const float yawStep = (preferences ? preferences->snapDegrees : FpsSetting("SDW_VR_SNAP_DEGREES", 30.0f)) *
                           pi / 180.0f;
@@ -120,7 +120,7 @@ extern "C" void VR_NativeFpsUpdate(float dt)
     const char *turnMode = SDL_getenv("SDW_VR_FIRSTPERSON_TURN_MODE");
     const bool snap = preferences ? preferences->snapTurn != 0 : turnMode && SDL_strcmp(turnMode, "snap") == 0;
     const char *invertTurn = SDL_getenv("SDW_VR_FIRSTPERSON_INVERT_TURN");
-    const float turnSign = (invertTurn && invertTurn[0] == '1') ? -1.0f : 1.0f;
+    const float turnSign = (Options_Polish() ? Options_Extra(VX_INVERT) : (invertTurn && invertTurn[0] == '1')) ? -1.0f : 1.0f;
     float rightX = SDL_max(-1.0f, SDL_min(1.0f, (float)axes[3] / 65535.0f));
     if (preferences && s_fpsSnapMode >= 0 && s_fpsSnapMode != snap) {
         s_fpsWaitForNeutral = true;
