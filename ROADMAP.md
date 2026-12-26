@@ -1,8 +1,11 @@
 # Feuille de route
 
-## Quest · QUEST-009 en attente de validation physique
+## Quest · QUEST-009-002 validé sur Meta Quest 3S en autonomie
 
-Prochaine décision après essai physique du titre, des menus et dialogues, des deux modes TV, des changements de musique et de la non-régression HD, Touch Plus et progression. Conserver la branche locale séparée de main jusque-là. [Journal et protocole](Quest/docs/quest-009.md)
+- [x] QUEST-009-002 validé en autonomie sur Meta Quest 3S. APK exact archivé sans recompilation sous `quest-009-polish-validated`.
+- Les fichiers musicaux restent locaux en attendant la clarification des droits. Aucune publication à cette étape.
+
+[Journal et archive](Quest/docs/quest-009.md)
 
 ## PCVR · POLISH-004 validé sur Quest 3S en PCVR
 
