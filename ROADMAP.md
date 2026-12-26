@@ -1,5 +1,9 @@
 # Feuille de route
 
+## POLISH-005 · Contrôle physique à venir
+
+Comparer les deux modes de télévision sur Quest 3S en PCVR, contrôler recentrage, relief, réglages CRT, fin et saut de cinématique. Conserver main à polish-003-validated avant retour physique. [Essai](PCVR/docs/polish-005.md).
+
 ## Interfaces PCVR
 
 - [x] POLISH-001 — titre et logo.
