@@ -1,0 +1,38 @@
+plugins {
+    id 'com.android.application' version '9.1.1'
+}
+
+def gameplay = providers.gradleProperty('gameplay').isPresent()
+def stereo = providers.gradleProperty('stereo').isPresent()
+def questXR = providers.gradleProperty('questXR').isPresent()
+def originalData = providers.gradleProperty('originalData').isPresent()
+android {
+    namespace = 'org.sheepdogvr.bootstrap'
+    compileSdk = 36
+    buildToolsVersion = '36.0.0'
+    ndkVersion = '27.1.12297006'
+    buildFeatures { buildConfig = true }
+    defaultConfig {
+        buildConfigField 'boolean', 'GAMEPLAY', gameplay.toString()
+        buildConfigField 'boolean', 'STEREO', stereo.toString()
+        buildConfigField 'boolean', 'QUEST_XR', questXR.toString()
+        applicationId = originalData ? 'org.sheepdogvr.original' : 'org.sheepdogvr.bootstrap'
+        manifestPlaceholders = [appLabel: gameplay ? 'SheepDogVR Q008' : stereo ? 'SheepDogVR Q005' : questXR ? 'SheepDogVR Q004' : originalData ? 'SheepDogVR Q003' : 'SheepDogVR Q002']
+        minSdk = 29
+        targetSdk = 34
+        versionCode = gameplay ? 14 : stereo ? 6 : questXR ? 4 : originalData ? 2 : 1
+        versionName = gameplay ? '0.0.8-hd.1' : stereo ? '0.0.5-stereo.2' : questXR ? '0.0.4-panel' : originalData ? '0.0.3-debug.2' : '0.0.2-debug'
+        ndk { abiFilters.add('arm64-v8a') }
+    }
+    // SDLActivity resolves libmain.so under nativeLibraryDir.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+            keepDebugSymbols += ['**/*.so']
+        }
+    }
+    sourceSets.main {
+        java.srcDir '../native/SDL/android-project/app/src/main/java'
+        jniLibs.srcDir '../native/verified'
+    }
+}

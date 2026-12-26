@@ -1,50 +1,14 @@
 # SheepDogVR
 
-[English](README.md) · Français
+[English](README.md) · [Compilation](docs/build.md) · [Versions Windows](https://github.com/GuyVil1/SheepDogVR/releases)
 
-*Une aventure culte des Looney Tunes, revisitée en réalité virtuelle.*
+Jouez à Une faim de loup en VR à partir de votre exemplaire PC PAL. SheepDogVR s’appuie sur Rewooled.
 
-Redécouvrez **Sheep, Dog 'n' Wolf** (2001), aussi appelé **Looney Tunes: Sheep Raider**, à travers les yeux de Ralph. SheepDogVR est une adaptation PCVR non officielle de Belgium Video Gaming, fondée sur [Rewooled](https://github.com/SDW-Community/Sheep-Dog-n-Wolf-Rewooled).
+| Édition | Référence | Démarrage |
+| --- | --- | --- |
+| [PCVR](PCVR/README.fr.md) | Windows x64, D3D12, OpenXR · v1.1.6-rc.6 | [Télécharger le ZIP RC6 existant](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.1.6-rc.6) et ouvrir SheepDogVR.exe |
+| [Quest](Quest/README.md) | Android ARM64, Vulkan, OpenXR · 0.0.8-hd.1 | Compiler puis transférer ses fichiers par USB. Jeu autonome testé sur Quest 3S. |
 
-<!-- Insérer ici une capture de SheepDogVR en jeu ou la bande-annonce lorsqu’elle sera disponible. -->
+Chaque moteur se compile séparément. Les deux éditions prennent en charge les textures originales et la HD préparée localement. Les fichiers du jeu, packs de textures, sauvegardes et clés de signature restent locaux. Le [Manager](Manager/README.md) est prévu. Le lanceur Windows actuel reste disponible.
 
-## Téléchargement
-
-**[Télécharger SheepDogVR pour Windows x64 (ZIP, 24 Mio)](https://github.com/GuyVil1/SheepDogVR/releases/download/v1.1.6-rc.6/SheepDogVR-Windows-x64-v1.1.6-rc.6.zip)**
-
-v1.1.6-rc.6 · Préversion publique · PCVR · [Toutes les versions](https://github.com/GuyVil1/SheepDogVR/releases)
-
-## Fonctionnalités
-
-- Jeu à la première personne, rendu stéréoscopique natif et commandes Meta Quest Touch Plus.
-- Menus et inventaire adaptés à la VR, combinaison de gadgets et cinématiques sur TV virtuelle.
-- Rotation et mouvement de marche réglables, trois emplacements de sauvegarde.
-- Lanceur Windows intégré et choix entre textures originales ou HD ×4 générées sur votre PC.
-
-## Prérequis
-
-- Windows 64 bits, carte graphique et pilote Direct3D 12, .NET Framework 4.8 et runtime Visual C++ x64 pour SteamVR.
-- SteamVR comme environnement OpenXR actif. Essais réalisés sur **Meta Quest 3S** relié au PC par Quest Link. Il n’existe pas encore d’application Quest autonome.
-- Votre copie PC du jeu. Seule la génération Anime ×4 nécessite un pilote Vulkan.
-
-## Premiers pas
-
-1. Téléchargez le ZIP et extrayez-le en entier.
-2. Ouvrez **SheepDogVR.exe**.
-3. Sélectionnez le dossier du jeu contenant `Levels`.
-4. Connectez le casque et démarrez SteamVR.
-5. Cliquez sur **Lancer en VR**.
-
-[Guide Windows](docs/standalone-windows.md) · [Commandes](docs/controls.fr.md)
-
-## État du projet
-
-La campagne complète est accessible en PCVR dès le tutoriel du niveau 0. La campagne principale a été terminée sur Meta Quest 3S. En VR, le tutoriel passe les deux exercices de caméra et mène directement au hub une fois terminé.
-
-Des défauts visuels et de rares plantages restent possibles. Le paquet RC6 recompilé reste à tester sur Quest 3S et à installer sur un second PC. Les options supplémentaires et le portage Quest autonome sont reportés, sans date annoncée.
-
-## Crédits et droits
-
-Merci aux auteurs et contributeurs de Rewooled. Ce projet communautaire est indépendant des ayants droit. Vous devez posséder les fichiers du jeu original. La distribution ne contient ni archives du jeu ni packs de textures dérivées. La licence MIT ne couvre pas le programme, les données ou les ressources du jeu original.
-
-[Mentions](NOTICE.md) · [Licence](LICENSE) · [Crédits amont](res/credits.txt) · [Documentation technique](docs/technical.md)
+Voir la [licence](LICENSE), les [mentions](NOTICE.md) et la [provenance des composants tiers](PCVR/tools/standalone/anime-notices/PROVENANCE.md). Les droits sur le jeu restent réservés.

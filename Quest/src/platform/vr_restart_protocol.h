@@ -1,0 +1,9 @@
+#ifndef SDW_VR_RESTART_PROTOCOL_H
+#define SDW_VR_RESTART_PROTOCOL_H
+
+/* Private process protocol between SheepD3D and SheepLauncher. */
+#define SDW_VR_RESTART_EXIT_CODE 0x4D52
+#define SDW_VR_OPTIONS_RESTART_ENV "SDW_VR_OPTIONS_RESTART"
+#define SDW_VR_LAUNCHER_CAN_RESTART_ENV "SDW_VR_LAUNCHER_CAN_RESTART"
+
+#endif

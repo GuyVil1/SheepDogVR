@@ -1,0 +1,19 @@
+plugins {
+    id 'com.android.application' version '9.1.1'
+}
+
+// NativeActivity and prebuilt CMake outputs only. No SheepDogVR dependency.
+android {
+    namespace = 'org.khronos.openxr.hello_xr'
+    compileSdk = 36
+    buildToolsVersion = '36.0.0'
+    ndkVersion = '27.1.12297006'
+    defaultConfig {
+        applicationId = 'org.khronos.openxr.hello_xr.vulkan.quest000'
+        minSdk = 29
+        targetSdk = 34
+        versionCode = 2
+        versionName = '1.1.65-q000.2'
+        ndk { abiFilters.add('arm64-v8a') }
+    }
+}

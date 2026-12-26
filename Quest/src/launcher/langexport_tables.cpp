@@ -1,0 +1,443 @@
+/* The launcher's Language Export: the text a game folder does not have in its files, the launcher's own copies of it
+ * (langexport_tables.h): the save-game messages the game's program carries, and the menu items Rewooled adds. */
+#include "langexport_tables.h"
+
+const char *const kExportSaveMessages[4][51] = {
+    "looking for saved game...\nplease wait.",
+    "version PC cha\xeene -Format Card ?- devrait \xeatre inutile",
+    "would you like to create a save file?",
+    "create new game:\nautomatic save on.",
+    "load game:\nautomatic save on.",
+    "Save game",
+    "Are you sure you want to save this game?",
+    "are you sure you want to overwrite this game?\nautomatic save on.",
+    "version PC cha\xeene -Formatting - devrait \xeatre inutile",
+    "creating save file...\nplease wait.",
+    "loading data...\nplease wait.",
+    "Saving data...\nplease wait.",
+    "Overwriting data...\nplease wait.",
+    "Autosaving data...\nplease wait.",
+    "version PC cha\xeene -Format ok - devrait \xeatre inutile",
+    "load completed.\nautomatic save on.",
+    "Save completed.",
+    "Overwrite completed.",
+    "version PC cha\xeene -Format Failed - devrait \xeatre inutile",
+    "creation failed!\nplease try again.",
+    "load failed!\nplease try again.",
+    "save failed!\nplease try again.",
+    "overwrite failed!\nplease try again.",
+    "version PC cha\xeene -No memory card- devrait \xeatre inutile",
+    "version PC cha\xeene -Full card- devrait \xeatre inutile",
+    "save file not found.",
+    "start a new game?\nautomatic save off.",
+    "version PC cha\xeene -Damaged- devrait \xeatre inutile",
+    "data may be corrupt!\nplease try again.",
+    "Data save cancelled!",
+    "Autosave completed!",
+    "Autosave failed!\nAutosave disabled.",
+    "version PC cha\xeene -AutoSav unformat- devrait \xeatre inutile",
+    "version PC cha\xeene -AutoSav nocard- devrait \xeatre inutile",
+    "version PC cha\xeene -AutoSav damaged- devrait \xeatre inutile",
+    "Data may be corrupt!\nAutosave disabled.",
+    "cancel",
+    "retry",
+    "yes",
+    "no",
+    "ok",
+    "empty",
+    "start game",
+    "new game",
+    "back",
+    "load",
+    "save",
+    "game",
+    "%d sheep to catch",
+    "bonus",
+    "save file",
+    "BUSCANDO UNA PARTIDA GUARDADA...\nESPERA UNOS INSTANTES.",
+    "unused - Format Card ? -",
+    "\xbfQUIERES CREAR UN ARCHIVO DE GUARDADO?",
+    "crear nueva partida:\nguardado autom\xe1tico activado.",
+    "cargar partida:\nguardado autom\xe1tico activado.",
+    "Guardar partida:",
+    "\xbfseguro que quieres guardar esta partida?",
+    "\xbfSEGURO QUE QUIERES SOBREESCRIBIR LA PARTIDA?\nGUARDADO AUTOM\xc1TICO ACTIVADO.",
+    "unused - Formatting -",
+    "CREANDO UN ARCHIVO DE GUARDADO...\nESPERA UNOS INSTANTES.",
+    "CARGANDO DATOS...\nESPERA UNOS INSTANTES.",
+    "guardando datos...\nESPERA UNOS INSTANTES.",
+    "sobreescribiendo datos...\nESPERA UNOS INSTANTES.",
+    "guardando datos autom\xe1ticamente...\nESPERA UNOS INSTANTES.",
+    "unused - Format ok -",
+    "carga finalizada.\nguardado autom\xe1tico activado.",
+    "guardado realizado.",
+    "sobreescritura realizada.",
+    "unused - Format Failed -",
+    "\xa1"
+    "ERROR AL CREAR EL ARCHIVO!\nINT\xc9NTALO DE NUEVO.",
+    "\xa1"
+    "ERROR AL CARGAR!\nINT\xc9NTALO DE NUEVO.",
+    "\xa1"
+    "ERROR AL GUARDAR!\nINT\xc9NTALO DE NUEVO.",
+    "\xa1"
+    "ERROR AL SOBRESCRIBIR!\nINT\xc9NTALO DE NUEVO.",
+    "unused - No memory card -",
+    "unused - Full card -",
+    "NO SE HA ENCONTRADO NINGUNA PARTIDA GUARDADA.",
+    "\xbfiniciar nueva partida?\nguardado autom\xe1tico desactivado.",
+    "unused - Damaged -",
+    "\xa1LOS DATOS PUEDEN ESTAR DA\xd1"
+    "ADOS!\nINTENTA GUARDAR DE NUEVO.",
+    "\xa1guardado de datos cancelado!",
+    "\xa1guardado autom\xe1tico realizado!",
+    "\xa1"
+    "error al guardar autom\xe1ticamente!\nguardado autom\xe1tico desactivado.",
+    "unused - Autosav unformat -",
+    "unused - Autosav nocard -",
+    "unused - Autosav damaged -",
+    "\xa1los datos podr\xed"
+    "an estar da\xf1"
+    "ados!\nGuardado autom\xe1tico desactivado.",
+    "cancelar",
+    "reintentar",
+    "s\xed",
+    "no",
+    "aceptar",
+    "Vac\xed"
+    "a",
+    "comenzar partida",
+    "nueva partida",
+    "volver",
+    "cargar",
+    "guardar",
+    "partida",
+    "%d oveja(s) por atrapar.",
+    "punto(s) bonificaci\xf3n",
+    "ARCHIVO DE GUARDADO",
+    "Ricerca del file di salvataggio... Attendi.",
+    "$M_CARD$ non formattata.\nVuoi formattarla?",
+    "RALPH IL LUPO ALL' ATTACCO\nVuoi creare un file di salvataggio?",
+    "Nuova partita?\nSalvataggio automatico attivato.",
+    "Vuoi caricare?\nSalvataggio automatico attivato.",
+    "Salva partita?",
+    "Sei sicuro di voler salvare questa partita?",
+    "Sei sicuro di voler sovrascrivere questa partita?",
+    "Formattazione... Attendi.",
+    "Creazione del file di salvataggio... Attendi.",
+    "Caricamento dati... Attendi.",
+    "Salvataggio... Attendi.",
+    "Sovrascrittura dati... Attendi.",
+    "Salvataggio automatico... Attendi.",
+    "Formattazione completa.",
+    "terminata.",
+    "Salvataggio completato.",
+    "Sovrascrittura terminata.",
+    "Formattazione fallita!",
+    "Creazione del file di salvataggio fallita! Riprova.",
+    "Caricamento fallito! Riprova.",
+    "Salvataggio fallito! Riprova.",
+    "Sovrascrittura fallita! Riprova.",
+    "Nessuna $M_CARD$ inserita!\nInserisci una $M_CARD$ con almeno un blocco libero.",
+    "La $M_CARD$ \xe9 piena!\nInserisci una nuova $M_CARD$ oppure cancella un blocco usando il Memory Manager interno della console.",
+    "SALVATAGGIO NON TROVATO.",
+    "Nuova partita",
+    "La $M_CARD$ potrebbe essere danneggiata!\nRiprova o inserisci una nuova $M_CARD$.",
+    "I dati potrebbero essere danneggiati!\nRiprova",
+    "Salvataggio annullato!",
+    "Salvataggio automatico terminato!",
+    "Salvataggio automatico fallito!\nSalvataggio automatico disattivato!",
+    "$M_CARD$ non formattata!\nSalvataggio automatico disattivato.",
+    "Nessuna $M_CARD$ inserita!\nSalvataggio automatico disattivato.",
+    "Errore del file di salvataggio!\nSalvataggio automatico disattivato.",
+    "I dati potrebbero essere danneggiati!\nSalvataggio automatico disattivato!",
+    "annulla",
+    "riprova",
+    "s\xec",
+    "no",
+    "ok",
+    "vuoto",
+    "inizia partita",
+    "nuova partita",
+    "indietro",
+    "carica",
+    "Salva",
+    "partita",
+    "%d pecora/e ancora da catturare",
+    "bonus",
+    "salvataggio",
+    "PROCURANDO PARTIDA SALVA...\nESPERE...",
+    "unused - Format Card ? -",
+    "VOC\xca QUER SALVAR UMA PARTIDA NOVA?",
+    "Nova partida:\nGRAVA\xc7\xc3O AUTOM\xc1TICA LIGADA.",
+    "Carregar partita:\nGRAVA\xc7\xc3O AUTOM\xc1TICA LIGADA..",
+    "Salvar partida:",
+    "Voc\xea tem certeza que quer salvar esta partida?",
+    "VOC\xca TEM CERTEZA QUE QUER SUBSTITUIR ESTA PARTIDA?\nGRAVA\xc7\xc3O AUTOM\xc1TICA LIGADA.",
+    "unused - Formatting -",
+    "CRIANDO NOVA GRAVA\xc7\xc3O...\nESPERE, POR FAVOR.",
+    "CARREGANDO DADOS...\nESPERE, POR FAVOR.",
+    "Salvando dados...\nESPERE, POR FAVOR.",
+    "Substituindo dados...\nESPERE, POR FAVOR.",
+    "Salvando dados automaticamente...\nESPERE, POR FAVOR.",
+    "unused - Format ok -",
+    "Carregamento completa\nGRAVA\xc7\xc3O AUTOM\xc1TICA LIGADA.",
+    "Grava\xe7\xe3o completa.",
+    "Substitui\xe7\xe3o completa.",
+    "unused - Format Failed -",
+    "NOVA GRAVA\xc7\xc3O FALHOU!\nTENTE DE NOVO. ",
+    "CARREGAMENTO FALHOU!\nTENTE DE NOVO.",
+    "GRAVA\xc7\xc3O FALHOU!\nTENTE DE NOVO.",
+    "SUBSTITUI\xc7\xc3O FALHOU!\nTENTE DE NOVO.",
+    "unused - No memory card -",
+    "unused - Full card -",
+    "N\xc3O SE ENCONTROU ARQUIVO SALVO.",
+    "iniciar uma nova partida?\nGrava\xe7\xe3o autom\xe1tica desativada.",
+    "unused - Damaged -",
+    "DADOS DANIFICADOS.\nTENTE DE NOVO.",
+    "Grava\xe7\xe3o de dados cancelada.",
+    "Grava\xe7\xe3o autom\xe1tica completada.",
+    "Grava\xe7\xe3o autom\xe1tica falhou!\nGrava\xe7\xe3o autom\xe1tica desativada.",
+    "unused - AutoSav unformat -",
+    "unused - AutoSav nocard -",
+    "unused - AutoSav damaged -",
+    "Talvez os dados contenham erros!\nGrava\xe7\xe3o autom\xe1tica desativada.",
+    "Cancelar",
+    "Tente novamente.",
+    "sim",
+    "N\xe3o ",
+    "ok",
+    "Vazio",
+    "Iniciar jogo",
+    "Novo jogo",
+    "Voltar",
+    "Carregar",
+    "Salvar",
+    "Partida",
+    "Sobram %d ovelhas para pegar",
+    "B\xf4nus",
+    "SALVAR"};
+
+const char *const kExportSaveMessagesFrDeNl[3][51] = {
+    "recherche de la sauvegarde...\nveuillez patienter.",
+    "version PC cha\xeene -Format Card ?- devrait \xeatre inutile",
+    "voulez-vous cr\xe9"
+    "er un fichier de sauvegarde?",
+    "cr\xe9"
+    "er nouvelle partie:\nsauvegarde automatique activ\xe9"
+    "e.",
+    "charger partie:\nsauvegarde automatique activ\xe9"
+    "e.",
+    "sauvegarder la partie:",
+    "\xeates-vous s\xfbr de vouloir sauvegarder cette partie?",
+    "\xeates-vous s\xfbr de vouloir \xe9"
+    "craser cette partie?\nsauvegarde automatique activ\xe9"
+    "e.",
+    "version PC cha\xeene -Formatting - devrait \xeatre inutile",
+    "cr\xe9"
+    "ation du fichier en cours...\nveuillez patienter.",
+    "chargement en cours...\nveuillez patienter.",
+    "sauvegarde des donn\xe9"
+    "es en cours... \nveuillez patienter.",
+    "\xe9"
+    "crasement des donn\xe9"
+    "es en cours... \nveuillez patienter.",
+    "sauvegarde automatique des donn\xe9"
+    "es en cours... \nveuillez patienter.",
+    "version PC cha\xeene -Format ok - devrait \xeatre inutile",
+    "chargement termin\xe9.\nsauvegarde automatique activ\xe9"
+    "e.",
+    "sauvegarde termin\xe9"
+    "e.",
+    "\xe9"
+    "crasement termin\xe9"
+    "e.",
+    "version PC cha\xeene -Format Failed - devrait \xeatre inutile",
+    "\xe9"
+    "chec pendant la cr\xe9"
+    "ation du fichier!\nveuillez r\xe9"
+    "essayer.",
+    "\xe9"
+    "chec pendant le chargement!\nveuillez r\xe9"
+    "essayer.",
+    "\xe9"
+    "chec pendant la sauvegarde!\nveuillez r\xe9"
+    "essayer.",
+    "\xe9"
+    "chec pendant l'\xe9"
+    "crasement!\nveuillez r\xe9"
+    "essayer.",
+    "version PC cha\xeene -No memory card- devrait \xeatre inutile",
+    "version PC cha\xeene -Full card- devrait \xeatre inutile",
+    "Aucun fichier de sauvegarde n'a \xe9t\xe9 trouv\xe9.",
+    "commencer nouvelle partie?\nsauvegarde automatique d\xe9sactiv\xe9"
+    "e.",
+    "version PC cha\xeene -Damaged- devrait \xeatre inutile",
+    "les donn\xe9"
+    "es sont peut-\xeatre endommag\xe9"
+    "es!\nveuillez recommencer.",
+    "sauvegarde des donn\xe9"
+    "es annul\xe9"
+    "e!",
+    "sauvegarde automatique termin\xe9"
+    "e!",
+    "\xe9"
+    "chec de la sauvegarde automatique!\nsauvegarde automatique d\xe9sactiv\xe9"
+    "e.",
+    "version PC cha\xeene -AutoSav unformat- devrait \xeatre inutile",
+    "version PC cha\xeene -AutoSav nocard- devrait \xeatre inutile",
+    "version PC cha\xeene -AutoSav damaged- devrait \xeatre inutile",
+    "les donn\xe9"
+    "es sont peut-\xeatre corrompues. \nsauvegarde automatique d\xe9sactiv\xe9"
+    "e.",
+    "annuler",
+    "r\xe9"
+    "essayer",
+    "oui",
+    "non",
+    "Ok",
+    "vide",
+    "commencer partie",
+    "nouvelle partie",
+    "retour",
+    "charger",
+    "sauvegarder",
+    "partie",
+    "il reste %d mouton(s)",
+    "bonus",
+    "sauvegarde",
+    "Spielstand wird gesucht...\nbitte warten.",
+    "unused - Format Card ? -",
+    "M\xf6"
+    "chtest du eine Zieldatei erstellen?",
+    "neues spiel erstellen?\nautomatisches speichern an.",
+    "spiel laden:\nautomatisches speichern an.",
+    "Spielstand speichern:",
+    "Bist du sicher, dass du das Spiel\nspeichern m\xd6"
+    "chtest?",
+    "M\xf6"
+    "chtest du diesen Spielstand wirklich \xfc"
+    "berschreiben?\nAutomatische Speicherung aktiviert.",
+    "unused - Formatting -",
+    "Zieldatei wird erstellt...\nbitte warten.",
+    "Daten werden geladen...\nbitte warten.",
+    "Daten werden gespeichert...\nbitte warten.",
+    "Daten werden \xdc"
+    "berschrieben...\nbitte warten.",
+    "Daten werden automatisch gespeichert...\nbitte warten.",
+    "unused - Format ok-",
+    "laden beendet.\nautomatisches speichern an.",
+    "Speichervorgang abgeschlossen.",
+    "\xdc"
+    "berschreiben abgeschlossen.",
+    "unused - Format Failed -",
+    "Erstellen der Datei fehlgeschlagen!\nVorgang wiederholen.",
+    "Laden fehlgeschlagen!\nVorgang wiederholen.",
+    "Speichern fehlgeschlagen!\nVorgang wiederholen.",
+    "\xdc"
+    "berschreiben fehlgeschlagen!\nVorgang wiederholen.",
+    "unused - No memory card -",
+    "unused - Full card -",
+    "Keinen Spielstand gefunden.",
+    "neues spiel starten?\nautomatisches speichern aus.",
+    "unused - Damaged -",
+    "Daten sind eventuell besch\xe4"
+    "digt!\nVorgang wiederholen.",
+    "Datenspeicherung abgebrochen!",
+    "Automatische Speicherung abgeschlossen!",
+    "Automatische Speicherung fehlgeschlagen!\nAutomatische Speicherung ausgeschaltet.",
+    "unused - Autosav unformat -",
+    "unused - Autosav nocard -",
+    "unused - Autosav damaged -",
+    "Daten k\xd6nnten besch\xc4"
+    "digt worden sein.\nAutomatische Speicherung ausgeschaltet.",
+    "abbrechen",
+    "neuer versuch",
+    "ja",
+    "nein",
+    "ok",
+    "leer",
+    "spiel starten",
+    "neues spiel",
+    "zur\xfc"
+    "ck",
+    "laden",
+    "Speichern",
+    "spiel",
+    "noch zu fangende schafe: %d",
+    "bonus",
+    "Zieldatei",
+    "ZOEKEN NAAR OPGESLAGEN SPELLEN... MOMENTJE.",
+    "$M_CARD$ is niet geformatteerd.\nwil je hem formatteren?",
+    "WIL JE EEN OPSLAGBESTAND AANMAKEN?",
+    "Nieuw spel?\nautomatisch opslaan geactiveerd.",
+    "Laden?\nautomatisch opslaan geactiveerd",
+    "Spel opslaan",
+    "Weet je zeker dat je dit spel wilt opslaan?",
+    "weet je zeker dat je dit spel wilt overschrijven?",
+    "bezig met formatteren $M_CARD$...",
+    "bezig met aanmaken opslagbestand... momentje.",
+    "bezig met het laden van de gegevens... momentje.",
+    "Bezig met opslaan gegevens... momentje.",
+    "Bezig met overschrijven gegevens... momentje.",
+    "Bezig met automatisch opslaan gegevens... momentje.",
+    "formatteren voltooid.\n$G_NAME$ heeft 1 vrij blok nodig.\n%d blok(ken) beschikbaar op $M_CARD$",
+    "laden voltooid.\nautomatisch opslaan geactiveerd.",
+    "Opslaan voltooid.",
+    "Overschrijving voltooid.",
+    "formatteren mislukt!\nProbeer het opnieuw.",
+    "AANMAKEN OPSLAGBESTAND MISLUKT!\nPROBEER HET OPNIEUW.",
+    "laden mislukt!\nProbeer het opnieuw.",
+    "opslaan mislukt!\nProbeer het opnieuw.",
+    "overschrijven mislukt!\nProbeer het opnieuw.",
+    "geen opslagbestand geplaatst!\nDruk op X om te beginnen",
+    "$M_CARD$ is vol!",
+    "GEEN OPGESLAGEN SPELLEN GEVONDEN.",
+    "een nieuw spel starten?\nautomatisch opslaan uitgeschakeld.",
+    "Opslagbestand is misschien beschadigd!\nprobeer het opnieuw.",
+    "de gegevens zijn misschien beschadigd!\nprobeer het opnieuw.",
+    "Opslaan gegevens geannuleerd!",
+    "Automatisch opslaan voltooid!",
+    "Automatisch opslaan mislukt!",
+    "OPGESLAGEN SPEL is niet geformatteerd! Automatisch opslaan uitgeschakeld.",
+    "Geen OPGESLAGEN SPEL geplaatst! Automatisch opslaan uitgeschakeld.",
+    "OPGESLAGEN SPEL fout!Automatisch opslaan uitgeschakeld.",
+    "De gegevens zijn misschien beschadigd!Automatisch opslaan uitgeschakeld.",
+    "annuleren",
+    "opnieuw proberen",
+    "ja",
+    "nee",
+    "ok",
+    "leeg",
+    "spel starten",
+    "nieuw spel",
+    "terug",
+    "laden",
+    "Opslaan",
+    "spel",
+    "schapen te vangen: %d",
+    "bonus",
+    "OPGESLAGEN SPEL",
+};
+
+#define EXPORT_REWOOLED_MENU_ENGLISH                                                                                   \
+    {"Rewooled Settings", "Object Outlines", "Camera Speed", "Camera Acceleration", "Invert Camera Joystick",          \
+     "Text Language", "Voice Language", "Same as text",                                                                \
+     "Configuration saved!\nThe new text language\nstarts at the next level.", "N/A"}
+
+static const char *const s_strings[7][EXPORT_REWOOLED_MENU_COUNT] = {
+    EXPORT_REWOOLED_MENU_ENGLISH, /* English */
+    EXPORT_REWOOLED_MENU_ENGLISH, /* French: to translate */
+    EXPORT_REWOOLED_MENU_ENGLISH, /* German: to translate */
+    EXPORT_REWOOLED_MENU_ENGLISH, /* Dutch: to translate */
+    EXPORT_REWOOLED_MENU_ENGLISH, /* Spanish: to translate */
+    EXPORT_REWOOLED_MENU_ENGLISH, /* Italian: to translate */
+    EXPORT_REWOOLED_MENU_ENGLISH, /* Portuguese (Brazil): to translate */
+};
+
+const char *ExportTables_RewooledMenuString(unsigned langMask, unsigned index)
+{
+    for (unsigned bit = 0; bit < 7; bit++)
+        if (langMask == (1u << bit))
+            return index >= 1 && index <= EXPORT_REWOOLED_MENU_COUNT ? s_strings[bit][index - 1] : 0;
+    return 0;
+}
