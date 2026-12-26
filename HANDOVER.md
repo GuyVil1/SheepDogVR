@@ -1,5 +1,9 @@
 # Passation · SheepDogVR
 
+## Quest · QUEST-009 en attente de validation physique
+
+Le Quest 3S a reçu la mise à jour `0.0.9-polish.2` et les 14 WAV privés. Garder le casque déverrouillé, relancer les contrôles avec `Quest/tools/quest-009/Invoke-Polish.ps1 -TestWithPack`, puis lancer normalement sans profil de test. Vérifier notamment le fondu du titre. Aucune fusion avant retour physique. [Journal et protocole](Quest/docs/quest-009.md)
+
 ## PCVR · POLISH-004 validé sur Quest 3S en PCVR
 
 Le 26 décembre 2026, le testeur confirme le changement de bande-son en temps réel, y compris en jeu. Référence locale `polish-004-validated`, binaire ae4519a et lanceur 3b2fd28. Gel fonctionnel PCVR rétabli hors correctifs. [Journal et archive](PCVR/docs/polish-004.md).

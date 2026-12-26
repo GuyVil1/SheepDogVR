@@ -1,5 +1,9 @@
 # Feuille de route
 
+## Quest · QUEST-009 en attente de validation physique
+
+Prochaine décision après essai physique du titre, des menus et dialogues, des deux modes TV, des changements de musique et de la non-régression HD, Touch Plus et progression. Conserver la branche locale séparée de main jusque-là. [Journal et protocole](Quest/docs/quest-009.md)
+
 ## PCVR · POLISH-004 validé sur Quest 3S en PCVR
 
 Le 26 décembre 2026, le testeur confirme le changement de bande-son en temps réel, y compris en jeu. Référence locale `polish-004-validated`, binaire ae4519a et lanceur 3b2fd28. Gel fonctionnel PCVR rétabli hors correctifs. [Journal et archive](PCVR/docs/polish-004.md).

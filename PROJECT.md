@@ -1,5 +1,9 @@
 # SheepDogVR · éditions indépendantes
 
+## Quest · QUEST-009 en attente de validation physique
+
+Les finitions PCVR sont portées sur Quest dans l’APK de test ARM64 `0.0.9-polish.2`, commit moteur `043d8b9`. Le pack audio reste facultatif et local. La référence autonome physiquement validée reste QUEST-008. [Journal et protocole](Quest/docs/quest-009.md)
+
 ## PCVR · POLISH-004 validé sur Quest 3S en PCVR
 
 Le 26 décembre 2026, le testeur confirme le changement de bande-son en temps réel, y compris en jeu. Référence locale `polish-004-validated`, binaire ae4519a et lanceur 3b2fd28. Gel fonctionnel PCVR rétabli hors correctifs. [Journal et archive](PCVR/docs/polish-004.md).
