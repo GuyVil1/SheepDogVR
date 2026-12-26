@@ -1,6 +1,6 @@
 # POLISH-005-001 · Télévision PCVR — 26 décembre 2026
 
-Branche locale `feature/vr-tv-spatial-anchor`, base `4f62e0e` (polish-003-validated), code `89b44e514526f754251c777af0ecb9bd5c68e166`. Essai sur hôte Windows, D3D12, sans casque. Validation physique Quest 3S en PCVR attendue.
+Branche locale `feature/vr-tv-spatial-anchor`, base `4f62e0e` (polish-003-validated), code `89b44e514526f754251c777af0ecb9bd5c68e166`. Essai sur hôte Windows, D3D12, sans casque. Validation physique distincte consignée ci-dessous.
 
 ## Hypothèse et mécanisme
 
@@ -14,7 +14,7 @@ La télévision doit conserver une pose identique dans LOCAL quand la tête chan
 - Scénarios supplémentaires réussis sur profils jetables, dont création, chargement, refus, annulation, écrasement, pause, capture par Sam et chaîne hub → 1 → hub → 2 → hub → roue. Chaîne et Sam rejoués avec HD active, HD=1 sur les six scènes. Capture française forcée en spatial avec atlas HD de 11 pages.
 - Ces tests hors casque ne mesurent ni la dérive du runtime ni la perception du relief. Ils ne couvrent pas la lecture intégrale des cinématiques.
 
-## Validation physique à réaliser
+## Protocole de reproduction
 
 Depuis la racine, lancer en PowerShell avec le pack local contenant retexture.
 
@@ -27,3 +27,12 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\PCVR\tools\Start-FullP
 2. Recentrer avec F7 ou le clic du stick droit, vérifier un seul repositionnement. Tester une nouvelle ouverture dans une autre direction, une fin normale et un saut vers le jeu.
 3. Relancer avec -TvAnchor 0 et vérifier le suivi historique. Comparer taille, hauteur, distance et scanlines dans les deux modes.
 4. Retirer -TvAnchor et toute variable SDW_VR_TV_SPATIAL_ANCHOR héritée. Dans Interface et cinéma, changer le choix, relancer et vérifier la persistance puis les deux réinitialisations. La surcharge de lancement verrouille uniquement ce choix et ne remplace pas la préférence. Le profil de test est séparé du Manager.
+
+## Clôture physique
+
+Le 26 décembre 2026, le testeur confirme la validation intégrale de POLISH-005-001 sur Quest 3S en PCVR. Il a éprouvé les options, l'ancrage spatial et plusieurs niveaux sans constater de régression.
+
+Binaire original copié sans recompilation dans `out/archive/polish-005-validated/SheepD3D.exe`. Le SHA-256 de la source et de la copie correspond à celui du build ci-dessus. Empreinte dans `SheepD3D.exe.sha256`. Tag local annoté `polish-005-validated`.
+
+Le profil utilise le défaut spatial intégré au build. Un choix enregistré reste prioritaire hors surcharge. Le mode « Suit la tête » restaure le comportement historique.
+Gel fonctionnel PCVR hors correctifs de bugs et POLISH-004. Attendre la livraison des 13 pistes remasterisées avant toute intégration audio.

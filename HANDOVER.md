@@ -1,12 +1,14 @@
 # Passation · SheepDogVR
 
-## Essai PCVR actif · POLISH-005
+## Référence PCVR gelée · polish-005-validated
 
-Tester le [build 89b44e5](PCVR/docs/polish-005.md) sur feature/vr-tv-spatial-anchor. Paramètres → Interface et cinéma → Ancrage de la télévision. TvSpatialV1 est indépendant des clés existantes dans VrOptions.dat. En son absence, le mode fixe est sélectionné. SDW_VR_TV_SPATIAL_ANCHOR=0 force le suivi historique, 1 force le mode fixe. Omettre la surcharge pour éditer le profil. Ne pas fusionner ni publier avant validation.
+[POLISH-005-001](PCVR/docs/polish-005.md) validé le 26 décembre 2026 sur Quest 3S en PCVR. Binaire testé au commit 89b44e5, conservé dans out/archive/polish-005-validated/ avec son SHA-256. Gel fonctionnel PCVR hors correctifs de bugs et POLISH-004. Attendre la livraison des 13 pistes remasterisées avant toute intégration audio.
 
-## Prochaine référence PCVR
+Le profil PCVR laisse le moteur appliquer « Fixe dans l'espace » par défaut et relire TvSpatialV1. Laisser SDW_VR_TV_SPATIAL_ANCHOR et -TvAnchor non définis pour conserver le choix utilisateur. Pour un essai forcé, 0 sélectionne « Suit la tête » et 1 le mode fixe.
 
-Partir du tag local annoté `polish-003-validated` pour POLISH-004. Le testeur a validé l’ensemble de POLISH-001 à 003 le 26 décembre 2026 sur Quest 3S en PCVR. Le commit d’essai `1fd22a1` et le [journal](PCVR/docs/polish-003.md) identifient le binaire conservé hors Git dans `out/archive/polish-003-validated/`. Vérifier son SHA-256 avant réemploi. Aucun nouveau build à la clôture.
+## Historique PCVR
+
+Référence précédente conservée sous `polish-003-validated`. Le testeur a validé l’ensemble de POLISH-001 à 003 le 26 décembre 2026 sur Quest 3S en PCVR. Le commit d’essai `1fd22a1` et le [journal](PCVR/docs/polish-003.md) identifient le binaire conservé hors Git dans `out/archive/polish-003-validated/`. Vérifier son SHA-256 avant réemploi. Aucun nouveau build à la clôture.
 
 Le profil PCVR `PCVR/tools/standalone/vr-defaults.txt` active les six options testées. Pour isoler une régression, utiliser les paramètres 0/1 de `PCVR/tools/Start-FullPolish.ps1`. Les éditions déjà installées restent inchangées. Aucun port autonome ni envoi distant.
 

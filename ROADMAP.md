@@ -1,15 +1,16 @@
 # Feuille de route
 
-## POLISH-005 · Contrôle physique à venir
+## Consolidation PCVR
 
-Comparer les deux modes de télévision sur Quest 3S en PCVR, contrôler recentrage, relief, réglages CRT, fin et saut de cinématique. Conserver main à polish-003-validated avant retour physique. [Essai](PCVR/docs/polish-005.md).
+Gel fonctionnel PCVR hors correctifs de bugs et POLISH-004. Attendre la livraison des 13 pistes remasterisées avant toute intégration audio.
 
 ## Interfaces PCVR
 
 - [x] POLISH-001 — titre et logo.
 - [x] POLISH-002 — menus et navigation arrière.
 - [x] POLISH-003 — paramètres, pauses, sauvegardes, lecture et dialogues. [Validation physique du 26 décembre 2026](PCVR/docs/polish-003.md) sur Quest 3S en PCVR.
-- [ ] POLISH-004 — repartir de `polish-003-validated`. Aucun développement engagé.
+- [x] POLISH-005 — [ancrage spatial validé sur Quest 3S en PCVR](PCVR/docs/polish-005.md) le 26 décembre 2026.
+- [ ] POLISH-004 — bande-son remasterisée à partir de `polish-005-validated`. Intégration non commencée.
 
 ## Distribution
 
