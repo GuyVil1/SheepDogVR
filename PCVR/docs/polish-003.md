@@ -1,6 +1,6 @@
 # POLISH-003 · Interfaces PCVR
 
-Branche locale `feature/ui-polish`, base `5a3b8bc`. Le testeur confirme POLISH-001 et POLISH-002 sur Quest 3S en PCVR. POLISH-003 attend son premier retour casque. Aucun port autonome ni changement du Manager.
+Branche locale `feature/ui-polish`, base `5a3b8bc`. Le testeur confirme POLISH-001 et POLISH-002 sur Quest 3S en PCVR. POLISH-003-001 est validé physiquement sur Quest 3S en PCVR le 26 décembre 2026. Aucun port autonome ni changement du Manager.
 
 ## Essai
 
@@ -47,7 +47,15 @@ Les processus seed, persist et verify ont relu un ancien PlayerV1, conservé une
 
 La commande moteur level-pause échoue hors session XR car PauseMenu_VrLevelPanelEnabled exige VR_GameIsActive. Le test isolé de la page, des quatre entrées et du retour B passe. Aucun contournement du garde dans le moteur. Les cadres composites de trophées, des messages historiques et de certaines lectures à choix conservent leurs dessins et glyphes internes. La qualité des symboles de boutons, les textes atypiques, les polices de packs tiers et la couverture de toutes les interactions ne sont pas garanties par les captures.
 
-## Contrôle physique à faire
+## POLISH-003-001 · clôture physique du 26 décembre 2026
+
+Le testeur confirme intégralement les paramètres, menus, panneaux, dialogues et tests de non-régression sur Meta Quest 3S en PCVR. Ce retour complète les essais hôte consignés plus haut, notamment pour la pause en niveau et les conversations en situation. Les trois étapes POLISH-001 (`1331d8d`), POLISH-002 (`5a3b8bc`) et POLISH-003 sont closes. Aucune conclusion supplémentaire sur Quest autonome.
+
+Le SHA-256 et la taille du fichier Release correspondent au journal du commit `1fd22a18ef1507fa4b82b915f8b0720f4ad6fb16`. Entre `14d245e` et ce commit, seuls les scripts et le journal ont changé. La copie de `SheepD3D.exe` et son fichier `.sha256` sont conservés dans `out/archive/polish-003-validated/`, hors Git. Empreinte relue après copie. Aucun fichier moteur modifié ni recompilé à la clôture.
+
+Le tag local `polish-003-validated` fixe la base de POLISH-004. Le profil de lancement PCVR active par défaut SDW_VR_TITLE_POLISH, SDW_VR_MENU_POLISH, SDW_VR_MENU_BACK_NAVIGATION_FIX, SDW_VR_UI_POLISH_FULL, SDW_VR_OPTIONS_POLISH et SDW_VR_DIALOGUE_PANEL_FIX. Chaque valeur peut être remise à 0. Le lancement direct du binaire sans ce profil conserve son comportement antérieur.
+
+## Protocole physique validé
 
 1. Vérifier le titre puis A/B maintenus, les quatre entrées du hub et du niveau. Refuser un écrasement.
 2. Modifier miroir, marche, vitesse, crans, volumes et hauteur de panneau. Vérifier l’annulation, la persistance et le recentrage en pause.

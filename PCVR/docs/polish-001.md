@@ -17,4 +17,4 @@ Compilation Release réussie. SHA-256 de SheepD3D.exe pour cet essai
 
 Les deux essais gameplay-gpu avec -Capture ont réussi. Deux vues synthétiques 1280 × 1280 par mode. Contrôle visuel du plateau statique, du logo détouré et du texte, puis du panneau d'origine en mode 0. Captures locales exclues de Git.
 
-À confirmer en casque sur la scène animée après la sélection de langue. Vérifier la lisibilité des deux yeux, le personnage dégagé, les projecteurs et reflets, l'ancrage en bougeant la tête et la pulsation. Appuyer une fois, contrôler la disparition du logo et la navigation normale du menu. Refaire en mode 0 pour comparaison.
+Validé physiquement sur Quest 3S en PCVR, clôture consolidée le 26 décembre 2026. [Journal final](polish-003.md). Protocole de référence sur la scène animée après la sélection de langue. Vérifier la lisibilité des deux yeux, le personnage dégagé, les projecteurs et reflets, l'ancrage en bougeant la tête et la pulsation. Appuyer une fois, contrôler la disparition du logo et la navigation normale du menu. Refaire en mode 0 pour comparaison.

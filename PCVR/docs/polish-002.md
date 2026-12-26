@@ -23,6 +23,6 @@ Ajouter -Capture -Page suivi de title, main, slots, load, options, overwrite ou 
 
 Les tests appellent les gestionnaires du titre, du retour, des emplacements et de la confirmation, y compris le choix Non par défaut, l'accord explicite et l'annulation. Le test des options ouvre Langues et audio puis maintient le retour pour vérifier que la racine reste ouverte. La capture overwrite impose un état visuel sans écriture de partie.
 
-## À confirmer dans le casque
+## Protocole en casque
 
-Vérifier la scène animée, les personnages, le confort, la lisibilité et les transitions. Au titre, B puis Non doit rendre le titre. Valider pour ouvrir le menu, maintenir B pour revenir une seule fois. Vérifier les retours des sous-menus, Quitter puis B et Non depuis le menu, puis Oui et la fermeture effective du processus. Vérifier aussi Entrée et Échap et la manette classique. Aucun essai physique POLISH-002 à ce stade.
+Vérifier la scène animée, les personnages, le confort, la lisibilité et les transitions. Au titre, B puis Non doit rendre le titre. Valider pour ouvrir le menu, maintenir B pour revenir une seule fois. Vérifier les retours des sous-menus, Quitter puis B et Non depuis le menu, puis Oui et la fermeture effective du processus. Vérifier aussi Entrée et Échap et la manette classique. Validation physique complète confirmée sur Quest 3S en PCVR. [Clôture du 26 décembre 2026](polish-003.md).
