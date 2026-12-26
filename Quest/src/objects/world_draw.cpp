@@ -37,6 +37,7 @@ struct SamScreenGeometry {
 #undef SDW_INLINE_FREE_SCENARIC_CLASSFLAGS_U16
 #include "../engine/game_state.h"
 #include "../app/app_main.h"
+#include "../platform/options.h"
 #include "../vr/vr.h"
 #include "../platform/platform.h"
 #include <string.h>
@@ -1121,7 +1122,7 @@ static void VR_CaptureRigidMesh(Instance *instance, Mesh *mesh, const float *wor
     const char *gadgetScaleSetting = getenv("SDW_VR_GADGET_WORLD_SCALE");
     if (gadgetScaleEnabled && gadgetScaleEnabled[0] == '1' && gadgetScaleSetting && gadgetScaleSetting[0]) {
         const u32 classFlags = Scenaric_ClassFlags(classId);
-        gadgetScale = (float)atof(gadgetScaleSetting);
+        gadgetScale = Options_Polish() ? Options_Extra(VX_GADGET)/100.f : (float)atof(gadgetScaleSetting);
         if (gadgetScale < 0.1f) gadgetScale = 0.1f;
         if (gadgetScale > 4.0f) gadgetScale = 4.0f;
         scaleGroundGadget = (classFlags & (SCN_CF_INTERACTABLE | SCN_CF_INVENTORY_ITEM)) ==

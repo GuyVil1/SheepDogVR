@@ -28,6 +28,11 @@
 #include "scenaric_props.h"
 #include "sdw_global_views.h"
 #include "../vr/vr.h"
+#ifdef SDW_ENABLE_VR
+#include "../engine/vr_menu_card.h"
+#include "../engine/vr_options_menu.h"
+#include "../platform/options.h"
+#endif
 #include "../engine/vr_reading_panel.h"
 
 /* per card-icon index: the icon group (0 or 1) and the frame in it (Card_DrawScreen's ICON). */
@@ -1483,10 +1488,60 @@ s32 Card_StateMachine()
     return w.result;
 }
 
+#ifdef SDW_ENABLE_VR
+// Reflect the card controller, including its one-based slot numbers and left/right navigation.
+// Never dispatch input or call the storage API from this view.
+static void VrSaveView()
+{
+    if (!Options_FullUI() || !VR_IsCapturingReadingPanel() || g_mcardMode!=MCARD_MODE_SAVE) return;
+    const int slot=g_mcardState & MCARD_CUR_SLOT_MASK;
+    const int side=g_mcardState & ~MCARD_CUR_SLOT_MASK;
+    char line[256];
+    const bool choose=g_mcardScreen==MCS_CHOOSE_SAVE;
+    const bool overwrite=g_mcardScreen==MCS_CONFIRM_OVERWRITE;
+    if (!choose && !overwrite && g_mcardScreen!=MCS_CONFIRM_SAVE) return;
+    VR_MenuBegin(choose ? 200 : overwrite ? 201 : 202);
+    VR_MenuLine(20,VR_Words("Save"),false);
+    if (choose) {
+        for (int i=0;i<3;i++) {
+            Text_Sprintf(line,VR_Words("Slot %d - %s"),i+1,VR_Words(g_cardBlockState[i]=='F'?"occupied":"empty"));
+            VR_MenuLine(52+23*i,line,slot==i+1);
+        }
+        if (slot>=1 && slot<=3 && g_cardBlockState[slot-1]=='F') {
+            Text_Sprintf(line,MCard_GetString(MCSTR_SHEEP_TO_CATCH),(s8)g_cardBlocks[slot-1][14]);
+            VR_MenuLine(125,line,false);
+            Text_Sprintf(line,"%d %s",(s8)g_cardBlocks[slot-1][15],MCard_GetString(MCSTR_BONUS));
+            VR_MenuLine(148,line,false);
+        } else if (!slot) {
+            VR_MenuLine(125,VR_Words("Save"),side==MCARD_CUR_LEFT);
+            VR_MenuLine(148,MCard_GetString(MCSTR_CANCEL),side==MCARD_CUR_RIGHT);
+        }
+    } else {
+        Text_Sprintf(line,VR_Words("Slot %d - %s"),slot,VR_Words(overwrite?"occupied":"empty"));
+        VR_MenuLine(56,line,false);
+        VR_MenuLine(86,overwrite?VR_Words("Overwrite this game?"):MCard_GetString(MCSTR_CONFIRM_SAVE),false);
+        VR_MenuLine(125,VR_Words("Yes"),side==MCARD_CUR_LEFT);
+        VR_MenuLine(148,VR_Words("No"),side==MCARD_CUR_RIGHT);
+    }
+    VR_MenuLine(200,VR_NavigationHint(),false);
+}
+
+void VR_TestSavePanel(bool overwrite)
+{
+    MCard_SetMode(MCARD_MODE_SAVE);
+    g_mcardScreen=overwrite?MCS_CONFIRM_OVERWRITE:MCS_CHOOSE_SAVE;
+    g_mcardState=overwrite?(MCARD_CUR_SLOT1 | MCARD_CUR_RIGHT):MCARD_CUR_SLOT1;
+    MCard_UpdateScreen();
+}
+#endif
+
 /* MCard_UpdateScreen. The case order preserves the original 42-entry dispatch. */
 u8 MCard_UpdateScreen()
 {
     VrReadingPanelScope panel(VR_UI_MEMCARD);
+#ifdef SDW_ENABLE_VR
+    VrSaveView();
+#endif
     u8 result = 0;
     char text[128];
     Ui_DrawMemCardBackdrop((s32)g_mcardFade >> 1);

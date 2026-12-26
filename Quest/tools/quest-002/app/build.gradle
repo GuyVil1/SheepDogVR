@@ -17,11 +17,11 @@ android {
         buildConfigField 'boolean', 'STEREO', stereo.toString()
         buildConfigField 'boolean', 'QUEST_XR', questXR.toString()
         applicationId = originalData ? 'org.sheepdogvr.original' : 'org.sheepdogvr.bootstrap'
-        manifestPlaceholders = [appLabel: gameplay ? 'SheepDogVR Q008' : stereo ? 'SheepDogVR Q005' : questXR ? 'SheepDogVR Q004' : originalData ? 'SheepDogVR Q003' : 'SheepDogVR Q002']
+        manifestPlaceholders = [appLabel: gameplay ? 'SheepDogVR' : stereo ? 'SheepDogVR Q005' : questXR ? 'SheepDogVR Q004' : originalData ? 'SheepDogVR Q003' : 'SheepDogVR Q002']
         minSdk = 29
         targetSdk = 34
-        versionCode = gameplay ? 14 : stereo ? 6 : questXR ? 4 : originalData ? 2 : 1
-        versionName = gameplay ? '0.0.8-hd.1' : stereo ? '0.0.5-stereo.2' : questXR ? '0.0.4-panel' : originalData ? '0.0.3-debug.2' : '0.0.2-debug'
+        versionCode = gameplay ? 16 : stereo ? 6 : questXR ? 4 : originalData ? 2 : 1
+        versionName = gameplay ? '0.0.9-polish.2' : stereo ? '0.0.5-stereo.2' : questXR ? '0.0.4-panel' : originalData ? '0.0.3-debug.2' : '0.0.2-debug'
         ndk { abiFilters.add('arm64-v8a') }
     }
     // SDLActivity resolves libmain.so under nativeLibraryDir.

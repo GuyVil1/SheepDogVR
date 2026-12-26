@@ -11,6 +11,7 @@
 #define AUDIO_MAX_NOTIFY 16
 
 struct Voice {
+    bool music;
     unsigned char *data;
     unsigned bytes, frames;     /* size, in bytes and in sample frames */
     int channels, bits, blockAlign;
@@ -29,6 +30,10 @@ static SDL_AtomicInt s_notified;
 static float *s_mix;
 static int s_mixFrames;
 static int s_mixLogged, s_playLogged; /* the first callback and the first Play are logged */
+
+#ifdef SDW_ENABLE_VR
+#include "vr_music.inl"
+#endif
 
 static float Audio_Gain(int centibels)
 {
@@ -84,6 +89,9 @@ static void Audio_MixVoice(Voice *v, float *out, int n)
             g = v->looping ? 0 : f;
         left = Audio_Sample(v, f, 0) + (Audio_Sample(v, g, 0) - Audio_Sample(v, f, 0)) * t;
         right = v->channels == 2 ? Audio_Sample(v, f, 1) + (Audio_Sample(v, g, 1) - Audio_Sample(v, f, 1)) * t : left;
+#ifdef SDW_ENABLE_VR
+        if (v->music) bus.mix(left,right);
+#endif
         out[i * 2] += left * v->gainLeft;
         out[i * 2 + 1] += right * v->gainRight;
         v->position += step;
@@ -130,6 +138,13 @@ static void SDLCALL Audio_Callback(void *userdata, SDL_AudioStream *stream, int 
         s_mixLogged = 1;
         SDL_Log("SheepD3D: audio: the device asked for its first %d frames", frames);
     }
+#ifdef SDW_ENABLE_VR
+    // Interpolate only inside the current rendered block, never past its PCM.
+    if (bus.to==Intro) {
+        bus.blockStart=bus.introFrames;
+        bus.blockTime=SDL_GetTicksNS();
+    }
+#endif
     SDL_memset(s_mix, 0, frames * 2 * sizeof(float));
     for (i = 0; i < AUDIO_MAX_VOICES; i++)
         if (s_voices[i] && s_voices[i]->playing)
@@ -195,6 +210,9 @@ void Platform_AudioClose()
     if (!s_stream)
         return;
     SDL_DestroyAudioStream(s_stream); /* stops the callback */
+#ifdef SDW_ENABLE_VR
+    clearMusic();
+#endif
     s_stream = 0;
     for (i = 0; i < AUDIO_MAX_VOICES; i++) {
         if (s_voices[i]) {
@@ -214,6 +232,9 @@ int Platform_VoiceCreate(unsigned bytes, int channels, int bits, int rate, void 
         return 0;
     if (!(v = (Voice *)SDL_calloc(1, sizeof(Voice))))
         return 0;
+#ifdef SDW_ENABLE_VR
+    v->music=musicBuffer;
+#endif
     v->blockAlign = channels * bits / 8;
     v->bytes = bytes;
     v->frames = bytes / v->blockAlign;

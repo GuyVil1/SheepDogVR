@@ -66,7 +66,7 @@ $target = "$out\SheepDogVR-Q002.apk"
 if ($OriginalData) { $target = "$out\SheepDogVR-Q003.apk" }
 if ($QuestXR) { $target = "$out\SheepDogVR-Q004.apk" }
 if ($Stereo) { $target = "$out\SheepDogVR-Q005.apk" }
-if ($Gameplay) { $target = "$out\SheepDogVR-Q008.apk" }
+if ($Gameplay) { $target = "$out\SheepDogVR-Q009.apk" }
 Copy-Item -LiteralPath $apk -Destination $target
 $hash = (Get-FileHash $target).Hash
 Set-Content "$target.sha256" $hash -Encoding ASCII

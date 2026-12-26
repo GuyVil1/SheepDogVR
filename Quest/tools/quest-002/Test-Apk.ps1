@@ -24,7 +24,7 @@ if ($Stereo) {
 }
 if ($Gameplay) {
     $output = 'build-quest-008'
-    if (!$PSBoundParameters.ContainsKey('Apk')) { $Apk = "$PSScriptRoot\..\..\$output\SheepDogVR-Q008.apk" }
+    if (!$PSBoundParameters.ContainsKey('Apk')) { $Apk = "$PSScriptRoot\..\..\$output\SheepDogVR-Q009.apk" }
 }
 if (!$CompareNative -and (Get-FileHash $Apk).Hash -ne (Get-Content "$Apk.sha256" -Raw).Trim()) {
     throw 'Unexpected APK hash'

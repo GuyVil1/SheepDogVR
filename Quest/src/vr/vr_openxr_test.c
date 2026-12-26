@@ -202,6 +202,7 @@ static PFN_xrEndSession pfn_xrEndSession = NULL;
 static PFN_xrWaitFrame pfn_xrWaitFrame = NULL;
 static PFN_xrBeginFrame pfn_xrBeginFrame = NULL;
 static PFN_xrEndFrame pfn_xrEndFrame = NULL;
+static PFN_xrLocateSpace pfn_xrLocateSpace = NULL;
 static PFN_xrLocateViews pfn_xrLocateViews = NULL;
 static PFN_xrAcquireSwapchainImage pfn_xrAcquireSwapchainImage = NULL;
 static PFN_xrWaitSwapchainImage pfn_xrWaitSwapchainImage = NULL;
@@ -363,6 +364,17 @@ static Uint32 view_count = 0;
 static VRSwapchain vr_composition_quad;
 static bool vr_composition_quad_ready = false;
 static bool vr_composition_quad_acquired = false;
+typedef struct {
+    XrPosef origin;
+    bool valid;
+    bool spatial;
+    bool click;
+    bool recenter;
+    int source;
+    XrTime localChange;
+} TvAnchor;
+static TvAnchor tv_anchor;
+
 static bool vr_composition_quad_submitted = false;
 static Uint64 vr_composition_quad_acquire_counter = 0;
 static Uint64 vr_composition_quad_release_counter = 0;
@@ -562,6 +574,7 @@ static bool load_xr_functions(void)
     XR_LOAD(xrWaitFrame);
     XR_LOAD(xrBeginFrame);
     XR_LOAD(xrEndFrame);
+    XR_LOAD(xrLocateSpace);
     XR_LOAD(xrLocateViews);
     XR_LOAD(xrAcquireSwapchainImage);
     XR_LOAD(xrWaitSwapchainImage);
@@ -1144,6 +1157,13 @@ static void handle_xr_events(void)
 
     while (pfn_xrPollEvent(xr_instance, &event_buffer) == XR_SUCCESS) {
         switch (event_buffer.type) {
+            case XR_TYPE_EVENT_DATA_REFERENCE_SPACE_CHANGE_PENDING: {
+                const XrEventDataReferenceSpaceChangePending *change =
+                    (const XrEventDataReferenceSpaceChangePending *)&event_buffer;
+                if (change->session == xr_session && change->referenceSpaceType == XR_REFERENCE_SPACE_TYPE_LOCAL)
+                    tv_anchor.localChange = change->changeTime;
+                break;
+            }
             case XR_TYPE_EVENT_DATA_SESSION_STATE_CHANGED: {
                 XrEventDataSessionStateChanged *state_event =
                     (XrEventDataSessionStateChanged*)&event_buffer;
@@ -1158,6 +1178,7 @@ static void handle_xr_events(void)
                         XrResult result = pfn_xrBeginSession(xr_session, &begin_info);
                         if (XR_SUCCEEDED(result)) {
                             SDL_Log("XR Session begun!");
+                            SDL_zero(tv_anchor);
                             xr_session_running = true;
                             xr_session_focused = false;
                             touch_profile_logged_after_focus = 0;
@@ -1442,6 +1463,7 @@ int VR_GameInit(void *device)
     game_frame_active = 0;
     game_frame_counter = 0;
     game_submit_counter = 0;
+    SDL_zero(tv_anchor);
     xr_reference_valid = false;
     xr_recenter_requested = false;
     {
@@ -1968,6 +1990,7 @@ int VR_GameBeginFrame(void)
         center.position.z = (xr_views[0].pose.position.z + xr_views[1].pose.position.z) * 0.5f;
         xr_reference_pose = Mat4_InvertRigid(Mat4_FromXrPose(center));
         xr_reference_valid = true;
+        tv_anchor.recenter = true;
         xr_recenter_requested = false;
         SDL_Log("SheepD3D VR: camera recentered");
     }
@@ -2117,8 +2140,136 @@ void VR_CompositionQuadCancel(void)
     vr_composition_quad_submitted = false;
 }
 
+// An opening is a source transition, not a swapchain acquisition. A skipped
+// frame or an image that is not ready must never move a visible television.
+static bool tv_transition(TvAnchor *a, int source, bool spatial, bool click, XrTime display)
+{
+    const bool changed = a->localChange && display >= a->localChange;
+    if (changed) a->localChange = 0;
+    const bool reset = a->recenter || changed || source != a->source || spatial != a->spatial || (click && !a->click);
+    a->recenter = false;
+    a->source = source;
+    a->spatial = spatial;
+    a->click = click;
+    if (reset || !source || !spatial) a->valid = false;
+    return spatial && source && reset;
+}
+
+int VR_TvPresentation(int source)
+{
+    return tv_transition(&tv_anchor, source, Options_TvSpatial()!=0,
+                         touch_button_state[11]!=0, game_display_time);
+}
+
+// The historical pose is expressed in VIEW metres. Transform that offset
+// through the captured basis, never through a live eye or the game camera.
+static bool tv_place(TvAnchor *a, const XrSpaceLocation *location,
+                     XrSpace local, XrCompositionLayerQuad *quad)
+{
+    if (!a->spatial) return true;
+    if (!a->valid) {
+        const XrSpaceLocationFlags required = XR_SPACE_LOCATION_POSITION_VALID_BIT |
+            XR_SPACE_LOCATION_ORIENTATION_VALID_BIT | XR_SPACE_LOCATION_POSITION_TRACKED_BIT |
+            XR_SPACE_LOCATION_ORIENTATION_TRACKED_BIT;
+        if (!location || (location->locationFlags & required) != required) return false;
+        a->origin = location->pose;
+        a->valid = true;
+    }
+    const Mat4 basis = Mat4_FromXrPose(a->origin);
+    const float height = quad->pose.position.y, z = quad->pose.position.z;
+    quad->space = local;
+    quad->pose = a->origin;
+    quad->pose.position.x += height*basis.m[1] + z*basis.m[2];
+    quad->pose.position.y += height*basis.m[5] + z*basis.m[6];
+    quad->pose.position.z += height*basis.m[9] + z*basis.m[10];
+    return true;
+}
+
+static bool tv_submit_pose(XrCompositionLayerQuad *quad)
+{
+    XrSpaceLocation location = { XR_TYPE_SPACE_LOCATION };
+    if (tv_anchor.spatial && !tv_anchor.valid) {
+        if (XR_FAILED(pfn_xrLocateSpace(xr_view_space,xr_local_space,game_display_time,&location)))
+            return false;
+    }
+    return tv_place(&tv_anchor,&location,xr_local_space,quad);
+}
+
+// Offline regression: exercise the same state transitions and pose composition
+// as xrEndFrame, using synthetic head poses and no live session or swapchain.
+int VR_TestTvAnchor(void)
+{
+    TvAnchor a = {0};
+    XrSpaceLocation loc = { XR_TYPE_SPACE_LOCATION };
+    XrCompositionLayerQuad base = { XR_TYPE_COMPOSITION_LAYER_QUAD };
+    base.space = (XrSpace)(uintptr_t)1;
+    const XrSpace local = (XrSpace)(uintptr_t)2;
+    base.pose.orientation.w = 1.f;
+    base.pose.position.y = .2f;
+    base.pose.position.z = -1.8f;
+    base.size = (XrExtent2Df){1.4375f,1.078125f};
+    XrCompositionLayerQuad q = base;
+    if (!tv_transition(&a,1,true,false,1) || tv_place(&a,&loc,local,&q)) return 0;
+    loc.locationFlags = XR_SPACE_LOCATION_POSITION_VALID_BIT | XR_SPACE_LOCATION_ORIENTATION_VALID_BIT |
+                        XR_SPACE_LOCATION_POSITION_TRACKED_BIT | XR_SPACE_LOCATION_ORIENTATION_TRACKED_BIT;
+    loc.pose.position = (XrVector3f){1,2,3};
+    loc.pose.orientation.w = 1.f;
+    if (!tv_place(&a,&loc,local,&q) || q.space!=local || q.eyeVisibility!=XR_EYE_VISIBILITY_BOTH ||
+        q.pose.position.x!=1 || SDL_fabsf(q.pose.position.y-2.2f)>.00001f ||
+        SDL_fabsf(q.pose.position.z-1.2f)>.00001f) return 0;
+    const XrPosef fixed = q.pose;
+    for (int i=0;i<1000;i++) {
+        loc.pose.orientation = (XrQuaternionf){0,SDL_sinf(.01f*i),0,SDL_cosf(.01f*i)};
+        loc.pose.position = (XrVector3f){i*.001f,1.5f+.1f*SDL_sinf(i),-.002f*i};
+        q=base;
+        if (tv_transition(&a,1,true,false,2+i) || !tv_place(&a,&loc,local,&q) ||
+            SDL_memcmp(&fixed,&q.pose,sizeof(fixed))) return 0;
+    }
+    // Project the same centre from two eyes 64 mm apart. A physical step
+    // towards the screen increases binocular disparity.
+    for (int step=0;step<2;step++) {
+        float ndc[2];
+        for (int eye=0;eye<2;eye++) {
+            const float dx=1.f+(eye?.032f:-.032f)-q.pose.position.x;
+            ndc[eye]=-dx/(3.f-.5f*step-q.pose.position.z);
+        }
+        if (SDL_fabsf(ndc[0]+ndc[1])>.00001f ||
+            SDL_fabsf(ndc[0]-ndc[1]-.064f/(1.8f-.5f*step))>.00001f) return 0;
+    }
+    loc.pose.orientation=(XrQuaternionf){0,.70710678f,0,.70710678f};
+    loc.pose.position=(XrVector3f){1,2,3};
+    q=base;
+    if (!tv_transition(&a,1,true,true,1100) || !tv_place(&a,&loc,local,&q) ||
+        SDL_fabsf(q.pose.position.x+.8f)>.00001f || q.pose.orientation.y!=loc.pose.orientation.y ||
+        tv_transition(&a,1,true,true,1101)) return 0;
+    q=base;
+    q.pose.position.z=-2.5f;
+    q.pose.position.y=-.3f;
+    q.size.width*=1.25f; q.size.height*=1.25f;
+    if (!tv_place(&a,NULL,local,&q) || SDL_fabsf(q.pose.position.x+1.5f)>.00001f ||
+        SDL_fabsf(q.pose.position.y-1.7f)>.00001f || q.size.width!=1.796875f ||
+        q.size.height!=q.size.width*.75f) return 0;
+    a.localChange=1200;
+    if (tv_transition(&a,1,true,false,1199) || !tv_transition(&a,1,true,false,1200) || a.valid) return 0;
+    loc.pose.orientation=(XrQuaternionf){.70710678f,0,0,.70710678f};
+    q=base;
+    if (!tv_place(&a,&loc,local,&q) || SDL_fabsf(q.pose.position.y-3.8f)>.00001f ||
+        SDL_fabsf(q.pose.position.z-3.2f)>.00001f) return 0;
+    tv_transition(&a,0,true,false,1201);
+    if (a.valid || !tv_transition(&a,1,true,false,1202)) return 0;
+    q=base; loc.pose.position.x=5.f;
+    if (!tv_place(&a,&loc,local,&q) || q.pose.position.x!=5.f) return 0;
+    a.recenter=true;
+    if (!tv_transition(&a,1,true,false,1203) || a.valid) return 0;
+    tv_transition(&a,1,false,false,1204);
+    q=base;
+    if (!tv_place(&a,NULL,local,&q) || q.space!=base.space || SDL_memcmp(&q.pose,&base.pose,sizeof(q.pose))) return 0;
+    return tv_transition(&a,1,true,false,1205) && !a.valid;
+}
+
 void VR_GameRecenter(void)
 {
+    tv_anchor.recenter = true;
     xr_recenter_requested = true;
 }
 
@@ -2206,16 +2357,26 @@ void VR_GameEndFrame(void)
         quad.pose.position.z = distance_env ? (float)-SDL_atof(distance_env) : -1.8f;
         quad.size.width = width_env ? (float)SDL_atof(width_env) : 1.4375f;
         quad.size.height = height_env ? (float)SDL_atof(height_env) : 1.078125f;
+        if (Options_Polish()) {
+            quad.pose.position.z = -Options_Extra(VX_TV_DISTANCE)/100.f;
+            quad.pose.position.y = Options_Extra(VX_TV_Y)/100.f;
+            quad.size.width = 1.4375f * Options_Extra(VX_TV_SCALE)/100.f;
+            quad.size.height = quad.size.width * 0.75f;
+        }
         quad.subImage.swapchain = vr_composition_quad.swapchain;
         quad.subImage.imageRect.offset.x = 0;
         quad.subImage.imageRect.offset.y = 0;
         quad.subImage.imageRect.extent = vr_composition_quad.size;
         quad.subImage.imageArrayIndex = 0;
-        layers[layer_count++] = (const XrCompositionLayerBaseHeader *)&quad;
-        if (SDL_getenv("SDW_VR_CRT_COMPOSITION_TRACE") &&
-            SDL_getenv("SDW_VR_CRT_COMPOSITION_TRACE")[0] == '1')
-            SDL_Log("SheepDogVR composition quad: submitted VIEW pose=(0,0,%.3f) size=(%.4f,%.4f)",
-                    (double)quad.pose.position.z, (double)quad.size.width, (double)quad.size.height);
+        if (tv_submit_pose(&quad)) {
+            layers[layer_count++] = (const XrCompositionLayerBaseHeader *)&quad;
+            if (SDL_getenv("SDW_VR_CRT_COMPOSITION_TRACE") &&
+                SDL_getenv("SDW_VR_CRT_COMPOSITION_TRACE")[0] == '1')
+                SDL_Log("SheepDogVR composition quad: submitted %s pose=(%.4f,%.4f,%.4f) size=(%.4f,%.4f)",
+                        tv_anchor.spatial ? "LOCAL" : "VIEW", (double)quad.pose.position.x,
+                        (double)quad.pose.position.y, (double)quad.pose.position.z,
+                        (double)quad.size.width, (double)quad.size.height);
+        }
     }
     end.displayTime = game_display_time;
     end.environmentBlendMode = XR_ENVIRONMENT_BLEND_MODE_OPAQUE;

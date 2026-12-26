@@ -9,6 +9,13 @@ import org.libsdl.app.SDLActivity;
 public class EngineActivity extends SDLActivity {
     public static final class Resume extends EngineActivity {}
     private static final int RESTART = 0x4D52; // vr_restart_protocol.h
+    private MenuCanvas menuCanvas;
+    public int renderVrCard(java.nio.ByteBuffer output, java.nio.ByteBuffer lines,
+                            int page, int count, int stride, int width, int height) {
+        if (menuCanvas==null) menuCanvas=new MenuCanvas();
+        return menuCanvas.draw(output,lines,page,count,stride,width,height);
+    }
+
     private volatile boolean nativeReturned;
     private String TAG = "SDW-Q002";
 

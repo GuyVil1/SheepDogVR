@@ -48,6 +48,60 @@ static int EnvIsOne(const char *name)
     return value && strcmp(value, "1") == 0;
 }
 
+static int enhanced, fullUI, dialogues;
+// A separate value preserves the exact PCPolishV1 array used by earlier builds.
+static int tvSpatial = 1, tvOverride = -1;
+int Options_TvSpatial(void) { return tvOverride >= 0 ? tvOverride : tvSpatial; }
+int Options_TvForced(void) { return tvOverride >= 0; }
+
+int Options_SaveTvSpatial(int spatial)
+{
+    if (spatial != 0 && spatial != 1) return 0;
+    SaveKey *key = Save_OpenKey("VrOptions");
+    if (!key) return 0;
+    int ok = Save_SetValue(key, "TvSpatialV1", 3, &spatial, sizeof(spatial)) == SAVE_OK;
+    Save_CloseKey(key);
+    if (ok) tvSpatial = spatial;
+    return ok;
+}
+
+static int extra[VX_COUNT];
+const VrLimit vrLimits[VX_COUNT] = {
+    {0,1,1,0}, {0,3,1,3}, {0,1,1,0}, // gameplay soundtrack (original by default)
+    {30,240,10,100}, {60,900,30,360}, {0,1,1,0}, {0,1,1,0}, {0,40,1,15},
+    {80,120,5,100}, {145,225,5,175}, {-25,25,5,0},
+    {75,125,5,100}, {150,250,5,180}, {-30,30,5,0},
+    {0,1,1,0}, {100,200,5,150}, {15,100,5,50}
+};
+int Options_Polish(void) { return enhanced; }
+int Options_FullUI(void) { return fullUI; }
+int Options_Dialogue(void) { return dialogues; }
+int Options_Extra(int i) { return extra[i]; }
+int Options_MirrorWidth(void)
+{
+    static const int widths[] = {320,640,960,1280};
+    return widths[extra[VX_SIZE]];
+}
+static int checked(int i, int v)
+{
+    const VrLimit *l = &vrLimits[i];
+    return v >= l->low && v <= l->high && (v-l->low)%l->step == 0 ? v : l->initial;
+}
+int Options_SaveExtra(int first, int end, int value)
+{
+    int next[VX_COUNT];
+    if (first < 0 || first >= end || end > VX_COUNT) return 0;
+    SDL_memcpy(next, extra, sizeof(next));
+    for (int i=first; i<end; ++i)
+        next[i] = end-first == 1 ? checked(i,value) : vrLimits[i].initial;
+    SaveKey *key = Save_OpenKey("VrOptions");
+    if (!key) return 0;
+    int ok = Save_SetValue(key, "PCPolishV1", 3, next, sizeof(next)) == SAVE_OK;
+    Save_CloseKey(key);
+    if (ok) SDL_memcpy(extra, next, sizeof(extra));
+    return ok;
+}
+
 int Options_VrMenuEnabled(void)
 {
     const char *value = getenv("SDW_VR_OPTIONS_MENU");
@@ -56,6 +110,10 @@ int Options_VrMenuEnabled(void)
 
 void Options_VrInit(void)
 {
+    enhanced = g_options.vr && EnvIsOne("SDW_VR_OPTIONS_POLISH");
+    fullUI = g_options.vr && EnvIsOne("SDW_VR_UI_POLISH_FULL");
+    dialogues = g_options.vr && EnvIsOne("SDW_VR_DIALOGUE_PANEL_FIX");
+    for (int i=0; i<VX_COUNT; ++i) extra[i] = vrLimits[i].initial;
     const char *walk = getenv("SDW_VR_WALK_BOB");
     const char *meters = getenv("SDW_VR_WALK_BOB_METERS");
     const char *turn = getenv("SDW_VR_FIRSTPERSON_TURN_MODE");
@@ -72,6 +130,26 @@ void Options_VrInit(void)
         0
     };
     SaveKey *key = Save_OpenKey("VrOptions");
+    tvSpatial = 1;
+    const char *forced = getenv("SDW_VR_TV_SPATIAL_ANCHOR");
+    tvOverride = forced && !strcmp(forced,"0") ? 0 : forced && !strcmp(forced,"1") ? 1 : -1;
+    if (key) {
+        int value;
+        unsigned kind=0, len=sizeof(value);
+        if (Save_QueryValue(key,"TvSpatialV1",&kind,&value,&len)==SAVE_OK &&
+            kind==3 && len==sizeof(value) && (value==0 || value==1))
+            tvSpatial=value;
+    }
+    if (enhanced) {
+        unsigned kind=0, len=sizeof(extra);
+        int loaded[VX_COUNT];
+        if (key && Save_QueryValue(key,"PCPolishV1",&kind,loaded,&len)==SAVE_OK &&
+            kind==3 && len==sizeof(loaded))
+            for (int i=0; i<VX_COUNT; ++i) extra[i]=checked(i,loaded[i]);
+        // Explicit test-only overrides are isolated from the launch profile.
+        if (getenv("SDW_SAVE_DIR") && getenv("SDW_VR_TEST_MIRROR"))
+            extra[VX_MIRROR] = EnvIsOne("SDW_VR_TEST_MIRROR");
+    }
     VrPlayerOptions saved;
     unsigned type = 0, size = sizeof(saved);
     if (key && Save_QueryValue(key, VR_PLAYER_KEY, &type, &saved, &size) == SAVE_OK &&
@@ -111,6 +189,7 @@ void Options_VrInit(void)
         vrPreferences.snapDegrees = 30;
     vrPreferences.resolutionPercent = SDL_clamp(vrPreferences.resolutionPercent, 50, 100);
     vrPreferences.hdTextures = vrPreferences.hdTextures != 0;
+    if (enhanced) vrPreferences.resolutionPercent -= vrPreferences.resolutionPercent % 5;
     vrActiveResolution = vrPreferences.resolutionPercent;
     vrHdAvailable = 0;
     vrHdRoot = getenv("SDW_VR_HD_PACK_DIR");

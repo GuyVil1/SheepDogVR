@@ -4,6 +4,7 @@
 #include "sdw_types.h"
 #include "sdw_enums.h"
 #include "sdw_classes.h"
+#include "vr_menu_card.h"
 #include "draw2d.h"
 #include "fixed_math.h"
 #include "input.h"
@@ -102,6 +103,8 @@ VrReadingPanelScope::VrReadingPanelScope(int type)
         return;
     g_pPolyBin->Flush();
     VR_SetHistoricalPanelCapture(type);
+    VR_MenuBegin(Options_FullUI() ? VR_CARD_FRAME : -1);
+    if (Options_FullUI()) VR_MenuLine(0, " ", false);
     s_capturing = true;
     HudElement hud(HudElement::Stretch);
     Draw2D_FlatRect(g_screen.Draw2D_LayerToZ(g_screenLayerBase + 1), g_screen.ScaleX(0), g_screen.ScaleY(0),

@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('seed-restart-slot','quality-restart','xr-new','xr-load','intro-victory','level-select-seed','level-select-cancel','level-select','transition-chain','new-game-1-cancel-empty','new-game-2-refuse','new-game-2-cancel-overwrite','new-game-2-create','new-game-2-load','new-game-3-create','new-game-1-create')]
+    [ValidateSet('polish-original','polish-pack','polish-restore','music-bus','music-live','seed-restart-slot','quality-restart','xr-new','xr-load','intro-victory','level-select-seed','level-select-cancel','level-select','transition-chain','new-game-1-cancel-empty','new-game-2-refuse','new-game-2-cancel-overwrite','new-game-2-create','new-game-2-load','new-game-3-create','new-game-1-create')]
     [string[]]$Cases = @('intro-victory','new-game-2-refuse','new-game-2-cancel-overwrite','transition-chain'),
     [string]$Serial, [string]$AndroidSdk = "$env:LOCALAPPDATA\Android\Sdk"
 )
@@ -32,6 +32,7 @@ foreach ($mode in $Cases) {
         } until ($started -or (Get-Date) -ge $deadline)
         if (!$started) {throw "Activity not observed. Check USB and headset focus. Trace $tmp"}
         if ($mode -like 'xr-*') { Start-Sleep -Seconds 16 }
+        elseif ($mode -eq "music-live") { Start-Sleep -Seconds 17 }
         else { Start-Sleep -Seconds (2 + 3 * $expected) }
     } finally {
         if (!$reader.HasExited) { $reader.Kill() }
@@ -47,7 +48,7 @@ foreach ($mode in $Cases) {
     })
     $log | Set-Content "$out\$mode.log" -Encoding UTF8
     Remove-Item -LiteralPath $tmp
-    $log | Select-String 'isolated test|self-test|VR resume|VR level test|transition test|Native return|RC6 restart|Game systems initialized|Fatal signal|FATAL EXCEPTION' | ForEach-Object Line
+    $log | Select-String 'Q009 |POLISH-004|isolated test|self-test|VR resume|VR level test|transition test|Native return|RC6 restart|Game systems initialized|Fatal signal|FATAL EXCEPTION' | ForEach-Object Line
     if ($mode -like 'xr-*') {
         $log | Select-String 'Quest scene=|Quest test virtual|Quest projection|error|failed' | ForEach-Object Line
         if (!($log -match 'RC6 isolated test') -or !($log -match 'Quest test virtual A tick=270') -or

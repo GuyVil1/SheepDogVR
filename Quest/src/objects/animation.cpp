@@ -4,6 +4,7 @@ class Mat44;
 #include "../sdk/d3d7.h"
 #include "../sdk/ddraw.h"
 #include "../sdk/crt.h"
+#include "../platform/options.h"
 #include "../vr/vr.h"
 extern "C" char *getenv(const char *name);
 extern "C" int fprintf(FILE *stream, const char *format, ...);
@@ -740,7 +741,7 @@ void Instance_DrawAnimParts(Instance *instance, Animator *animation, Camera *cam
                          carriedOpacityEnabled && carriedOpacityEnabled[0] == '1' &&
                          carriedOpacitySetting && carriedOpacitySetting[0];
         if (useOpacity) {
-            instanceOpacity = (float)atof(carriedOpacitySetting);
+            instanceOpacity = Options_Polish() ? Options_Extra(VX_SHEEP)/100.f : (float)atof(carriedOpacitySetting);
             if (instanceOpacity < 0.0f) instanceOpacity = 0.0f;
             if (instanceOpacity > 1.0f) instanceOpacity = 1.0f;
         }

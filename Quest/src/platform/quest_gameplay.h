@@ -2,6 +2,13 @@
 static const char *const questProfile[][2] = {
     {"SDW_VR_HD_GPU_UPLOAD_FIX", "1"},
     {"SDW_VR_TITLE_SCREEN", "1"},
+    {"SDW_VR_TITLE_POLISH", "1"},
+    {"SDW_VR_MENU_POLISH", "1"},
+    {"SDW_VR_MENU_BACK_NAVIGATION_FIX", "1"},
+    {"SDW_VR_UI_POLISH_FULL", "1"},
+    {"SDW_VR_OPTIONS_POLISH", "1"},
+    {"SDW_VR_DIALOGUE_PANEL_FIX", "1"},
+    {"SDW_VR_TITLE_OPENING", "1"},
     {"SDW_VR_TITLE_NEW_GAME_FIX", "1"},
     {"SDW_VR_INTRO_LEVEL_RESTORATION", "1"},
     {"SDW_VR_INTRO_SKIP_DAFFY_LOOK", "1"},

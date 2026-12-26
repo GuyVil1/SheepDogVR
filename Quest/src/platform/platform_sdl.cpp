@@ -487,6 +487,9 @@ int main(int argc, char **argv)
             if (SDL_setenv_unsafe(setting[0], setting[1], 1)) return 1;
         // Absolute path outside files/original and the save directory. The RC6
         // loader appends retexture/<scene>/page_NN.png and checks availability.
+        char audioRoot[1024];
+        if (SDL_snprintf(audioRoot, sizeof(audioRoot), "%s/Audio", files) >= (int)sizeof(audioRoot) ||
+            SDL_setenv_unsafe("SDW_VR_AUDIO_DIR", audioRoot, 1)) return 1;
         char hdRoot[1024];
         if (SDL_snprintf(hdRoot, sizeof(hdRoot), "%s/hd-v0.1", files) >= (int)sizeof(hdRoot) ||
             SDL_setenv_unsafe("SDW_VR_HD_PACK_DIR", hdRoot, 1)) return 1;
@@ -494,13 +497,15 @@ int main(int argc, char **argv)
             char dir[512];
             SDL_snprintf(dir, sizeof(dir), "%s/q006-tests/%s", files, argv[3]);
             if (SDL_setenv_unsafe("SDW_SAVE_DIR", dir, 1)) return 1;
+            if (!SDL_strcmp(argv[4],"polish-original") &&
+                SDL_setenv_unsafe("SDW_VR_AUDIO_DIR",dir,1)) return 1;
             // A/B runs use fresh private profiles and no synthetic input.
             const bool atlas = !SDL_strcmp(argv[4], "atlas-hd-1") || !SDL_strcmp(argv[4], "atlas-sd-1") ||
                                !SDL_strcmp(argv[4], "atlas-hd-2") || !SDL_strcmp(argv[4], "atlas-sd-2");
             const bool world = atlas || !SDL_strcmp(argv[4], "msaa-0") || !SDL_strcmp(argv[4], "msaa-2") ||
                                !SDL_strcmp(argv[4], "msaa-4");
             const bool measure = world || !SDL_strcmp(argv[4], "scale-75") || !SDL_strcmp(argv[4], "scale-100");
-            if (SDL_setenv_unsafe("SDW_VR_SCALE", world || !SDL_strcmp(argv[4], "scale-100") ? "1.00" : "0.75", 1))
+            if (SDL_setenv_unsafe("SDW_VR_SCALE", world || !SDL_strncmp(argv[4],"polish-",7) || !SDL_strcmp(argv[4], "scale-100") ? "1.00" : "0.75", 1))
                 return 1;
             if (atlas && SDL_setenv_unsafe("SDW_VR_INITIAL_TEXTURE_QUALITY", argv[4][6] == 'h' ? "1" : "0", 1))
                 return 1;

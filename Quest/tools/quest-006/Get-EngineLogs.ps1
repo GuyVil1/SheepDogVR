@@ -38,7 +38,7 @@ $trace = @(foreach ($line in $lines[$start..($lines.Count-1)]) {
 })
 New-Item -ItemType Directory -Force "$out\logs" | Out-Null
 $trace | Set-Content "$out\logs\$run.log" -Encoding UTF8
-$trace | Select-String 'Q008 |Q007 MSAA|HD atlas|texture override|Touch OpenXR|Touch: profile|VR resume|VR restart|VR startup|Quest |Session state|Created swapchain|OpenXR runtime|native world:|SDW-Q006|Read MLT|SDL GPU|Vulkan|FATAL|Fatal signal|UnsatisfiedLinkError|SheepD3D:' | ForEach-Object Line
+$trace | Select-String 'POLISH-|Q009 |Q008 |Q007 MSAA|HD atlas|texture override|Touch OpenXR|Touch: profile|VR resume|VR restart|VR startup|Quest |Session state|Created swapchain|OpenXR runtime|native world:|SDW-Q006|Read MLT|SDL GPU|Vulkan|FATAL|Fatal signal|UnsatisfiedLinkError|SheepD3D:' | ForEach-Object Line
 if ($trace -match 'FATAL EXCEPTION|Fatal signal|UnsatisfiedLinkError|XR ERROR') {throw 'Native or XR failure'}
 if ($trace -match 'Stereo RC6') {
     foreach ($step in 'Game_Main entered','Game systems initialized','OpenXR runtime','Session state changed: 5','Created swapchain 0','Created swapchain 1','Quest XYZ SPIR-V','Oculus Touch actions attached','Quest projection focused=1 views=2 pairs=[1-9].*result=0') {

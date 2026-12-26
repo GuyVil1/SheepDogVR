@@ -16,6 +16,7 @@ IDirectInputDevice8A *g_pEnumJoystickDevice; /* the device DI_JoystickAxisEnumCa
 #ifdef SDW_ENABLE_VR
 #include "app_main.h"
 #include "../objects/camera.h"
+#include "../platform/options.h"
 #include "../vr/vr.h"
 #ifdef __ANDROID__
 // Avoid including Bionic's div_t alongside the historical CRT declarations.
@@ -67,7 +68,7 @@ long Joystick::Update()
         const float cameraYaw = (float)g_camera.rot.y * (2.0f * pi / 4096.0f);
         float referenceYaw = VR_GetGameplayRigYaw();
         const char *moveReference = getenv("SDW_VR_FIRSTPERSON_MOVE_REFERENCE");
-        if (VR_IsFirstPersonActive() && (!moveReference || strcmp(moveReference, "body") != 0))
+        if (VR_IsFirstPersonActive() && (Options_Polish() ? Options_Extra(VX_HEAD) : !moveReference || strcmp(moveReference, "body") != 0))
             referenceYaw += VR_GetHeadYaw();
         const float delta = cameraYaw - referenceYaw;
         const float c = cosf(delta), s = sinf(delta);
