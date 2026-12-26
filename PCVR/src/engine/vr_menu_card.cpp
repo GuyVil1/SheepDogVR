@@ -10,7 +10,7 @@ namespace {
 struct Line {
     int y;
     bool selected;
-    char text[320];
+    char text[2048];
 };
 struct Card {
     int page, count;
@@ -19,10 +19,46 @@ struct Card {
 Card current = {-1}, previous = {-1};
 }
 
+namespace {
+char speech[2048];
+int speechHeight = VR_CARD_H;
+int lastX;
+}
+
+void VR_QueueSpeech(const char *text)
+{
+    int n = 0;
+    for (const unsigned char *p = (const unsigned char *)text; *p && n < (int)sizeof(speech)-1; ++p) {
+        if (*p == 1) { p += 3; continue; } // expanded inline RGB token
+        if (*p >= 32 || *p == '\n') speech[n++] = (char)*p;
+    }
+    speech[n] = 0;
+}
+bool VR_HasSpeech() { return speech[0] != 0; }
+void VR_ClearSpeech() { speech[0] = 0; }
+int VR_SpeechHeight() { return speechHeight; }
+
+void VR_CardGlyph(unsigned char ch, int x, int y, int pitch)
+{
+    if (current.page != VR_CARD_SIGN || ch < 32) return;
+    if (!current.count || current.lines[current.count-1].y != y) {
+        if (current.count == 20) return;
+        VR_MenuLine(y, "", false);
+        lastX = x;
+    }
+    char *s = current.lines[current.count-1].text;
+    int n = (int)std::strlen(s);
+    if (n >= 316) return;
+    if (x > lastX + pitch/2) s[n++] = ' ';
+    s[n] = (char)ch;
+    lastX = x + pitch;
+}
+
 void VR_MenuBegin(int page)
 {
     current = {};
     current.page = page;
+    if (page == VR_CARD_DIALOGUE) VR_MenuLine(0, speech, false);
 }
 
 void VR_MenuLine(int y, const char *text, bool selected)
@@ -66,10 +102,36 @@ bool VR_MenuRaster(unsigned int *pixels)
     const bool main = current.page == 0;
     const bool options = current.page >= 100;
     bool ok = true;
-    for (int i = 0; i < current.count; ++i) {
+    if (current.page == VR_CARD_DIALOGUE) {
+        wchar_t text[2048] = {};
+        MultiByteToWideChar(1252,0,current.lines[0].text,-1,text,2048);
+        const UINT flags = DT_WORDBREAK | DT_CENTER | DT_NOPREFIX;
+        for (int size=66; size>=22; size-=2) {
+            HFONT font = CreateFontW(-size,0,0,0,FW_SEMIBOLD,FALSE,FALSE,FALSE,DEFAULT_CHARSET,
+                                     OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,ANTIALIASED_QUALITY,DEFAULT_PITCH,L"Segoe UI");
+            auto old = SelectObject(dc,font);
+            RECT area = {60,0,w-60,h};
+            DrawTextW(dc,text,-1,&area,flags|DT_CALCRECT);
+            const int height = area.bottom;
+            if (height <= h-72 && area.right <= w-60) {
+                speechHeight = height+72;
+                rect(5,5,w-10,h-10,RGB(7,20,45));
+                rect(0,speechHeight-5,w,5,cyan);
+                area = {60,36,w-60,speechHeight-36};
+                SetTextColor(dc,RGB(250,253,255));
+                ok = font && DrawTextW(dc,text,-1,&area,flags);
+                SelectObject(dc,old);
+                DeleteObject(font);
+                break;
+            }
+            SelectObject(dc,old);
+            DeleteObject(font);
+            ok = false;
+        }
+    } else if (current.page != VR_CARD_FRAME) for (int i = 0; i < current.count; ++i) {
         const Line &line = current.lines[i];
-        const bool heading = !main && i == 0;
-        const int center = main ? 144 + 160*i : options ? line.y*3+20 :
+        const bool heading = !main && i == 0 && current.page != VR_CARD_SIGN;
+        const int center = current.page == VR_CARD_SIGN ? 30 + line.y*3 : main ? 144 + 160*i : options ? line.y*3+20 :
                            current.page == 3 ? line.y*3+12 :
                            current.page == 5 ? 165+210*i :
                            current.page == 4 ? 114+170*i : 98+144*i;
@@ -81,7 +143,7 @@ bool VR_MenuRaster(unsigned int *pixels)
         if (heading) rect(w/2-106,center+half+2,212,3,cyan);
         wchar_t text[320];
         MultiByteToWideChar(1252,0,line.text,-1,text,320);
-        const int size = main ? 98 : options ? (line.y >= 178 ? 44 : 60) :
+        const int size = current.page == VR_CARD_SIGN ? 53 : main ? 98 : options ? (line.y >= 178 ? 44 : 60) :
                          current.page == 3 ? 64 : 82;
         auto font = [](int height) {
             return CreateFontW(-height,0,0,0,FW_SEMIBOLD,FALSE,FALSE,FALSE,DEFAULT_CHARSET,

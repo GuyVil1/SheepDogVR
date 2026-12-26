@@ -2397,8 +2397,12 @@ int Sdl3RenderDevice::PrepareVrPausePanel(const float *panelPose, int staticCont
     const bool frameContent = defuse || gauge;
     titlePrompt = title && uiType == VR_UI_TITLE && titleLogo && VR_TitleMenu_LogoPrompt();
     const Uint64 now = SDL_GetTicks();
-    int page = title && VR_TitleMenu_UsesWheelPresentation() && !titlePrompt &&
-               vrGadgetPanelPipeline ? VR_MenuPage() : -1;
+    const bool speech = !staticContent && uiType == VR_UI_NONE && VR_HasSpeech();
+    if (speech) VR_MenuBegin(VR_CARD_DIALOGUE);
+    const bool stage = title && VR_TitleMenu_UsesWheelPresentation();
+    const bool polished = (title && !titlePrompt && (stage || Options_FullUI() || Options_Polish())) ||
+                          (reading && Options_FullUI()) || speech;
+    int page = polished && vrGadgetPanelPipeline ? VR_MenuPage() : -1;
     if (page >= 0 && (!menuTexture || VR_MenuChanged())) {
         auto *pixels = static_cast<unsigned int *>(SDL_malloc(VR_CARD_W * VR_CARD_H * 4));
         Sdl3Texture card = {};
@@ -2423,9 +2427,9 @@ int Sdl3RenderDevice::PrepareVrPausePanel(const float *panelPose, int staticCont
     if (menuPage != page) menuSince = now;
     menuPage = page;
     if (page >= 0) {
-        panelPose = titlePose;
+        if (stage) panelPose = titlePose;
         const float t = SDL_min(1.0f, (float)(now - menuSince) / 135.0f);
-        menuAlpha = t*t*(3.0f - 2.0f*t);
+        menuAlpha = speech ? 1.f : t*t*(3.0f - 2.0f*t);
         titleAlpha = page == 0 && titleLogo ? 1.0f : 0.0f;
         titleStart = titleExit = 0;
     } else if (titlePrompt) {
@@ -2446,7 +2450,10 @@ int Sdl3RenderDevice::PrepareVrPausePanel(const float *panelPose, int staticCont
     }
     const u32 logoVertices = titleAlpha > 0.0f ? 6u : 0u;
     const float worldUnits = Sdl3_VrSetting("SDW_VR_WORLD_UNITS_PER_METER", 256.0f);
-    const float panelDistance = (staticContent ? Sdl3_VrSetting("SDW_VR_CRT_DISTANCE", 1.8f) :
+    const bool adjust = Options_Polish() && (title || reading || speech) && !titlePrompt;
+    const float uiScale = adjust ? Options_Extra(VX_UI_SCALE)/100.f : 1.f;
+    const float uiY = adjust ? Options_Extra(VX_UI_Y)/100.f : 0.f;
+    const float panelDistance = (adjust ? Options_Extra(VX_UI_DISTANCE)/100.f : speech ? 1.75f : staticContent ? Sdl3_VrSetting("SDW_VR_CRT_DISTANCE", 1.8f) :
                                  (title || reading || gauge || levelInfo || battery) ? 1.75f : Sdl3_VrSetting("SDW_VR_UI_DISTANCE_METERS",
                                                 Sdl3_VrSetting("SDW_VR_PAUSE_DISTANCE_METERS", 1.8f))) *
                                 worldUnits;
@@ -2461,6 +2468,7 @@ int Sdl3RenderDevice::PrepareVrPausePanel(const float *panelPose, int staticCont
     const float panelHorizontalOffset = (gauge ? -0.42f : battery ? 0.26f : 0.0f) * worldUnits;
     /* Historical UI is authored on the fixed 512 x 240 virtual screen. The
      * headset swapchain size must not change its aspect ratio. */
+    panelWidth *= uiScale;
     float panelHeight = panelWidth * (240.0f / 512.0f);
     const int uiState = VR_GetHistoricalUiState();
     const int uiTrace = SDL_getenv("SDW_VR_UI_TRACE") && SDL_getenv("SDW_VR_UI_TRACE")[0] == '1';
@@ -2487,12 +2495,12 @@ int Sdl3RenderDevice::PrepareVrPausePanel(const float *panelPose, int staticCont
         previousUiState = uiState;
         previousUiDrawCount = previousUiVertexCount = 0;
     }
-    if ((!staticContent && uiType == VR_UI_NONE) || !vrPausePanelPipeline ||
-        (!staticContent && !stereoVertexCount && !uiDebug))
+    if ((!staticContent && uiType == VR_UI_NONE && (!speech || page < 0)) || !vrPausePanelPipeline ||
+        (!staticContent && !speech && !stereoVertexCount && !uiDebug))
         return 1;
     if (SDL_getenv("SDW_VR_PAUSE_PANEL") && SDL_getenv("SDW_VR_PAUSE_PANEL")[0] == '0')
         return 1;
-    u32 sourceVertexCount = sight ? 24u : staticContent ? 6u : stereoVertexCount;
+    u32 sourceVertexCount = speech ? 0u : sight ? 24u : staticContent ? 6u : stereoVertexCount;
     if (vrPausePanelCaptureType != VR_UI_NONE) {
         u32 first = stereoVertexCount, end = 0;
         for (u32 drawIndex = 0; drawIndex < stereoDrawCount; ++drawIndex) {
@@ -2560,7 +2568,7 @@ int Sdl3RenderDevice::PrepareVrPausePanel(const float *panelPose, int staticCont
     forward[2] = -panelPose[10];
     for (u32 axis = 0; axis < 3; ++axis)
         center[axis] = panelPose[12 + axis] + forward[axis] * panelDistance +
-                       panelPose[4 + axis] * panelVerticalOffset + panelPose[axis] * panelHorizontalOffset;
+                       panelPose[4 + axis] * (panelVerticalOffset + uiY*worldUnits) + panelPose[axis] * panelHorizontalOffset;
     vrPausePanelCenter[0] = center[0];
     vrPausePanelCenter[1] = center[1];
     vrPausePanelCenter[2] = center[2];
@@ -2708,19 +2716,23 @@ int Sdl3RenderDevice::PrepareVrPausePanel(const float *panelPose, int staticCont
     // Both eyes share the stage pose. Keep the approved prompt geometry unchanged.
     auto stageQuad = [&](float width, float centerY, float aspect) {
         static const int corner[] = {0, 1, 3, 0, 3, 2};
-        const float w = width * worldUnits;
+        const float w = width * worldUnits * uiScale;
+        const float fraction = speech ? VR_SpeechHeight()/(float)VR_CARD_H : 1.f;
+        const float *pose = stage || titlePrompt ? titlePose : panelPose;
         for (int n = 0; n < 6; ++n) {
             const float u = (float)(corner[n] & 1), v = (float)(corner[n] >> 1);
             const float x = (u - 0.5f) * w;
-            const float y = centerY * worldUnits + (0.5f - v) * w / aspect;
+            const float y = (centerY*uiScale + uiY) * worldUnits + (0.5f - v) * w * fraction / aspect;
             auto &dst = vrPausePanelVertices[vrPausePanelVertexCount++];
-            dst = {titlePose[12] - titlePose[8]*panelDistance + titlePose[0]*x + titlePose[4]*y,
-                   titlePose[13] - titlePose[9]*panelDistance + titlePose[1]*x + titlePose[5]*y,
-                   titlePose[14] - titlePose[10]*panelDistance + titlePose[2]*x + titlePose[6]*y,
-                   0xffffffffu, 0xff000000u, u, v};
+            dst = {pose[12] - pose[8]*panelDistance + pose[0]*x + pose[4]*y,
+                   pose[13] - pose[9]*panelDistance + pose[1]*x + pose[5]*y,
+                   pose[14] - pose[10]*panelDistance + pose[2]*x + pose[6]*y,
+                   0xffffffffu, 0xff000000u, u, v*fraction};
         }
     };
-    if (page >= 0) stageQuad(page == 0 ? 1.30f : page >= 100 ? 1.96f : 1.63f, page == 0 ? 0.04f : 0.12f, 2.0f);
+    if (page == VR_CARD_DIALOGUE) stageQuad(1.62f, -0.36f, 2.f);
+    else if (page == VR_CARD_FRAME || page == VR_CARD_SIGN) stageQuad(1.65f, -0.07f/uiScale, 512.f/240.f);
+    else if (page >= 0) stageQuad(page == 0 ? 1.30f : page >= 100 ? 1.96f : 1.63f, page == 0 ? 0.04f : 0.12f, 2.0f);
     if (logoVertices) stageQuad(page == 0 ? 0.88f : 1.16f, page == 0 ? 0.56f : 0.59f, titleAspect);
     vrPausePanelReady = 1;
     if (uiTrace && (previousUiDrawCount != stereoDrawCount || previousUiVertexCount != sourceVertexCount)) {
@@ -2859,6 +2871,9 @@ int Sdl3RenderDevice::DrawVrPausePanel(SDL_GPUCommandBuffer *cmd, const float *v
         SDL_BindGPUFragmentSamplers(pass, 0, &image, 1);
         SDL_PushGPUFragmentUniformData(cmd, 0, &params, sizeof(params));
         SDL_DrawGPUPrimitives(pass, 6, 1, vrPausePanelVertexCount - (titleAlpha > 0 ? 12 : 6), 0);
+    }
+    if (menuPage >= 0 && menuPage != VR_CARD_FRAME) {
+        // The entire page has been typeset on the quad.
     } else if (vrPausePanelStaticContent) {
         SDL_GPUTextureSamplerBinding sampler;
         Sdl3PsParams params;
@@ -2876,6 +2891,10 @@ int Sdl3RenderDevice::DrawVrPausePanel(SDL_GPUCommandBuffer *cmd, const float *v
                 (vrPausePanelCaptureType != VR_UI_NONE && draw->historicalPanel != vrPausePanelCaptureType) ||
                 draw->firstVertex < vrPausePanelSourceStart)
                 continue;
+            // The first flushed primitive is the reading scope's flat card.
+            // Keep the original art, slot icons, choices and prompt glyphs.
+            if (menuPage == VR_CARD_FRAME && draw->firstVertex == vrPausePanelSourceStart &&
+                draw->vertexCount == 6) continue;
             const u32 first = draw->firstVertex - vrPausePanelSourceStart;
             const u32 count = vrPausePanelVertexCount - vrPausePanelDebugVertexCount - (titleAlpha > 0.0f ? 6u : 0u);
             if (first > count || draw->vertexCount > count - first)
@@ -7148,6 +7167,7 @@ int Sdl3RenderDevice::DrawVrBlackEye(SDL_GPUCommandBuffer *cmd, SDL_GPUTexture *
 
 long Sdl3RenderDevice::PresentVR()
 {
+    struct ClearSpeechOnExit { ~ClearSpeechOnExit() { VR_ClearSpeech(); } } clearSpeech;
     Uint64 frameStart = SDL_GetTicksNS();
     const Uint64 nowNs = frameStart;
     const int perf = SDL_getenv("SDW_VR_PERF") && SDL_getenv("SDW_VR_PERF")[0] == '1';
@@ -7611,8 +7631,11 @@ long Sdl3RenderDevice::PresentVR()
         // Keep the map out of cinematic isolation and its scene reset on exit.
         UpdateVrPausePanelAnchor(nativeRigView, eye, eyeCount, VR_UI_MAP);
         vrCinematicFrameReady = vrPausePanelAnchorValid && PrepareVrCinematicPanel(vrPausePanelAnchor, true);
-    } else if (nativeWorld && !transitionBlackout && !vrGpuFaulted && VR_GetHistoricalUiType() != VR_UI_NONE) {
-        UpdateVrPausePanelAnchor(nativeRigView, eye, eyeCount, VR_GetHistoricalUiType());
+    } else if (nativeWorld && !transitionBlackout && !vrGpuFaulted &&
+               (VR_GetHistoricalUiType() != VR_UI_NONE || (VR_HasSpeech() && !historicalTv && !cinematicHandoffThisFrame))) {
+        const int ui = VR_GetHistoricalUiType();
+        // Presentation-only anchor. Dialogue never changes input context or consumes a button.
+        UpdateVrPausePanelAnchor(nativeRigView, eye, eyeCount, ui ? ui : VR_CARD_DIALOGUE);
         if ((titleLogo && VR_TitleMenu_LogoPrompt()) || (VR_TitleMenu_UsesWheelPresentation() && VR_MenuPage() >= 0))
             Sdl3_InvertRigid(nativeRigView, titlePose);
         if (!vrPausePanelAnchorValid || !PrepareVrPausePanel(vrPausePanelAnchor, 0)) {

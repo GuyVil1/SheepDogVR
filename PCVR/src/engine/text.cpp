@@ -11,6 +11,12 @@
  * virtual HUD screen (Screen_ScaleX/Y convert). Strings may carry the inline colour code {0x01, r, g, b}: the emitters
  * skip its payload and switch g_pCurFont->color to it.
  */
+#ifdef SDW_ENABLE_VR
+#include "../platform/options.h"
+#include "vr_menu_card.h"
+#include "vr_reading_panel.h"
+#include "cine.h"
+#endif
 #include "sdw_types.h"
 #include "sdw_enums.h"
 #include "../sdk/d3d7.h"
@@ -685,6 +691,12 @@ s32 ScrollText_Run(u8 mode, char *text, s32 allowInput)
         g_scrollTextNextPage = (char *)pucText + (nI - numLen) - 1;
     else
         g_scrollTextNextPage = (char *)pucText + nI;
+#ifdef SDW_ENABLE_VR
+    // Copy only the expanded page selected by the original dialogue clock.
+    // Cine already carries these glyphs in its TV frame.
+    if (Options_Dialogue() && g_pProgress->optionBits.gate && !Cine_IsActiveBridge())
+        VR_QueueSpeech(pLine);
+#endif
     if (g_pProgress->optionBits.gate) /* Progress.optionFlags bit 2: the text is only drawn when it is set */
         Text_WordWrap(pLine, mode);
     g_scrollTextRemainMs -= g_dtRawMs;
@@ -1440,7 +1452,14 @@ struct TextDrawPass {
         z = g_screen.Draw2D_LayerToZ(g_textLayer);
     }
     void SetColor(const u8 *rgb) { color = rgb[0] | (rgb[1] << 8) | (rgb[2] << 16); }
-    void Glyph(u8 ch, s32 x, s32 y) { Text_DrawString(ch, x, y, z, color); }
+    void Glyph(u8 ch, s32 x, s32 y)
+    {
+#ifdef SDW_ENABLE_VR
+        if (Options_FullUI() && VR_IsCapturingReadingPanel() && y >= 0 && y < g_textWinH)
+            VR_CardGlyph(ch, x, y + g_textWinY, g_pCurFont->glyphWidth);
+#endif
+        Text_DrawString(ch, x, y, z, color);
+    }
     void EndLine(s32 x, s32 y)
     {
         g_pCurFont->color = color;

@@ -94,6 +94,8 @@ struct UiBitmapRect {
 #include "load_warmeshes.h"
 #include "../objects/menu.h"
 #include "input.h"
+#include "vr_menu_card.h"
+#include "../platform/options.h"
 #include "vr_reading_panel.h"
 #include "scenaric_loop.h"
 #include "id_list.h"
@@ -379,6 +381,7 @@ bool Ui_ReadVrSign(const char *text, TextBox *choice)
 #ifdef SDW_ENABLE_VR
     VR_OpenReadingPanel(VR_UI_SIGN);
     VrReadingPanelScope panel(VR_UI_SIGN);
+    if (!choice && Options_FullUI() && VR_IsCapturingReadingPanel()) VR_MenuBegin(VR_CARD_SIGN);
     HudElement hud(HudElement::Stretch);
     Text_SetFont(FONT_GAME);
     const int pitch = g_pCurFont->lineHeight;
