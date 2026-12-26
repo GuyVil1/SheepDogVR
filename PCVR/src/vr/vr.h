@@ -29,6 +29,8 @@ void VR_GamePollEvents(void);
 int VR_GameBeginFrame(void);
 int VR_GameGetView(int index, VRGameView *out);
 void VR_GameReleaseView(int index);
+int VR_TvPresentation(int source);
+int VR_TestTvAnchor(void);
 void VR_GameRecenter(void);
 void VR_GameEndFrame(void);
 void VR_GameEndFrameNoRender(void);

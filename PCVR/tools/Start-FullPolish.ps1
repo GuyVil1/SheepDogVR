@@ -9,6 +9,8 @@ param(
     [ValidateSet('0','1')][string]$DialogueFix='1',
     [ValidatePattern('^[a-zA-Z0-9_-]{1,48}$')][string]$TestProfile,
     [ValidateSet('fr','en','es','it','de','nl','pt')][string]$CaptureLanguage,
+    [ValidateSet('0','1')][string]$TvAnchor,
+    [switch]$EnableHd,
     [string]$HdPack,
     [ValidateSet('graphics','audio','comfort','controls','guide','cinema','languages','bonus','reset','hub','level','dialogue','reading','question','save','replace','seed','persist','verify','title','main','slots','load','options','quit','overwrite')][string]$Page = 'main',
     [string]$GameDirectory,
@@ -59,6 +61,15 @@ $settings=@{
     SDW_VR_UI_POLISH_FULL=$FullUI
     SDW_VR_OPTIONS_POLISH=$OptionsPolish
     SDW_VR_DIALOGUE_PANEL_FIX=$DialogueFix
+}
+# Omitted: keep the profile editable. Explicit 0/1 is a process-only override.
+if(!$PSBoundParameters.ContainsKey('TvAnchor') -and !$Capture -and $env:SDW_VR_TV_SPATIAL_ANCHOR -in '0','1'){
+    $TvAnchor=$env:SDW_VR_TV_SPATIAL_ANCHOR
+}
+if($TvAnchor -in '0','1'){$settings.SDW_VR_TV_SPATIAL_ANCHOR=$TvAnchor}
+if($EnableHd){
+    if(!$HdPack -or !$TestProfile){throw 'Use -EnableHd with -HdPack and an explicit -TestProfile.'}
+    $settings.SDW_VR_INITIAL_TEXTURE_QUALITY='1'
 }
 if($HdPack){
     if(!(Test-Path -LiteralPath "$HdPack\retexture" -PathType Container)){throw 'Expected retexture under -HdPack.'}

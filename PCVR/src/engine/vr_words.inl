@@ -89,6 +89,10 @@ static const char *const words[][7] = {
     {"Follow text", "Suivre les textes", "Wie Text", "Tekst volgen", "Seguir texto", "Segui testo", "Seguir texto"},
     {"Textures", "Qualit\351 des textures", "Texturqualit\344t", "Textuurkwaliteit", "Calidad de texturas", "Qualit\340 texture", "Qualidade das texturas"},
     {"Follow text language", "Suivre la langue des textes", "Wie Textsprache", "Teksttaal volgen", "Seguir idioma del texto", "Segui lingua testo", "Seguir idioma do texto"},
+    {"TV anchoring", "Ancrage de la t\351l\351vision", "TV-Verankerung", "Verankering van de tv", "Anclaje del televisor", "Ancoraggio TV", "Ancoragem da TV"},
+    {"Fixed in space", "Fixe dans l'espace", "Im Raum fixiert", "Vast in de ruimte", "Fijo en el espacio", "Fissa nello spazio", "Fixa no espa\347o"},
+    {"Follows head", "Suit la t\352te", "Folgt dem Kopf", "Volgt het hoofd", "Sigue la cabeza", "Segue la testa", "Segue a cabe\347a"},
+    {"Launch override", "Mode impos\351 au lancement", "Beim Start vorgegeben", "Bij het starten ingesteld", "Modo fijado al iniciar", "Modalit\340 imposta all'avvio", "Modo definido na inicializa\347\343o"},
 };
 static const char *Local(const char *key)
 {

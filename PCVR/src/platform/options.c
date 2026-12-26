@@ -27,6 +27,22 @@ static int EnvIsOne(const char *name)
 }
 
 static int enhanced, fullUI, dialogues;
+// A separate value preserves the exact PCPolishV1 array used by earlier builds.
+static int tvSpatial = 1, tvOverride = -1;
+int Options_TvSpatial(void) { return tvOverride >= 0 ? tvOverride : tvSpatial; }
+int Options_TvForced(void) { return tvOverride >= 0; }
+
+int Options_SaveTvSpatial(int spatial)
+{
+    if (spatial != 0 && spatial != 1) return 0;
+    SaveKey *key = Save_OpenKey("VrOptions");
+    if (!key) return 0;
+    int ok = Save_SetValue(key, "TvSpatialV1", 3, &spatial, sizeof(spatial)) == SAVE_OK;
+    Save_CloseKey(key);
+    if (ok) tvSpatial = spatial;
+    return ok;
+}
+
 static int extra[VX_COUNT];
 const VrLimit vrLimits[VX_COUNT] = {
     {0,1,1,0}, {0,3,1,3}, {0,0,1,0}, // original soundtrack only
@@ -92,6 +108,16 @@ void Options_VrInit(void)
         0
     };
     SaveKey *key = Save_OpenKey("VrOptions");
+    tvSpatial = 1;
+    const char *forced = getenv("SDW_VR_TV_SPATIAL_ANCHOR");
+    tvOverride = forced && !strcmp(forced,"0") ? 0 : forced && !strcmp(forced,"1") ? 1 : -1;
+    if (key) {
+        int value;
+        unsigned kind=0, len=sizeof(value);
+        if (Save_QueryValue(key,"TvSpatialV1",&kind,&value,&len)==SAVE_OK &&
+            kind==3 && len==sizeof(value) && (value==0 || value==1))
+            tvSpatial=value;
+    }
     if (enhanced) {
         unsigned kind=0, len=sizeof(extra);
         int loaded[VX_COUNT];

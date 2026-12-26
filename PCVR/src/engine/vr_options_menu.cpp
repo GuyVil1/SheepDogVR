@@ -1515,6 +1515,11 @@ int VR_OptionsMenu_SelfTest(const char *mode)
                     if (menu.page!=Root) return false;
                     SetPage(Root,0); release();
                 }
+                if (is("cinema")) {
+                    if (!VR_TestTvAnchor()) return false;
+                    Platform_Log("POLISH-005 TV pose PASS spatial=%d forced=%d",
+                                 Options_TvSpatial(),Options_TvForced());
+                }
                 if (is("guide")) target=3;
                 if (target>=0) {
                     for (int i=0;i<target;i++) move(true);
@@ -1531,6 +1536,13 @@ int VR_OptionsMenu_SelfTest(const char *mode)
                         if (!VR_OptionsMenu_SelfTest("level-select-seed") || !StoreField(Amplitude,13)) return false;
                     } else if (is("persist")) {
                         if (ReadField(Amplitude)!=13 || ReadField(VX_UI_SCALE)!=100) return false;
+                        if (ReadField(TvSpatial)!=1 || Options_TvForced()) return false;
+                        SetPage(CinemaPage,3); release(); press(); release(); adjust(false);
+                        if (!menu.editing || menu.draft!=0) return false;
+                        press(true); release();
+                        if (ReadField(TvSpatial)!=1) return false;
+                        press(); release(); adjust(false); press(); release();
+                        if (menu.saveFailed || ReadField(TvSpatial)!=0) return false;
                         SetPage(CinemaPage,0); release(); press(); release(); adjust(true);
                         if (!menu.editing || menu.draft!=105) return false;
                         press(); release();
@@ -1543,6 +1555,7 @@ int VR_OptionsMenu_SelfTest(const char *mode)
                         if (ReadField(SoundMusic)!=before) return false;
                         SetPage(Root,0);
                     } else {
+                        if (ReadField(TvSpatial)!=0) return false;
                         if (ReadField(Amplitude)!=13 || ReadField(VX_UI_SCALE)!=105) return false;
                         for (Page p : sections) {
                             SetPage(p,Layout(p).count-2); release(); press(); release();
@@ -1553,9 +1566,10 @@ int VR_OptionsMenu_SelfTest(const char *mode)
                             if (menu.saveFailed || menu.page!=p) return false;
                         }
                         if (ReadField(Amplitude)!=8 || ReadField(VX_UI_SCALE)!=100) return false;
+                        if (ReadField(TvSpatial)!=1 || !StoreField(TvSpatial,0)) return false;
                         if (!StoreField(VX_SHEEP,65)) return false;
                         SetPage(Root,7); release(); press(); release(); move(false); press(); release();
-                        if (menu.saveFailed || ReadField(VX_SHEEP)!=50) return false;
+                        if (menu.saveFailed || ReadField(TvSpatial)!=1 || ReadField(VX_SHEEP)!=50) return false;
                     }
                 }
             } else if (extra) return false;

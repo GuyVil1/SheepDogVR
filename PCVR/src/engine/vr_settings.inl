@@ -1,7 +1,7 @@
 // This adapter keeps the original slot, language, resume and pause state machines.
 enum Field {
     SoundMusic=VX_COUNT, SoundVoice, SoundFx, Subtitle, Bob, Amplitude, TurnSnap, Degrees,
-    Scale, Quality, Neutral, GoText, GoVoice, GoLevel, GoGuide, CenterView,
+    Scale, Quality, Neutral, TvSpatial, GoText, GoVoice, GoLevel, GoGuide, CenterView,
     Restore, RestoreAll, Return, Info, Category
 };
 static const Page sections[] = {DisplayPage, AudioPage, ComfortPage, ControlsPage, CinemaPage, LanguagesPage, CheatsPage};
@@ -67,6 +67,7 @@ static Rows Layout(Page page)
             add(VX_UI_SCALE,"UI size");
             add(VX_UI_DISTANCE,"UI distance");
             add(VX_UI_Y,"UI height");
+            add(TvSpatial,"TV anchoring");
             add(VX_TV_SCALE,"TV size");
             add(VX_TV_DISTANCE,"TV distance");
             add(VX_TV_Y,"TV height");
@@ -105,6 +106,7 @@ static int ReadField(int id)
         case Degrees: return p.snapDegrees;
         case Scale: return p.resolutionPercent;
         case Quality: return p.hdTextures;
+        case TvSpatial: return Options_TvSpatial();
         case Neutral: return Options_VrSamNeutralized();
         default: return 0;
     }
@@ -139,6 +141,7 @@ static bool StoreField(int id, int value)
         case Degrees: p.snapDegrees=value; break;
         case Scale: p.resolutionPercent=value; break;
         case Quality: p.hdTextures=value; break;
+        case TvSpatial: return Options_SaveTvSpatial(value)!=0;
         case Neutral: Options_VrSetSamNeutralized(value); return true;
         default: return false;
     }
@@ -162,6 +165,7 @@ static bool RestoreSettings(Page page)
         if (page==ControlsPage && !Options_SaveExtra(VX_INVERT,VX_UI_SCALE,0)) return false;
         if (page==CinemaPage && !Options_SaveExtra(VX_UI_SCALE,VX_COUNT,0)) return false;
     }
+    if ((all || page==CinemaPage) && !Options_SaveTvSpatial(1)) return false;
     if (all || page==AudioPage) {
         if (!all && !Options_SaveExtra(VX_MUSIC,VX_MUSIC+1,0)) return false;
         Preview(SoundMusic,192); Preview(SoundVoice,255); Preview(SoundFx,255);
@@ -231,7 +235,7 @@ static bool FullInput(const Rows &rows, bool up, bool down, bool left, bool righ
         menu.returnPage=menu.page;
         menu.returnRow=menu.row;
         SetPage(ResetConfirm,1);
-    } else if (id<GoText && id!=VX_MUSIC) {
+    } else if (id<GoText && id!=VX_MUSIC && !(id==TvSpatial && Options_TvForced())) {
         menu.draft=menu.beforeEdit=ReadField(id);
         menu.editing=menu.waitRelease=true;
         menu.saveFailed=false;
@@ -251,6 +255,7 @@ static void FullDraw(const Rows &rows)
         char value[160]={}, line[320];
         const char *name=nullptr;
         if (id==VX_MUSIC) name=Local("Remastered unavailable");
+        else if (id==TvSpatial) name=Local(v?"Fixed in space":"Follows head");
         else if (id==GoText) name=DisplayName(LangPack_ChosenText());
         else if (id==GoVoice) name=LangPack_ChosenVoices()<0 ? Local("Follow text") : DisplayName(LangPack_ChosenVoices());
         else if (id==VX_HEAD) name=Local(v?"Head":"Body");
@@ -277,6 +282,7 @@ static void FullDraw(const Rows &rows)
     const int id=rows.data[menu.row].id;
     if (menu.saveFailed) Print(219,Tr(SaveFailed));
     else if (menu.restartFailed) Print(219,Tr(RestartFailed));
+    else if (id==TvSpatial && Options_TvForced()) Print(219,Local("Launch override"));
     else if (id==GoText) Print(219,Tr(NextScene));
     else if (id==Quality && !Options_VrHdAvailable()) Print(219,Tr(HdMissing));
     else if (id==Quality && VR_OptionsHdFallbackPages()) Print(219,Tr(HdPartial));

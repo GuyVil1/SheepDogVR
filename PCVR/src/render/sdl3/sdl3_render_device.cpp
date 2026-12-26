@@ -7235,6 +7235,7 @@ long Sdl3RenderDevice::PresentVR()
     cinematicPresentationEnabled = compositionLayerRequestedByConfig || crtEnabled || cinematicCaptureEnabled;
     const bool samCaptureTv = VR_IsSamCaptureTvActive();
     const bool historicalTv = staticCrtTest || Cine_IsActiveBridge() || samCaptureTv;
+    const bool tvReset = VR_TvPresentation(!historicalTv ? 0 : samCaptureTv ? 2 : staticCrtTest ? 3 : 1);
     // Capture also ends with ordinary world and fade draws. Submit their last
     // batch to the historical target before either TV presentation samples it.
     const bool mapTv = nativeWorld && !historicalTv && VR_IsMapMenuActive();
@@ -7452,6 +7453,10 @@ long Sdl3RenderDevice::PresentVR()
         }
         vrCinematicWasActive = 1;
     }
+    // The geometric fallback already freezes its pose on entry. Refresh only
+    // that pose on explicit TV recenter, without restarting capture or masks.
+    if (tvReset && cinematicActive && cinematicWasActiveBeforeFrame && crtEnabled)
+        vrCinematicAnchorValid = Sdl3_BuildVrUiAnchor(nativeRigView, eye, eyeCount, vrCinematicAnchor);
     if (compositionLayerRequestedByConfig && VR_CompositionQuadAvailable() &&
         historicalTv && !vrGpuFaulted) {
         const int cinematicSkyMaskFix = SDL_getenv("SDW_VR_CINEMATIC_SKY_MASK_FIX") &&
