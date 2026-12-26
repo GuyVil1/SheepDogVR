@@ -251,8 +251,8 @@ static void FullDraw(const Rows &rows)
         char value[160]={}, line[320];
         const char *name=nullptr;
         if (id==VX_MUSIC) name=Local("Remastered unavailable");
-        else if (id==GoText) name=LangPack_Name(LangPack_ChosenText());
-        else if (id==GoVoice) name=LangPack_ChosenVoices()<0 ? Local("Follow text") : LangPack_Name(LangPack_ChosenVoices());
+        else if (id==GoText) name=DisplayName(LangPack_ChosenText());
+        else if (id==GoVoice) name=LangPack_ChosenVoices()<0 ? Local("Follow text") : DisplayName(LangPack_ChosenVoices());
         else if (id==VX_HEAD) name=Local(v?"Head":"Body");
         else if (id==TurnSnap) name=Tr(v?Snap:Smooth);
         else if (id==Quality) name=v ? Tr(Hd) : Local("Original");

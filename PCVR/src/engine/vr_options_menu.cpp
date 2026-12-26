@@ -17,6 +17,8 @@
 #include "fade.h"
 #include "fixed_math.h"
 #include "game_state.h"
+#include "interface.h"
+void Ui_DrawTextBox(TextBox *, u16);
 #include "input.h"
 #include "langpack.h"
 #include "maths.h"
@@ -195,6 +197,20 @@ int VoiceAt(int row)
                 return i;
     }
     return -1;
+}
+
+static const char *DisplayName(int lang)
+{
+    if (Options_Polish()) switch (LangPack_GameLanguageOf(lang)) {
+        case (u8)GAME_LANG_FRENCH: return "Fran\347ais";
+        case (u8)GAME_LANG_GERMAN: return "Deutsch";
+        case (u8)GAME_LANG_DUTCH: return "Nederlands";
+        case GAME_LANG_SPANISH: return "Espa\361ol";
+        case GAME_LANG_ITALIAN: return "Italiano";
+        case GAME_LANG_BRAZILIAN: return "Portugu\352s (Brasil)";
+        case GAME_LANG_ENGLISH: return "English";
+    }
+    return LangPack_Name(lang);
 }
 
 int FullCount(Page page);
@@ -482,9 +498,9 @@ const char *RowText(int row, char *line, unsigned size)
     if (menu.page == Root)
         return Tr(categories[row]);
     if (menu.page == TextList)
-        return LangPack_Name(row);
+        return DisplayName(row);
     if (menu.page == VoiceList)
-        return row == 0 ? Tr(FollowText) : LangPack_Name(VoiceAt(row));
+        return row == 0 ? Tr(FollowText) : DisplayName(VoiceAt(row));
     if (menu.page == ControlsPage) {
         if (menu.fromPause && row == 0)
             return Tr(Recenter);
@@ -525,6 +541,7 @@ int FullCount(Page page) { return Layout(page).count; }
 
 } // namespace
 
+const char *VR_NavigationHint() { return Tr(MenuKeys); }
 const char *VR_Words(const char *key) { return Local(key); }
 const char *VR_OptionsMenu_Label() { return Tr(Options); }
 bool VR_OptionsMenu_Active() { return menu.active; }
@@ -1450,22 +1467,139 @@ int VR_OptionsMenu_SelfTest(const char *mode)
         if (getenv("SDW_VR_TITLE_CAPTURE") && getenv("SDW_VR_TITLE_CAPTURE")[0] == '1') {
             VR_TitleMenu_SetEnabled(1);
             VR_TitleMenu_Update();
-            if (!VR_TitleMenu_TestPage(getenv("SDW_VR_MENU_CAPTURE")))
+            const char *page=getenv("SDW_VR_MENU_CAPTURE");
+            if (!page) page="title";
+            auto is=[&](const char *key){return !strcmp(page,key);};
+            const char *names[]={"graphics","audio","comfort","controls","cinema","languages","bonus"};
+            int target=-1;
+            for (int i=0;i<7;++i) if (is(names[i])) target=i;
+            const bool extra=target>=0 || is("guide") || is("reset") || is("seed") || is("persist") || is("verify");
+            const bool panel=is("dialogue") || is("reading") || is("question") || is("save") || is("replace");
+            if (const char *id=getenv("SDW_VR_CAPTURE_LANGUAGE")) {
+                int lang=0;
+                while (lang<LangPack_Count() && LangPack_TextBlock(lang)!=id[0]-'0') ++lang;
+                if (lang==LangPack_Count()) return false;
+                LangPack_ChooseText(lang);
+                LangPack_ApplyChosen();
+            }
+            if (!VR_TitleMenu_TestPage(extra?"options":panel || is("hub") || is("level")?"main":page))
                 return false;
-            if (VR_OptionsMenu_Active()) {
-                auto input = [](bool accept, bool back) {
-                    UpdateInput(false, false, false, false, accept, back, accept || back);
-                };
-                input(false, false);
-                input(true, false);
-                if (menu.page != AudioPage) return false;
-                input(false, false);
-                input(false, true);
-                input(false, true); // A held back must not also close the root.
-                if (menu.page != Root || !menu.active) return false;
-                input(false, false);
+            if (is("hub") || is("level")) {
+                if (is("hub")) VR_OptionsMenu_OpenHubPause();
+                else VR_OptionsMenu_OpenLevelPause();
+                Page parent=menu.page;
+                if (RowCount()!=4) return false;
+                release(); move(true); press(); release();
+                if (menu.page!=Root) return false;
+                press(true); press(true);
+                if (menu.page!=parent || menu.row!=1) return false;
+                release(); move(true);
+                if (is("hub")) move(true);
+                press();
+                if (menu.row!=1 || menu.page!=(is("hub")?HubExitConfirm:LevelRestartConfirm)) return false;
+                release(); press(true); release();
+                if (menu.page!=parent) return false;
+                SetPage(parent,0);
+            } else if (VR_OptionsMenu_Active() && Options_Polish()) {
+                for (int i=0;i<7;++i) {
+                    release(); press();
+                    if (menu.page!=sections[i]) return false;
+                    release(); press(true); press(true);
+                    if (menu.page!=Root || !menu.active || menu.row!=i) return false;
+                    release(); move(true);
+                }
+                press();
+                if (menu.page!=ResetConfirm || menu.row!=1) return false;
+                if (!is("reset")) {
+                    release(); press(); release();
+                    if (menu.page!=Root) return false;
+                    SetPage(Root,0); release();
+                }
+                if (is("guide")) target=3;
+                if (target>=0) {
+                    for (int i=0;i<target;i++) move(true);
+                    press(); release();
+                    if (menu.page!=sections[target]) return false;
+                    if (is("guide")) { move(true); move(true); press(); if (menu.page!=GuidePage) return false; }
+                }
+                if (is("seed") || is("persist") || is("verify")) {
+                    const char *path=getenv("SDW_SAVE_DIR");
+                    if (!path) return false;
+                    const char *name=strrchr(path,'\\');
+                    if (!name || strncmp(name+1,"qa-",3)) return false;
+                    if (is("seed")) {
+                        if (!VR_OptionsMenu_SelfTest("level-select-seed") || !StoreField(Amplitude,13)) return false;
+                    } else if (is("persist")) {
+                        if (ReadField(Amplitude)!=13 || ReadField(VX_UI_SCALE)!=100) return false;
+                        SetPage(CinemaPage,0); release(); press(); release(); adjust(true);
+                        if (!menu.editing || menu.draft!=105) return false;
+                        press(); release();
+                        if (menu.saveFailed || ReadField(VX_UI_SCALE)!=105) return false;
+                        SetPage(AudioPage,0); release();
+                        int before=ReadField(SoundMusic);
+                        press(); release(); adjust(before<128);
+                        if (ReadField(SoundMusic)==before) return false;
+                        press(true); release();
+                        if (ReadField(SoundMusic)!=before) return false;
+                        SetPage(Root,0);
+                    } else {
+                        if (ReadField(Amplitude)!=13 || ReadField(VX_UI_SCALE)!=105) return false;
+                        for (Page p : sections) {
+                            SetPage(p,Layout(p).count-2); release(); press(); release();
+                            if (menu.page!=ResetConfirm || menu.row!=1) return false;
+                            press(true); release();
+                            if (menu.page!=p) return false;
+                            press(); release(); move(false); press(); release();
+                            if (menu.saveFailed || menu.page!=p) return false;
+                        }
+                        if (ReadField(Amplitude)!=8 || ReadField(VX_UI_SCALE)!=100) return false;
+                        if (!StoreField(VX_SHEEP,65)) return false;
+                        SetPage(Root,7); release(); press(); release(); move(false); press(); release();
+                        if (menu.saveFailed || ReadField(VX_SHEEP)!=50) return false;
+                    }
+                }
+            } else if (extra) return false;
+            else if (VR_OptionsMenu_Active()) {
+                release(); press(); release();
+                if (menu.page!=AudioPage) return false;
+                press(true); press(true); release();
+                if (menu.page!=Root || !menu.active) return false;
             }
             g_pPolyBin->Render_BeginFrame();
+            if (panel) {
+                VR_SetHistoricalUiHint(VR_UI_TITLE,0,0);
+                // Exercise the real formatters on a localized warning, without scripting an NPC or a voice.
+                if (is("save") || is("replace")) {
+                    extern void VR_TestSavePanel(bool);
+                    VR_NativeFpsResetForScene(SCENE_HUB);
+                    VR_TestSavePanel(is("replace"));
+                    if (VR_MenuPage()<200 || VR_MenuPage()>=300) return false;
+                } else if (is("question")) {
+                    g_pProgress->optionBits.gate=0;
+                    Menu_BuildConfirmMenu();
+                    TextBox box={};
+                    static char question[128];
+                    snprintf(question,sizeof(question),"%s",Local("Return to hub?"));
+                    box.text=question;
+                    box.rect[0]=32; box.rect[1]=30; box.rect[2]=448; box.rect[3]=180;
+                    Ui_DrawTextBox(&box,0xffff);
+                    if (!box.fits || !VR_HasSpeech()) return false;
+                } else if (is("dialogue")) {
+                    static char sample[256];
+                    snprintf(sample,sizeof(sample),"$50$%s",Tr(RestartWarning));
+                    g_letterboxState=LETTERBOX_OPEN;
+                    g_pProgress->optionBits.gate=0;
+                    Dialogue_Show(sample,0);
+                    if (VR_HasSpeech()) return false;
+                    g_pProgress->optionBits.gate=1;
+                    Dialogue_Show(sample,0);
+                    if (!VR_HasSpeech()) return false;
+                } else {
+                    VR_NativeFpsResetForScene(SCENE_HUB);
+                    Ui_ReadVrSign(Tr(RestartWarning),nullptr);
+                    if (VR_MenuPage()!=VR_CARD_SIGN) return false;
+                }
+            }
             g_pPolyBin->Render_EndFrame(1);
         }
         return VR_TestGameplayGpu();

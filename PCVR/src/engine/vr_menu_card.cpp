@@ -97,7 +97,7 @@ void VR_MenuLine(int y, const char *text, bool selected)
     Line &line = current.lines[current.count++];
     line.y = y;
     line.selected = selected;
-    std::strncpy(line.text, text, sizeof(line.text) - 1);
+    std::strncpy(line.text, text, current.page==VR_CARD_DIALOGUE ? sizeof(line.text)-1 : 319);
 }
 
 int VR_MenuPage() { return current.count ? current.page : -1; }

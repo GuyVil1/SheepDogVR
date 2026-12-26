@@ -2,6 +2,7 @@
 #define SDW_ENGINE_VR_OPTIONS_MENU_H
 
 #ifdef SDW_ENABLE_VR
+const char *VR_NavigationHint();
 const char *VR_Words(const char *key);
 void VR_ReadMenuNavigation(bool *up, bool *down, bool *left, bool *right);
 void VR_OptionsMenu_Open(bool fromPause);
