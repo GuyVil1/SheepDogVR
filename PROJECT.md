@@ -1,12 +1,12 @@
 # SheepDogVR · éditions indépendantes
 
-## POLISH-004-001 · Essai PCVR en attente
+## PCVR · POLISH-004 validé sur Quest 3S en PCVR
 
-La branche PCVR expérimente une ouverture synchronisée et un pack musical local facultatif. Originale reste la bande-son de jeu par défaut. La référence validée reste polish-005-validated. [Journal, inventaire et protocole](PCVR/docs/polish-004.md).
+Le 26 décembre 2026, le testeur confirme le changement de bande-son en temps réel, y compris en jeu. Référence locale `polish-004-validated`, binaire ae4519a et lanceur 3b2fd28. Gel fonctionnel PCVR rétabli hors correctifs. [Journal et archive](PCVR/docs/polish-004.md).
 
 ## PCVR · Référence gelée
 
-Le 26 décembre 2026, le testeur confirme la validation intégrale de POLISH-005-001 sur Quest 3S en PCVR. Il a éprouvé les options, l'ancrage spatial et plusieurs niveaux sans constater de régression. La télévision est fixe par défaut. Le choix « Suit la tête » reste mémorisé. Gel fonctionnel PCVR hors correctifs de bugs et POLISH-004. [Journal](PCVR/docs/polish-005.md).
+Le 26 décembre 2026, le testeur confirme la validation intégrale de POLISH-005-001 sur Quest 3S en PCVR. Il a éprouvé les options, l'ancrage spatial et plusieurs niveaux sans constater de régression. La télévision est fixe par défaut. Le choix « Suit la tête » reste mémorisé. Gel fonctionnel PCVR hors correctifs de bugs. [Journal](PCVR/docs/polish-005.md).
 
 La référence Windows publiée reste v1.1.6-rc.6. La référence PCVR locale pour POLISH-004 est le tag annoté `polish-005-validated`. Le 26 décembre 2026, le testeur a confirmé sur Quest 3S en PCVR les trois étapes de finition, y compris les paramètres, les menus, les panneaux, les dialogues et les contrôles de non-régression. [Journal et archive](PCVR/docs/polish-003.md). La référence autonome est quest-008-hd-validated, APK 0.0.8-hd.1. Les deux arbres src restent indépendants. Les chemins CMake sont relatifs à la racine de chaque édition. Les outils communs orchestrent les builds et les manifestes.
 

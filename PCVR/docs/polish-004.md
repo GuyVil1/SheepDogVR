@@ -61,3 +61,9 @@ Sur Quest 3S en PCVR (ae4519a), le testeur confirme le bon fonctionnement de l�
 Dix captures sur profil isolé avec HD et pack complet. Les modes forcés affichent respectivement Originale et Remasterisée. Sans surcharge, le test d’accueil modifie la ligne, relit Remasterisée au lancement suivant et rétablit Originale par réinitialisation. Empreinte de Progress.dat inchangée. Les tests de pause du hub et du niveau vérifient l’accès aux paramètres et le retour. Les deux entrées utilisent le même FullInput et la même condition Music_Available() && Music_Forced()<0, indépendamment de fromPause. Ces tests de pause ne changent pas eux-mêmes la piste. Journal local dans PCVR/build-vr/polish004-002.log.
 
 **À confirmer au casque.** Lancer Start-FullPolish.ps1 avec -TestProfile polish004, -Opening 1 et le pack HD, sans -Remastered. Choisir Remasterisée depuis l’accueil, entrer dans un niveau, choisir Originale depuis la pause puis reprendre. Faire le trajet inverse et relancer pour contrôler la persistance. Le générique et Jungle dans les menus restent indépendants du choix de jeu. Aucune fusion ou publication.
+
+## Clôture · 26 décembre 2026
+
+Le testeur confirme sur Quest 3S en PCVR la validation de POLISH-004-002. Il peut basculer librement entre Originale et Remasterisée en temps réel, y compris en pleine partie. Ce retour complète la validation du générique et du rendu de POLISH-004-001.
+
+Le SHA-256 du binaire archivé sans recompilation correspond à celui de ae4519a indiqué ci-dessus. Aucun changement de source moteur entre ae4519a et 3b2fd28. Empreinte du lanceur testé 3b2fd28 : `8FA2FDBB0B7E8F53735EEB5385D25EB8EC928E8A455AD8625AE550A3511FC89B`. Archive locale `out/archive/polish-004-validated/` avec exécutable, empreinte, script et profil. Aucun WAV. Tag annoté local `polish-004-validated`. Gel fonctionnel PCVR rétabli.

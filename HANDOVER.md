@@ -1,12 +1,12 @@
 # Passation · SheepDogVR
 
-## POLISH-004-001 · Essai PCVR en attente
+## PCVR · POLISH-004 validé sur Quest 3S en PCVR
 
-Tester la Release ae4519a sur Quest 3S en PCVR, d’abord le générique puis le choix du gameplay. Les WAV sont installés hors Git dans `%LOCALAPPDATA%\SheepDogVR-Audio\Audio`. Ne pas forcer -Remastered pour tester la persistance. [Journal, inventaire et protocole](PCVR/docs/polish-004.md).
+Le 26 décembre 2026, le testeur confirme le changement de bande-son en temps réel, y compris en jeu. Référence locale `polish-004-validated`, binaire ae4519a et lanceur 3b2fd28. Gel fonctionnel PCVR rétabli hors correctifs. [Journal et archive](PCVR/docs/polish-004.md).
 
 ## Référence PCVR gelée · polish-005-validated
 
-[POLISH-005-001](PCVR/docs/polish-005.md) validé le 26 décembre 2026 sur Quest 3S en PCVR. Binaire testé au commit 89b44e5, conservé dans out/archive/polish-005-validated/ avec son SHA-256. Gel fonctionnel PCVR hors correctifs de bugs et POLISH-004.
+[POLISH-005-001](PCVR/docs/polish-005.md) validé le 26 décembre 2026 sur Quest 3S en PCVR. Binaire testé au commit 89b44e5, conservé dans out/archive/polish-005-validated/ avec son SHA-256. Gel fonctionnel PCVR hors correctifs de bugs.
 
 Le profil PCVR laisse le moteur appliquer « Fixe dans l'espace » par défaut et relire TvSpatialV1. Laisser SDW_VR_TV_SPATIAL_ANCHOR et -TvAnchor non définis pour conserver le choix utilisateur. Pour un essai forcé, 0 sélectionne « Suit la tête » et 1 le mode fixe.
 
