@@ -1455,7 +1455,7 @@ struct TextDrawPass {
     void Glyph(u8 ch, s32 x, s32 y)
     {
 #ifdef SDW_ENABLE_VR
-        if (Options_FullUI() && VR_IsCapturingReadingPanel() && y >= 0 && y < g_textWinH)
+        if ((VR_InPrompt() || (Options_FullUI() && VR_IsCapturingReadingPanel())) && y >= 0 && y < g_textWinH)
             VR_CardGlyph(ch, x, y + g_textWinY, g_pCurFont->glyphWidth);
 #endif
         Text_DrawString(ch, x, y, z, color);
@@ -1732,10 +1732,20 @@ void Text_PrintFmtStyled(u8 style, s32 blink, const char *fmt, va_list ap)
     if (!fmt)
         return;
     if (g_textEnabled) {
+#ifdef SDW_ENABLE_VR
+        if (VR_InPrompt()) fmt=VR_PlainText(fmt);
+#endif
         Text_VFormat(g_textFormatBuf, fmt, ap);
+#ifdef SDW_ENABLE_VR
+        if (VR_InPrompt()) VR_PromptSelection(blink!=0);
+        else
+#endif
         if (blink)
             Text_BlinkButtonGlyphs(g_textFormatBuf);
         Text_WordWrap(g_textFormatBuf, style);
+#ifdef SDW_ENABLE_VR
+        if (VR_InPrompt()) VR_PromptSelection(false);
+#endif
     }
 }
 

@@ -2730,7 +2730,8 @@ int Sdl3RenderDevice::PrepareVrPausePanel(const float *panelPose, int staticCont
                    0xffffffffu, 0xff000000u, u, v*fraction};
         }
     };
-    if (page == VR_CARD_DIALOGUE) stageQuad(1.62f, -0.36f, 2.f);
+    if (page == VR_CARD_PROMPT) stageQuad(1.70f, -0.16f, 2.f);
+    else if (page == VR_CARD_DIALOGUE) stageQuad(1.62f, -0.36f, 2.f);
     else if (page == VR_CARD_FRAME || page == VR_CARD_SIGN) stageQuad(1.65f, -0.07f/uiScale, 512.f/240.f);
     else if (page >= 0) stageQuad(page == 0 ? 1.30f : page >= 100 ? 1.96f : 1.63f, page == 0 ? 0.04f : 0.12f, 2.0f);
     if (logoVertices) stageQuad(page == 0 ? 0.88f : 1.16f, page == 0 ? 0.56f : 0.59f, titleAspect);

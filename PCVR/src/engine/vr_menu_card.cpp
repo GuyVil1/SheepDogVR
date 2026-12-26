@@ -1,5 +1,7 @@
 #ifdef SDW_ENABLE_VR
 #include "vr_menu_card.h"
+#include <string>
+#include <unordered_map>
 #include <cstring>
 #ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
@@ -20,10 +22,34 @@ Card current = {-1}, previous = {-1};
 }
 
 namespace {
+Card prompt;
+bool capturingPrompt, selectedPrompt;
 char speech[2048];
 int speechHeight = VR_CARD_H;
 int lastX;
 }
+
+// Each loaded bank randomizes font cells in place. Keep the unshuffled
+// spelling for Windows typography without changing a single random draw.
+static std::unordered_map<const char *,std::string> plain;
+void VR_NewTextBank() { plain.clear(); }
+void VR_RememberText(const char *text) { plain.emplace(text,text); }
+const char *VR_PlainText(const char *text)
+{
+    auto found=plain.find(text);
+    return found!=plain.end() && found->second.size()==std::strlen(text) ? found->second.c_str() : text;
+}
+
+void VR_PromptBegin()
+{
+    prompt = {};
+    prompt.page = VR_CARD_PROMPT;
+    capturingPrompt = true;
+    selectedPrompt = false;
+}
+void VR_PromptEnd() { capturingPrompt = false; }
+bool VR_InPrompt() { return capturingPrompt; }
+void VR_PromptSelection(bool selected) { selectedPrompt = selected; }
 
 void VR_QueueSpeech(const char *text)
 {
@@ -34,19 +60,22 @@ void VR_QueueSpeech(const char *text)
     }
     speech[n] = 0;
 }
-bool VR_HasSpeech() { return speech[0] != 0; }
-void VR_ClearSpeech() { speech[0] = 0; }
+bool VR_HasSpeech() { return prompt.count || speech[0] != 0; }
+void VR_ClearSpeech() { prompt.count = 0; speech[0] = 0; }
 int VR_SpeechHeight() { return speechHeight; }
 
 void VR_CardGlyph(unsigned char ch, int x, int y, int pitch)
 {
-    if (current.page != VR_CARD_SIGN || ch < 32) return;
-    if (!current.count || current.lines[current.count-1].y != y) {
-        if (current.count == 20) return;
-        VR_MenuLine(y, "", false);
+    Card &target = capturingPrompt ? prompt : current;
+    if ((!capturingPrompt && target.page != VR_CARD_SIGN) || ch < 32) return;
+    if (!target.count || target.lines[target.count-1].y != y) {
+        if (target.count == 20) return;
+        Line &line = target.lines[target.count++];
+        line.y = y;
+        line.selected = capturingPrompt && selectedPrompt;
         lastX = x;
     }
-    char *s = current.lines[current.count-1].text;
+    char *s = target.lines[target.count-1].text;
     int n = (int)std::strlen(s);
     if (n >= 316) return;
     if (x > lastX + pitch/2) s[n++] = ' ';
@@ -58,7 +87,8 @@ void VR_MenuBegin(int page)
 {
     current = {};
     current.page = page;
-    if (page == VR_CARD_DIALOGUE) VR_MenuLine(0, speech, false);
+    if (page == VR_CARD_DIALOGUE && prompt.count) current = prompt;
+    else if (page == VR_CARD_DIALOGUE) VR_MenuLine(0, speech, false);
 }
 
 void VR_MenuLine(int y, const char *text, bool selected)
@@ -102,6 +132,13 @@ bool VR_MenuRaster(unsigned int *pixels)
     const bool main = current.page == 0;
     const bool options = current.page >= 100;
     bool ok = true;
+    const bool interactive = current.page == VR_CARD_PROMPT;
+    const bool reading = current.page == VR_CARD_SIGN;
+    const int pitch = current.count > 9 ? (h-64)/current.count : 76;
+    if (interactive) {
+        speechHeight = 64 + current.count*pitch;
+        rect(0,speechHeight-5,w,5,cyan);
+    }
     if (current.page == VR_CARD_DIALOGUE) {
         wchar_t text[2048] = {};
         MultiByteToWideChar(1252,0,current.lines[0].text,-1,text,2048);
@@ -130,12 +167,13 @@ bool VR_MenuRaster(unsigned int *pixels)
         }
     } else if (current.page != VR_CARD_FRAME) for (int i = 0; i < current.count; ++i) {
         const Line &line = current.lines[i];
-        const bool heading = !main && i == 0 && current.page != VR_CARD_SIGN;
-        const int center = current.page == VR_CARD_SIGN ? 30 + line.y*3 : main ? 144 + 160*i : options ? line.y*3+20 :
+        const bool heading = !main && i == 0 && !reading && !interactive;
+        const int center = interactive ? 32 + pitch/2 + i*pitch :
+                           reading ? h/2 + (2*i+1-current.count)*pitch/2 : main ? 144 + 160*i : options ? line.y*3+20 :
                            current.page == 3 ? line.y*3+12 :
                            current.page == 5 ? 165+210*i :
                            current.page == 4 ? 114+170*i : 98+144*i;
-        const int half = main ? 68 : options ? 31 : current.page == 3 ? 36 : 58;
+        const int half = interactive || reading ? pitch/2-2 : main ? 68 : options ? 31 : current.page == 3 ? 36 : 58;
         if (line.selected) {
             rect(38,center-half,w-76,2*half,RGB(23,54,84));
             rect(38,center-half,10,2*half,gold);
@@ -143,7 +181,7 @@ bool VR_MenuRaster(unsigned int *pixels)
         if (heading) rect(w/2-106,center+half+2,212,3,cyan);
         wchar_t text[320];
         MultiByteToWideChar(1252,0,line.text,-1,text,320);
-        const int size = current.page == VR_CARD_SIGN ? 53 : main ? 98 : options ? (line.y >= 178 ? 44 : 60) :
+        const int size = interactive || reading ? pitch*3/4 : main ? 98 : options ? (line.y >= 178 ? 44 : 60) :
                          current.page == 3 ? 64 : 82;
         auto font = [](int height) {
             return CreateFontW(-height,0,0,0,FW_SEMIBOLD,FALSE,FALSE,FALSE,DEFAULT_CHARSET,

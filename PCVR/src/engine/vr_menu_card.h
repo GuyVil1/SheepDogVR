@@ -1,7 +1,14 @@
 #pragma once
 
 // Record the actual menu labels during the historical panel pass.
-enum { VR_CARD_DIALOGUE = 300, VR_CARD_SIGN, VR_CARD_FRAME };
+enum { VR_CARD_DIALOGUE = 300, VR_CARD_SIGN, VR_CARD_FRAME, VR_CARD_PROMPT };
+void VR_NewTextBank();
+void VR_RememberText(const char *text);
+const char *VR_PlainText(const char *text);
+void VR_PromptBegin();
+void VR_PromptEnd();
+bool VR_InPrompt();
+void VR_PromptSelection(bool selected);
 void VR_QueueSpeech(const char *text);
 bool VR_HasSpeech();
 void VR_ClearSpeech();

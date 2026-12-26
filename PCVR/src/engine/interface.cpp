@@ -94,6 +94,7 @@ struct UiBitmapRect {
 #include "load_warmeshes.h"
 #include "../objects/menu.h"
 #include "input.h"
+#include "cine.h"
 #include "vr_menu_card.h"
 #include "../platform/options.h"
 #include "vr_reading_panel.h"
@@ -310,6 +311,12 @@ void Menu_BuildConfirmMenu()
     g_strNo = Text_GetUiString(UISTR_NO);
     Menu_AddItems(page, Menu_DrawYes, MENU_END);
     Menu_AddItems(page, Menu_DrawNo, MENU_END);
+#ifdef SDW_ENABLE_VR
+    if (Options_Dialogue()) {
+        g_confirmPage.cursor=2;
+        Menu_ResetToRoot(&g_confirmPage,2);
+    }
+#endif
 }
 
 /* makes a menu over `pages` current with one untitled page of `count` entries drawn by `handlers`. */
@@ -335,6 +342,9 @@ void Menu_BuildList(MenuPage *pages, Menu *menu, s8 count, const MenuHandler *ha
 /* passes every string of every list of the string bank through Text_ScrambleGlyphs. */
 void StringBank_RandomiseGlyphs()
 {
+#ifdef SDW_ENABLE_VR
+    VR_NewTextBank();
+#endif
     char *cur;
     u8 num;
     u8 j;
@@ -346,6 +356,9 @@ void StringBank_RandomiseGlyphs()
             num = *cur;
             cur++;
             for (j = 0; j < num; j++) {
+#ifdef SDW_ENABLE_VR
+                if (Options_Dialogue() || Options_FullUI()) VR_RememberText(cur);
+#endif
                 Text_ScrambleGlyphs(cur);
                 cur += Str_Length(cur) + 1;
             }
@@ -354,6 +367,19 @@ void StringBank_RandomiseGlyphs()
 }
 
 /* a boxed, vertically centred text: dark panel 4 px larger than rect (default g_subtitleRect), frame, text. */
+#ifdef SDW_ENABLE_VR
+// Questions are interactive even when the player has turned subtitles off.
+// The original Menu_Update owns the cursor, answers and confirmation.
+struct VrQuestionScope {
+    bool active;
+    VrQuestionScope() : active(Options_Dialogue() && !Cine_IsActiveBridge() && !VR_IsCapturingReadingPanel())
+    {
+        if (active) VR_PromptBegin();
+    }
+    ~VrQuestionScope() { if (active) VR_PromptEnd(); }
+};
+#endif
+
 void Ui_DrawSubtitleBox(const char *text, const s16 *rect, u16 frameStyle)
 {
     HudElement hud(HudElement::Centre, HudElement::Centre, HudElement::CentreRect,
@@ -388,7 +414,7 @@ bool Ui_ReadVrSign(const char *text, TextBox *choice)
     const int rows = (choice ? 143 : 185) / pitch;
     Text_SetWindow(g_screenLayerBase + 6, 32, 12, 448, rows * pitch, 1);
     int &page = VR_ReadingPage();
-    const int pages = Text_DrawReadingPage(text, page);
+    const int pages = Text_DrawReadingPage(Options_FullUI() ? VR_PlainText(text) : text, page);
     const bool lastPage = page + 1 == pages;
 
     if (pages > 1) {
@@ -511,6 +537,10 @@ u8 Dialogue_Show(void *text, s32 arg)
         Text_SetFont(FONT_GAME);
         Text_SetWindow(g_screenLayerBase + 4, 0x20, ScreenHeightS16() - 0x2e, ScreenWidthS16() - 0x40,
                        g_pCurFont->lineHeight * 2, 1);
+#ifdef SDW_ENABLE_VR
+        if (Options_Dialogue() && !Cine_IsActiveBridge())
+            text=const_cast<char *>(VR_PlainText((const char *)text));
+#endif
         g_dialogueMorePages = ScrollText_Run(2, (char *)text, arg);
         g_dialogueShownFlags.bits.shown = 1;
         Hud_EndBox_stub();
@@ -1487,6 +1517,9 @@ void Ui_DrawFrameQuads(UiFrame *frame, s32 unused)
  * three-row yes/no confirm menu fit the window, run the confirm menu and latch its choice. */
 void Ui_DrawTextBox(TextBox *box, u16 lineCount)
 {
+#ifdef SDW_ENABLE_VR
+    VrQuestionScope question;
+#endif
     HudElement hud(HudElement::Centre, HudElement::Centre, HudElement::CentreRect, box->rect);
     u16 rows;
     s16 frame[4];
@@ -1497,7 +1530,11 @@ void Ui_DrawTextBox(TextBox *box, u16 lineCount)
         lineCount = Text_CountWrappedLines(box->text);
     rows = g_pCurFont->rows;
     box->bgColor = 0x80808;
-    Text_WordWrap(box->text, TEXTALIGN_CENTER);
+    const char *caption=box->text;
+#ifdef SDW_ENABLE_VR
+    if (question.active) caption=VR_PlainText(caption);
+#endif
+    Text_WordWrap(const_cast<char *>(caption), TEXTALIGN_CENTER);
     box->fits = lineCount + 3 <= rows;
     if (box->fits) {
         Text_NewLine(2);
@@ -1519,6 +1556,9 @@ void Ui_DrawTextBox(TextBox *box, u16 lineCount)
  * its cursor row. */
 void Ui_DrawMenuBox(MenuBox *box)
 {
+#ifdef SDW_ENABLE_VR
+    VrQuestionScope question;
+#endif
     HudElement hud(HudElement::Centre, HudElement::Centre, HudElement::CentreRect, box->rect);
     u16 rows;
     s16 frame[4];
@@ -1528,7 +1568,11 @@ void Ui_DrawMenuBox(MenuBox *box)
     Text_SetWindowRect(g_screenLayerBase + 6, box->rect, 1);
     textLines = Text_CountWrappedLines(box->text);
     rows = g_pCurFont->rows;
-    Text_WordWrap(box->text, TEXTALIGN_CONTINUE);
+    const char *caption=box->text;
+#ifdef SDW_ENABLE_VR
+    if (question.active) caption=VR_PlainText(caption);
+#endif
+    Text_WordWrap(const_cast<char *>(caption), TEXTALIGN_CONTINUE);
     box->fits = textLines + box->list->count <= rows;
     if (box->fits) {
         Text_NewLine(2);
