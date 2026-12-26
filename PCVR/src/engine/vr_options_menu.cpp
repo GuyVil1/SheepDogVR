@@ -1390,8 +1390,15 @@ int VR_OptionsMenu_SelfTest(const char *mode)
     }
     if (!strcmp(mode, "seed-restart-slot"))
         return Card_CommitBlock(4, 0) == CARD_WRITE_OK && MCard_TitleCreateSlot(1);
-    if (!strcmp(mode, "gameplay-gpu"))
+    if (!strcmp(mode, "gameplay-gpu")) {
+        if (getenv("SDW_VR_TITLE_CAPTURE") && getenv("SDW_VR_TITLE_CAPTURE")[0] == '1') {
+            VR_TitleMenu_SetEnabled(1);
+            VR_TitleMenu_Update();
+            g_pPolyBin->Render_BeginFrame();
+            g_pPolyBin->Render_EndFrame(1);
+        }
         return VR_TestGameplayGpu();
+    }
     if (!strcmp(mode, "transition-chain")) {
         extern u32 g_gameFlags;
         if (g_pProgress->currentLevel != SCENE_WHEEL || !MCard_TitleLoadSlot(1))

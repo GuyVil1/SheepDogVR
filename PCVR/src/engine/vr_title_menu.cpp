@@ -60,6 +60,7 @@ enum TitleEntry {
     TITLE_MENU_READY,
 };
 
+static bool s_logoReady = false;
 static int s_enabled = 0;
 static TitleEntry s_entry = TITLE_MENU_READY;
 static int s_mode = TITLE_MAIN;
@@ -193,6 +194,12 @@ void DrawTitle(bool wheelPresentation)
 {
     const float z = g_screen.Draw2D_LayerToZ(g_screenLayerBase + 7);
     const bool showPrompt = wheelPresentation && s_entry <= TITLE_WAIT_FOR_BUTTON;
+    if (showPrompt && s_logoReady) {
+        Text_SetColor(Color_RgbToBgr(0xffffff));
+        Text_SetWindow(g_screenLayerBase + 8, 48, 109, 416, 22, 1);
+        Text_Printf(TEXTALIGN_CENTER, "Appuyez sur un bouton");
+        return;
+    }
     if (wheelPresentation) {
         Draw2D_FlatRect(z, g_screen.ScaleX(37), g_screen.ScaleY(showPrompt ? 64 : 12),
                         g_screen.ScaleX(475), g_screen.ScaleY(showPrompt ? 156 : 231),
@@ -488,6 +495,13 @@ extern "C" void VR_TitleMenu_Update(void)
     VR_SetHistoricalUiHint(VR_UI_TITLE, s_mode, s_enabled);
     if (!wheelPresentation && !VR_OptionsMenu_Active())
         DrawTitle(false);
+}
+
+void VR_TitleMenu_SetLogoReady(bool ready) { s_logoReady = ready; }
+
+bool VR_TitleMenu_LogoPrompt()
+{
+    return s_logoReady && VR_TitleMenu_UsesWheelPresentation() && s_entry <= TITLE_WAIT_FOR_BUTTON;
 }
 
 extern "C" void VR_TitleMenu_RenderPanel(void)
