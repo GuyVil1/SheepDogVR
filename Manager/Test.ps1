@@ -1,7 +1,7 @@
 param([Parameter(Mandatory)][string]$GameDirectory,[string]$ResumeFolder,[string]$Pack)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot\..").Path
-$appDir="$root\out\Manager\1.0.0"
+$appDir="$root\out\Manager\1.0.1"
 $temp="$root\out\manager-tests\$([guid]::NewGuid().ToString('N'))"
 $profile="$temp\windows-test"
 $assembly=[Reflection.Assembly]::LoadFile("$appDir\SheepDogVR-Manager.exe")
@@ -9,7 +9,7 @@ $type=$assembly.GetType('SheepDogVR.Engine',$true)
 $engine=[Activator]::CreateInstance($type,[object[]]@("$temp\state",$profile,$appDir))
 function Assert-Result($ok,[string]$name){if(!$ok){throw $name}; Write-Host "PASS $name"}
 $entry=[Activator]::CreateInstance($assembly.GetType('SheepDogVR.Engine+Entry'))
-$entry.tag_name='manager-v1.0.0'
+$entry.tag_name='manager-v1.0.1'
 $raw=[IO.File]::ReadAllBytes("$appDir\catalog.json")
 $record=Get-Content "$appDir\catalog.json" -Raw | ConvertFrom-Json
 $entry.assets=@(foreach($name in 'PCVR','Quest','Manager'){
