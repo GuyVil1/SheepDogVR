@@ -8,6 +8,7 @@
 #include "sdw_enums.h"
 #include "scenaric_props.h"
 #include "sdw_classes.h"
+#include "../platform/vr_music.h"
 #include "../platform/options.h"
 #include "../platform/platform.h"
 #include "../vr/vr.h"
@@ -28,6 +29,7 @@ void Ui_DrawTextBox(TextBox *, u16);
 #include "pause_menu.h"
 #include "progress.h"
 #include "scenaric.h"
+#include "stream_player.h"
 #include "scenaric_loop.h"
 #include "screen.h"
 #include "screen_inlines.h"
@@ -1537,6 +1539,13 @@ int VR_OptionsMenu_SelfTest(const char *mode)
                     } else if (is("persist")) {
                         if (ReadField(Amplitude)!=13 || ReadField(VX_UI_SCALE)!=100) return false;
                         if (ReadField(TvSpatial)!=1 || Options_TvForced()) return false;
+                        if (Music_Available() && Music_Forced()<0) {
+                            if (ReadField(VX_MUSIC)!=0) return false;
+                            SetPage(AudioPage,3); release(); press(); release(); adjust(true);
+                            if (!menu.editing || menu.draft!=1) return false;
+                            press(); release();
+                            if (menu.saveFailed || ReadField(VX_MUSIC)!=1) return false;
+                        }
                         SetPage(CinemaPage,3); release(); press(); release(); adjust(false);
                         if (!menu.editing || menu.draft!=0) return false;
                         press(true); release();
@@ -1555,6 +1564,7 @@ int VR_OptionsMenu_SelfTest(const char *mode)
                         if (ReadField(SoundMusic)!=before) return false;
                         SetPage(Root,0);
                     } else {
+                        if (Music_Available() && Music_Forced()<0 && ReadField(VX_MUSIC)!=1) return false;
                         if (ReadField(TvSpatial)!=0) return false;
                         if (ReadField(Amplitude)!=13 || ReadField(VX_UI_SCALE)!=105) return false;
                         for (Page p : sections) {
@@ -1563,6 +1573,7 @@ int VR_OptionsMenu_SelfTest(const char *mode)
                             press(true); release();
                             if (menu.page!=p) return false;
                             press(); release(); move(false); press(); release();
+                            if (p==AudioPage && Options_Extra(VX_MUSIC)) return false;
                             if (menu.saveFailed || menu.page!=p) return false;
                         }
                         if (ReadField(Amplitude)!=8 || ReadField(VX_UI_SCALE)!=100) return false;
@@ -1617,6 +1628,19 @@ int VR_OptionsMenu_SelfTest(const char *mode)
             g_pPolyBin->Render_EndFrame(1);
         }
         return VR_TestGameplayGpu();
+    }
+    if (!strcmp(mode,"music-bus")) {
+        extern s32 g_levelMusicClip[18];
+        const int expected[]={108,115,106,112,107,115,111,111,116,109,114,114,116,107,104,113,110,105};
+        for (int i=0;i<18;i++) if (g_levelMusicClip[i]!=expected[i]) return false;
+        return Music_Test();
+    }
+    if (!strcmp(mode,"music-live")) {
+        VR_TitleMenu_SetEnabled(1);
+        VR_TitleMenu_Update();
+        if (!VR_TitleMenu_LogoPrompt() || !g_pStreamPlayer) return false;
+        g_pStreamPlayer->Update();
+        return Music_LiveTest();
     }
     if (!strcmp(mode, "transition-chain")) {
         extern u32 g_gameFlags;

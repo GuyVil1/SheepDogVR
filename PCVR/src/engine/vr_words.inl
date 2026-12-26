@@ -93,6 +93,9 @@ static const char *const words[][7] = {
     {"Fixed in space", "Fixe dans l'espace", "Im Raum fixiert", "Vast in de ruimte", "Fijo en el espacio", "Fissa nello spazio", "Fixa no espa\347o"},
     {"Follows head", "Suit la t\352te", "Folgt dem Kopf", "Volgt het hoofd", "Sigue la cabeza", "Segue la testa", "Segue a cabe\347a"},
     {"Launch override", "Mode impos\351 au lancement", "Beim Start vorgegeben", "Bij het starten ingesteld", "Modo fijado al iniciar", "Modalit\340 imposta all'avvio", "Modo definido na inicializa\347\343o"},
+    {"Soundtrack", "Bande-son", "Soundtrack", "Soundtrack", "Banda sonora", "Colonna sonora", "Trilha sonora"},
+    {"Original music", "Originale", "Original", "Origineel", "Original", "Originale", "Original"},
+    {"Remastered", "Remasteris\351e", "Remastered", "Geremasterd", "Remasterizada", "Rimasterizzata", "Remasterizada"},
 };
 static const char *Local(const char *key)
 {

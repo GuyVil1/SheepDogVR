@@ -45,7 +45,7 @@ int Options_SaveTvSpatial(int spatial)
 
 static int extra[VX_COUNT];
 const VrLimit vrLimits[VX_COUNT] = {
-    {0,1,1,0}, {0,3,1,3}, {0,0,1,0}, // original soundtrack only
+    {0,1,1,0}, {0,3,1,3}, {0,1,1,0}, // gameplay soundtrack (original by default)
     {30,240,10,100}, {60,900,30,360}, {0,1,1,0}, {0,1,1,0}, {0,40,1,15},
     {80,120,5,100}, {145,225,5,175}, {-25,25,5,0},
     {75,125,5,100}, {150,250,5,180}, {-30,30,5,0},

@@ -41,7 +41,7 @@ static Rows Layout(Page page)
             add(SoundMusic,"Music");
             add(SoundVoice,"Dialogues");
             add(SoundFx,"Sound effects");
-            add(VX_MUSIC,"Original soundtrack");
+            add(VX_MUSIC,"Soundtrack");
             break;
         case ComfortPage:
             list.add(Bob,Tr(WalkMotion));
@@ -94,6 +94,7 @@ static Rows Layout(Page page)
 static int ReadField(int id)
 {
     const auto &p = *Options_VrPreferences();
+    if (id==VX_MUSIC && Music_Forced()>=0) return Music_Forced();
     if (id < VX_COUNT) return Options_Extra(id);
     switch (id) {
         case SoundMusic: return g_pProgress->streamVolumeA;
@@ -235,7 +236,7 @@ static bool FullInput(const Rows &rows, bool up, bool down, bool left, bool righ
         menu.returnPage=menu.page;
         menu.returnRow=menu.row;
         SetPage(ResetConfirm,1);
-    } else if (id<GoText && id!=VX_MUSIC && !(id==TvSpatial && Options_TvForced())) {
+    } else if (id<GoText && (id!=VX_MUSIC || (Music_Available() && Music_Forced()<0)) && !(id==TvSpatial && Options_TvForced())) {
         menu.draft=menu.beforeEdit=ReadField(id);
         menu.editing=menu.waitRelease=true;
         menu.saveFailed=false;
@@ -254,7 +255,7 @@ static void FullDraw(const Rows &rows)
         const int v=menu.editing && menu.row==i ? menu.draft : ReadField(id);
         char value[160]={}, line[320];
         const char *name=nullptr;
-        if (id==VX_MUSIC) name=Local("Remastered unavailable");
+        if (id==VX_MUSIC) name=Local(!Music_Available()?"Remastered unavailable":v?"Remastered":"Original music");
         else if (id==TvSpatial) name=Local(v?"Fixed in space":"Follows head");
         else if (id==GoText) name=DisplayName(LangPack_ChosenText());
         else if (id==GoVoice) name=LangPack_ChosenVoices()<0 ? Local("Follow text") : DisplayName(LangPack_ChosenVoices());
@@ -282,6 +283,7 @@ static void FullDraw(const Rows &rows)
     const int id=rows.data[menu.row].id;
     if (menu.saveFailed) Print(219,Tr(SaveFailed));
     else if (menu.restartFailed) Print(219,Tr(RestartFailed));
+    else if (id==VX_MUSIC && Music_Forced()>=0) Print(219,Local("Launch override"));
     else if (id==TvSpatial && Options_TvForced()) Print(219,Local("Launch override"));
     else if (id==GoText) Print(219,Tr(NextScene));
     else if (id==Quality && !Options_VrHdAvailable()) Print(219,Tr(HdMissing));

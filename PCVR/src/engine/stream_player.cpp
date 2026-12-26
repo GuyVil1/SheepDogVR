@@ -26,6 +26,10 @@
 #include "sound_mgr.h"
 #include "bs_io.h"
 #include "../platform/platform.h"
+#ifdef SDW_ENABLE_VR
+#include "../platform/vr_music.h"
+#include "vr_title_menu.h"
+#endif
 #include "langpack.h"
 extern "C" char *getenv(const char *name);
 #include <io.h>
@@ -82,7 +86,13 @@ DWORD __stdcall StreamPlayer_LoaderThread(void *path)
     if (g_streamWaves[slot].Open((char *)path, 0, 0) >= 0) {
         StreamSound *s = &g_pStreamPlayer->streams[(g_pStreamPlayer->activeSlot - 1) & 1];
         s->Free();
+#ifdef SDW_ENABLE_VR
+        Music_MarkBuffer(g_streamLoadIsMusic==1);
+#endif
         s->CreateFromWaveEx(g_pSoundSystem, &g_streamWaves[slot], 2.0f, 16);
+#ifdef SDW_ENABLE_VR
+        Music_MarkBuffer(false);
+#endif
         if (g_streamLoadIsMusic == 1) {
             s->Sound_SetBufferVolume(g_pProgress->streamVolumeA * (1.0f / 255.0f));
             s->looping = 1;
@@ -397,6 +407,11 @@ void StreamPlayer::Halt()
  * finished music load is swapped in and played (-> 1). */
 void StreamPlayer::Update()
 {
+#ifdef SDW_ENABLE_VR
+    const int scene=g_pProgress->currentLevel;
+    Music_Update(g_levelMusicClip[scene>=0 && scene<18?scene:0],
+                 scene==SCENE_WHEEL && VR_TitleMenu_UsesWheelPresentation(),VR_TitleMenu_LogoPrompt());
+#endif
     UpdateVoice();
     switch (state) {
         case STREAM_ST_LOADING:

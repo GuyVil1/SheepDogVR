@@ -30,6 +30,7 @@ struct Sdl3CinematicPassCapture {
 #include "../../engine/cine.h"
 #include "../../engine/map.h"
 #include "../../engine/vr_title_menu.h"
+#include "../../platform/vr_music.h"
 #include "sdw_title_logo.h"
 #include "../../vr/vr.h"
 #include "../../objects/doorlevel.h"
@@ -1119,6 +1120,7 @@ private:
     float titleAspect = 1.0f;
     float titlePose[16] = {};
     Uint64 titleStart = 0, titleExit = 0;
+    u32 titleVertexCount = 0;
     float titleAlpha = 0, promptAlpha = 0;
     bool titlePrompt = false;
     SDL_GPUGraphicsPipeline *vrPausePanelPipeline;
@@ -2397,6 +2399,9 @@ int Sdl3RenderDevice::PrepareVrPausePanel(const float *panelPose, int staticCont
     const bool frameContent = defuse || gauge;
     titlePrompt = title && uiType == VR_UI_TITLE && titleLogo && VR_TitleMenu_LogoPrompt();
     const Uint64 now = SDL_GetTicks();
+    const double openingTime = titlePrompt ? Music_TitleSeconds() : -1.;
+    const bool opening = openingTime >= 0.;
+    const float flight = (float)(openingTime - 8.970);
     const bool speech = !staticContent && uiType == VR_UI_NONE && VR_HasSpeech();
     if (speech) VR_MenuBegin(VR_CARD_DIALOGUE);
     const bool stage = title && VR_TitleMenu_UsesWheelPresentation();
@@ -2439,6 +2444,10 @@ int Sdl3RenderDevice::PrepareVrPausePanel(const float *panelPose, int staticCont
         const float t = SDL_min(1.0f, (float)(now - titleStart) / 400.0f);
         titleAlpha = t * t * (3.0f - 2.0f * t);
         promptAlpha = titleAlpha * (0.87f + 0.13f * SDL_sinf((float)(now-titleStart) * 0.0028f));
+        if (opening) {
+            titleAlpha = flight < 0.f ? 0.f : SDL_min(1.f,.08f + flight*7.f);
+            promptAlpha *= SDL_clamp((float)(openingTime-10.50)*3.f,0.f,1.f);
+        }
         panelPose = titlePose;
     } else if (titleStart && title && uiType == VR_UI_TITLE) {
         if (!titleExit)
@@ -2448,7 +2457,15 @@ int Sdl3RenderDevice::PrepareVrPausePanel(const float *panelPose, int staticCont
         titleAlpha = 0;
         titleStart = titleExit = 0;
     }
-    const u32 logoVertices = titleAlpha > 0.0f ? 6u : 0u;
+    // A real axial dolly in stage coordinates. The final pose is POLISH-001.
+    const bool flying = opening && flight>=0.f && flight<1.38f;
+    const float tFly = SDL_clamp(flight/.73f,0.f,1.f);
+    const float left = 1.f-tFly*tFly*(3.f-2.f*tFly);
+    const float bounce = SDL_clamp((flight-.55f)/.38f,0.f,1.f);
+    const float depth = flying ? 4.3f*left-.072f*SDL_sinf(bounce*3.14159265f) : 0.f;
+    const u32 logoVertices = titleVertexCount = titleAlpha > 0.f ? (flying ? 43u*6 : 6u) : 0u;
+    if (opening && SDL_getenv("SDW_VR_OPTIONS_SELF_TEST"))
+        SDL_Log("POLISH-004 t=%.4f z=%.4f logo=%.3f prompt=%.3f",openingTime,1.75f+depth,titleAlpha,promptAlpha);
     const float worldUnits = Sdl3_VrSetting("SDW_VR_WORLD_UNITS_PER_METER", 256.0f);
     const bool adjust = Options_Polish() && (title || reading || speech) && !titlePrompt;
     const float uiScale = adjust ? Options_Extra(VX_UI_SCALE)/100.f : 1.f;
@@ -2714,27 +2731,44 @@ int Sdl3RenderDevice::PrepareVrPausePanel(const float *panelPose, int staticCont
     }
     vrPausePanelVertexCount = sourceVertexCount + vrPausePanelDebugVertexCount;
     // Both eyes share the stage pose. Keep the approved prompt geometry unchanged.
-    auto stageQuad = [&](float width, float centerY, float aspect) {
+    auto stageQuad = [&](float width, float centerY, float aspect, float z=0.f,
+                         float u0=0.f, float u1=1.f, u32 color0=0xffffffffu, u32 color1=0xffffffffu) {
+        const float distance=panelDistance+z*worldUnits;
         static const int corner[] = {0, 1, 3, 0, 3, 2};
         const float w = width * worldUnits * uiScale;
         const float fraction = speech ? VR_SpeechHeight()/(float)VR_CARD_H : 1.f;
         const float *pose = stage || titlePrompt ? titlePose : panelPose;
         for (int n = 0; n < 6; ++n) {
-            const float u = (float)(corner[n] & 1), v = (float)(corner[n] >> 1);
+            const float u = (corner[n]&1)?u1:u0, v = (float)(corner[n] >> 1);
             const float x = (u - 0.5f) * w;
             const float y = (centerY*uiScale + uiY) * worldUnits + (0.5f - v) * w * fraction / aspect;
             auto &dst = vrPausePanelVertices[vrPausePanelVertexCount++];
-            dst = {pose[12] - pose[8]*panelDistance + pose[0]*x + pose[4]*y,
-                   pose[13] - pose[9]*panelDistance + pose[1]*x + pose[5]*y,
-                   pose[14] - pose[10]*panelDistance + pose[2]*x + pose[6]*y,
-                   0xffffffffu, 0xff000000u, u, v*fraction};
+            dst = {pose[12] - pose[8]*distance + pose[0]*x + pose[4]*y,
+                   pose[13] - pose[9]*distance + pose[1]*x + pose[5]*y,
+                   pose[14] - pose[10]*distance + pose[2]*x + pose[6]*y,
+                   (corner[n]&1)?color1:color0, 0xff000000u, u, v*fraction};
         }
     };
     if (page == VR_CARD_PROMPT) stageQuad(1.70f, -0.16f, 2.f);
     else if (page == VR_CARD_DIALOGUE) stageQuad(1.62f, -0.36f, 2.f);
     else if (page == VR_CARD_FRAME || page == VR_CARD_SIGN) stageQuad(1.65f, -0.07f/uiScale, 512.f/240.f);
     else if (page >= 0) stageQuad(page == 0 ? 1.30f : page >= 100 ? 1.96f : 1.63f, page == 0 ? 0.04f : 0.12f, 2.0f);
-    if (logoVertices) stageQuad(page == 0 ? 0.88f : 1.16f, page == 0 ? 0.56f : 0.59f, titleAspect);
+    if (flying) {
+        // Layered silhouettes retain the PNG cutout. The moving highlight
+        // uses the existing modulate stage, without changing any shader.
+        const float edge=SDL_clamp((1.38f-flight)*4.f,0.f,1.f);
+        for (int k=3;k>0;--k)
+            stageQuad(1.16f,.59f-.004f*k*edge,titleAspect,depth+.009f*k*edge,0,1,0xff303030,0xff303030);
+        auto shade=[&](float u) {
+            float x=(u-((flight-.55f)*2.1f-.22f))/.085f;
+            u32 v=190u+(u32)(65.f*SDL_expf(-x*x));
+            return 0xff000000u|v*0x010101u;
+        };
+        for (int k=0;k<40;k++) {
+            float a=k/40.f,b=(k+1)/40.f;
+            stageQuad(1.16f,.59f,titleAspect,depth,a,b,shade(a),shade(b));
+        }
+    } else if (logoVertices) stageQuad(page == 0 ? 0.88f : 1.16f, page == 0 ? 0.56f : 0.59f, titleAspect);
     vrPausePanelReady = 1;
     if (uiTrace && (previousUiDrawCount != stereoDrawCount || previousUiVertexCount != sourceVertexCount)) {
         SDL_Log("SheepDogVR VR UI: panel=%s primitives=%u vertices=%u state=%d",
@@ -2855,13 +2889,13 @@ int Sdl3RenderDevice::DrawVrPausePanel(SDL_GPUCommandBuffer *cmd, const float *v
     SDL_PushGPUVertexUniformData(cmd, 0, mvp, sizeof(mvp));
     if (titleAlpha > 0.0f) {
         Sdl3PsParams logo = {};
-        logo.mode[0] = 1.0f;
+        logo.mode[0] = titleVertexCount>6 ? 255.f/190.f : 1.f;
         logo.mode[3] = -1.0f - titleAlpha;
         SDL_GPUTextureSamplerBinding image = {titleLogo, linearSampler};
         SDL_BindGPUGraphicsPipeline(pass, vrGadgetPanelPipeline);
         SDL_BindGPUFragmentSamplers(pass, 0, &image, 1);
         SDL_PushGPUFragmentUniformData(cmd, 0, &logo, sizeof(logo));
-        SDL_DrawGPUPrimitives(pass, 6, 1, vrPausePanelVertexCount - 6, 0);
+        SDL_DrawGPUPrimitives(pass, titleVertexCount, 1, vrPausePanelVertexCount - titleVertexCount, 0);
     }
     if (menuPage >= 0) {
         Sdl3PsParams params = {};
@@ -2871,7 +2905,7 @@ int Sdl3RenderDevice::DrawVrPausePanel(SDL_GPUCommandBuffer *cmd, const float *v
         SDL_BindGPUGraphicsPipeline(pass, vrGadgetPanelPipeline);
         SDL_BindGPUFragmentSamplers(pass, 0, &image, 1);
         SDL_PushGPUFragmentUniformData(cmd, 0, &params, sizeof(params));
-        SDL_DrawGPUPrimitives(pass, 6, 1, vrPausePanelVertexCount - (titleAlpha > 0 ? 12 : 6), 0);
+        SDL_DrawGPUPrimitives(pass, 6, 1, vrPausePanelVertexCount - titleVertexCount - 6, 0);
     }
     if (menuPage >= 0 && menuPage != VR_CARD_FRAME) {
         // The entire page has been typeset on the quad.
@@ -2897,7 +2931,7 @@ int Sdl3RenderDevice::DrawVrPausePanel(SDL_GPUCommandBuffer *cmd, const float *v
             if (menuPage == VR_CARD_FRAME && draw->firstVertex == vrPausePanelSourceStart &&
                 draw->vertexCount == 6) continue;
             const u32 first = draw->firstVertex - vrPausePanelSourceStart;
-            const u32 count = vrPausePanelVertexCount - vrPausePanelDebugVertexCount - (titleAlpha > 0.0f ? 6u : 0u);
+            const u32 count = vrPausePanelVertexCount - vrPausePanelDebugVertexCount - titleVertexCount;
             if (first > count || draw->vertexCount > count - first)
                 continue;
             if (reading || gauge || levelInfo || battery) {

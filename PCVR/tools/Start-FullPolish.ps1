@@ -9,6 +9,10 @@ param(
     [ValidateSet('0','1')][string]$DialogueFix='1',
     [ValidatePattern('^[a-zA-Z0-9_-]{1,48}$')][string]$TestProfile,
     [ValidateSet('fr','en','es','it','de','nl','pt')][string]$CaptureLanguage,
+    [ValidateSet('0','1')][string]$Opening,
+    [ValidateSet('0','1')][string]$Remastered,
+    [string]$AudioDirectory,
+    [int]$OpeningCaptureMs=-1,
     [ValidateSet('0','1')][string]$TvAnchor,
     [switch]$EnableHd,
     [string]$HdPack,
@@ -67,6 +71,12 @@ if(!$PSBoundParameters.ContainsKey('TvAnchor') -and !$Capture -and $env:SDW_VR_T
     $TvAnchor=$env:SDW_VR_TV_SPATIAL_ANCHOR
 }
 if($TvAnchor -in '0','1'){$settings.SDW_VR_TV_SPATIAL_ANCHOR=$TvAnchor}
+if(!$Capture -and !$PSBoundParameters.ContainsKey('Opening')){$Opening=$env:SDW_VR_TITLE_OPENING}
+if(!$Capture -and !$PSBoundParameters.ContainsKey('Remastered')){$Remastered=$env:SDW_VR_REMASTERED_AUDIO}
+if($Opening -in '0','1'){$settings.SDW_VR_TITLE_OPENING=$Opening}
+if($Remastered -in '0','1'){$settings.SDW_VR_REMASTERED_AUDIO=$Remastered}
+if($AudioDirectory){$settings.SDW_VR_AUDIO_DIR=$AudioDirectory}
+if($Capture -and $OpeningCaptureMs -ge 0){$settings.SDW_VR_OPENING_CAPTURE_MS=[string]$OpeningCaptureMs}
 if($EnableHd){
     if(!$HdPack -or !$TestProfile){throw 'Use -EnableHd with -HdPack and an explicit -TestProfile.'}
     $settings.SDW_VR_INITIAL_TEXTURE_QUALITY='1'
