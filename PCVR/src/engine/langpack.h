@@ -41,6 +41,7 @@ s32 LangPack_WheelLanguage(s32 stop);
 s32 LangPack_ChosenText();
 s32 LangPack_ActiveText();
 void LangPack_ChooseText(s32 lang);      /* saved; takes effect at the next level load */
+void LangPack_ResetChoices();
 void LangPack_ApplyChosen();             /* the level loader: the chosen text language becomes the active one */
 
 /* the voice language: -1 for "the text language's own" (the pack's `voices`), else a language with voices */

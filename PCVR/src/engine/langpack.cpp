@@ -728,6 +728,13 @@ void LangPack_ChooseText(s32 lang)
     SaveChoice("TextLanguage", s_langs[lang].name);
 }
 
+void LangPack_ResetChoices()
+{
+    s32 text=Resolve(DecodeGame(kMoreLanguages[0].name));
+    LangPack_ChooseText(text>=0 ? text : s_wheel.empty() ? 0 : s_wheel[0]);
+    LangPack_ChooseVoices(-1);
+}
+
 void LangPack_ApplyChosen()
 {
     s_encodedCache.clear();

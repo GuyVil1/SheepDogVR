@@ -117,11 +117,17 @@ int LanguageColumn()
     }
 }
 
-const char *Tr(Label label) { return labels[label][LanguageColumn()]; }
+#include "vr_words.inl"
+const char *Tr(Label label)
+{
+    if (Options_Polish() && label==Options) return Local("Settings");
+    if (Options_Polish() && label==Cheats) return Local("Extras and cheats");
+    return labels[label][LanguageColumn()];
+}
 
 enum Page { Root, AudioPage, ComfortPage, ControlsPage, DisplayPage, CheatsPage, TextList, VoiceList,
             RestartConfirm, LevelList, LevelSlot, LevelConfirm, LevelSaved, HubPause, LevelPause,
-            LevelRestartConfirm, HubExitConfirm };
+            LevelRestartConfirm, HubExitConfirm, CinemaPage, LanguagesPage, GuidePage, ResetConfirm };
 constexpr int kVisibleRows = 6;
 constexpr Label categories[] = {Audio, Comfort, Controls, Display, Cheats};
 constexpr Label audioRows[] = {TextLanguage, Voices, Music, VoiceVolume, Effects, Subtitles, Back};
@@ -150,7 +156,8 @@ struct MenuState {
     bool hubSavePending;
     bool replaceSlot;
     bool occupied[3];
-    Page page;
+    Page page, returnPage;
+    int returnRow;
     int row;
     int draft;
     int beforeEdit;
@@ -162,6 +169,7 @@ MenuState menu{};
 
 const char *CampaignText(const char *english, const char *french)
 {
+    if (Options_Polish() || Options_FullUI()) return Local(!strcmp(english,"level") ? "Level" : english);
     return LanguageColumn() == 1 ? french : english;
 }
 
@@ -189,8 +197,14 @@ int VoiceAt(int row)
     return -1;
 }
 
+int FullCount(Page page);
 int RowCount()
 {
+    if (Options_Polish()) {
+        if (menu.page==ResetConfirm) return 2;
+        const int rows=FullCount(menu.page);
+        if (rows) return rows;
+    }
     switch (menu.page) {
         case Root: return 6;
         case AudioPage: return 7;
@@ -205,7 +219,7 @@ int RowCount()
         case LevelSlot: return 4;
         case LevelConfirm: case LevelRestartConfirm: case HubExitConfirm: return 2;
         case LevelSaved: return 1;
-        case HubPause: return 5;
+        case HubPause: return Options_Polish() || Options_FullUI() ? 4 : 5;
         case LevelPause: return 4;
     }
     return 0;
@@ -327,8 +341,8 @@ void BackOnePage()
             else if (menu.levelPause) SetPage(LevelPause, 1);
             else VR_OptionsMenu_Close();
             break;
-        case TextList: SetPage(AudioPage, 0); break;
-        case VoiceList: SetPage(AudioPage, 1); break;
+        case TextList: SetPage(Options_Polish()?LanguagesPage:AudioPage, 0); break;
+        case VoiceList: SetPage(Options_Polish()?LanguagesPage:AudioPage, 1); break;
         case LevelList: case LevelSaved: SetPage(CheatsPage, 1); break;
         case LevelSlot: SetPage(LevelList, menu.level - 1); break;
         case LevelConfirm: SetPage(LevelSlot, menu.slot); break;
@@ -459,7 +473,7 @@ const char *RowText(int row, char *line, unsigned size)
         return line;
     }
     if (menu.page == LevelSlot) {
-        snprintf(line, size, "Slot %d - %s", row + 1, menu.occupied[row] ?
+        snprintf(line, size, Local("Slot %d - %s"), row + 1, menu.occupied[row] ?
                  CampaignText("occupied", "occup\xe9") : CampaignText("empty", "vide"));
         return line;
     }
@@ -506,8 +520,12 @@ const char *RowText(int row, char *line, unsigned size)
     return line;
 }
 
+#include "vr_settings.inl"
+int FullCount(Page page) { return Layout(page).count; }
+
 } // namespace
 
+const char *VR_Words(const char *key) { return Local(key); }
 const char *VR_OptionsMenu_Label() { return Tr(Options); }
 bool VR_OptionsMenu_Active() { return menu.active; }
 
@@ -536,7 +554,9 @@ void VR_OptionsMenu_OpenLevelPause()
 
 void VR_OptionsMenu_Close()
 {
-    if (menu.active && menu.editing && menu.page == AudioPage)
+    if (menu.active && menu.editing && Options_Polish())
+        Preview(Layout(menu.page).data[menu.row].id,menu.beforeEdit);
+    else if (menu.active && menu.editing && menu.page == AudioPage)
         ApplyAudio(menu.beforeEdit);
     menu.active = false;
     menu.editing = false;
@@ -556,6 +576,23 @@ static bool UpdateInput(bool up, bool down, bool left, bool right, bool accept, 
         if (!held)
             menu.waitRelease = false;
         return false;
+    }
+    if (Options_Polish()) {
+        if (menu.page==ResetConfirm) {
+            if (accept || back) {
+                const Page page=menu.returnPage;
+                const bool apply=!back && menu.row==0;
+                const bool ok=!apply || RestoreSettings(page);
+                SetPage(page,apply?0:menu.returnRow);
+                menu.saveFailed=!ok;
+                if (ok && apply && (page==Root || page==DisplayPage) &&
+                    (Options_VrActiveHd()!=ReadField(Quality) || Options_VrActiveResolution()!=ReadField(Scale)))
+                    RequestRestart();
+            } else if (up!=down || left!=right) menu.row=up || left ? 0 : 1;
+            return false;
+        }
+        const Rows rows=Layout(menu.page);
+        if (rows.count) return FullInput(rows,up,down,left,right,accept,back);
     }
     if (menu.editing) {
         if (back || accept) {
@@ -578,7 +615,8 @@ static bool UpdateInput(bool up, bool down, bool left, bool right, bool accept, 
             const bool restart = !back && menu.row == 0;
             const bool requested = restart && VR_ResumePrepareOptionsRestart(
                 g_pProgress, menu.fromPause, VR_TitleMenu_PreferredLoadSlot());
-            SetPage(DisplayPage, 1);
+            if (Options_Polish()) SetPage(menu.returnPage,menu.returnRow);
+            else SetPage(DisplayPage, 1);
             menu.restartFailed = restart && !requested;
         } else if (up != down || left != right) {
             menu.row = up || left ? 0 : 1;
@@ -611,8 +649,21 @@ void VR_OptionsMenu_Draw()
     const float z = g_screen.Draw2D_LayerToZ(g_screenLayerBase + 7);
     Draw2D_FlatRect(z, g_screen.ScaleX(8), g_screen.ScaleY(8), g_screen.ScaleX(504), g_screen.ScaleY(233),
                     Color_RgbToBgr(0x101827) | 0xff000000u, 0);
-    Print(20, menu.page == HubPause || menu.page == LevelPause || menu.page == HubExitConfirm ?
-          "Pause" : Tr(Heading()));
+    if (Options_Polish()) {
+        const Rows rows=Layout(menu.page);
+        if (rows.count) { FullDraw(rows); return; }
+        if (menu.page==ResetConfirm) {
+            Print(20,Local("Settings"));
+            Print(68,Local(menu.returnPage==Root?"Reset all settings?":"Reset these settings?"));
+            Print(95,Local("Saved games will be kept."));
+            Print(127,Tr(Yes),menu.row==0);
+            Print(153,Tr(No),menu.row==1);
+            Print(198,Tr(MenuKeys));
+            return;
+        }
+    }
+    Print(20, menu.page == HubPause || menu.page == LevelPause || menu.page == HubExitConfirm || menu.page==LevelRestartConfirm ?
+          Local("Pause") : Options_Polish() && menu.page==RestartConfirm ? Local("Graphics") : Tr(Heading()));
     if (menu.page == LevelConfirm || menu.page == HubExitConfirm || menu.page == LevelRestartConfirm) {
         if (menu.page == LevelConfirm) {
             char subject[96];
@@ -705,7 +756,8 @@ void VR_OptionsMenu_RenderPanel()
     VR_SetHistoricalPanelCapture(VR_UI_OPTIONS);
     Text_SetFont(FONT_GAME_SMALL);
     const char *polish = getenv("SDW_VR_MENU_POLISH");
-    VR_MenuBegin(!menu.fromPause && VR_TitleMenu_UsesWheelPresentation() && polish && *polish == '1'
+    VR_MenuBegin(Options_FullUI() || Options_Polish() ||
+                 (!menu.fromPause && VR_TitleMenu_UsesWheelPresentation() && polish && *polish == '1')
                  ? 100 + (int)menu.page : -1);
     VR_OptionsMenu_Draw();
     g_pPolyBin->Flush();
