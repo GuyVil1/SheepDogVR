@@ -1,22 +1,36 @@
 [CmdletBinding(SupportsShouldProcess)]
 param(
-    [Parameter(Mandatory)][string]$PackRoot,
+    [Parameter(Mandatory,ParameterSetName="Reference")][string]$PackRoot,
+    [Parameter(Mandatory,ParameterSetName="Generated")][string]$GeneratedPack,
+    [Parameter(Mandatory,ParameterSetName="Generated")][string]$Recipe,
+    [switch]$Repair,
     [switch]$VerifyOnly,
     [string]$Serial, [string]$AndroidSdk = "$env:LOCALAPPDATA\Android\Sdk"
 )
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\..\quest-000\QuestDevice.ps1"
-$manifest = Join-Path $PackRoot 'manifests\HD-v0.1.json'
-$source = Join-Path $PackRoot 'candidates\HD-v0.1'
-if ((Get-FileHash -LiteralPath $manifest).Hash -ne '95E9C7CCC68B394DB46A62DE358A939934623731260338936C7D7378791CC114') {
-    throw 'Expected the approved HD-v0.1 manifest'
-}
-$approved = Get-Content -Raw -Encoding UTF8 -LiteralPath $manifest | ConvertFrom-Json
 $hashes = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
-foreach ($entry in $approved.files.PSObject.Properties) {
-    if ($entry.Value.role -ne 'atlas') { continue }
-    if ($entry.Name -cnotmatch '^retexture/[A-Za-z0-9-]+/page_[0-9]{2}\.png$') { throw 'Unexpected atlas path' }
-    $hashes.Add($entry.Name, $entry.Value.sha256)
+if ($GeneratedPack) {
+    $source = (Resolve-Path -LiteralPath $GeneratedPack).Path
+    $plan = Get-Content -Raw -Encoding UTF8 -LiteralPath $Recipe | ConvertFrom-Json
+    $metadata = Get-Content -Raw -LiteralPath "$source\pack.json" | ConvertFrom-Json
+    if ($metadata.method -ne 'anime-hdv01-x4' -or $metadata.source_key -ne $plan.source_key) {throw 'Wrong pack'}
+    foreach ($entry in $plan.atlases.PSObject.Properties) {
+        if ($entry.Name -cnotmatch '^retexture/[A-Za-z0-9-]+/page_[0-9]{2}\.png$') {throw 'Unexpected atlas path'}
+        $hashes.Add($entry.Name,$entry.Value)
+    }
+} else {
+    $manifest = Join-Path $PackRoot 'manifests\HD-v0.1.json'
+    $source = Join-Path $PackRoot 'candidates\HD-v0.1'
+    if ((Get-FileHash -LiteralPath $manifest).Hash -ne '95E9C7CCC68B394DB46A62DE358A939934623731260338936C7D7378791CC114') {
+        throw 'Expected the approved HD-v0.1 manifest'
+    }
+    $approved = Get-Content -Raw -Encoding UTF8 -LiteralPath $manifest | ConvertFrom-Json
+    foreach ($entry in $approved.files.PSObject.Properties) {
+        if ($entry.Value.role -ne 'atlas') { continue }
+        if ($entry.Name -cnotmatch '^retexture/[A-Za-z0-9-]+/page_[0-9]{2}\.png$') { throw 'Unexpected atlas path' }
+        $hashes.Add($entry.Name, $entry.Value.sha256)
+    }
 }
 if ($hashes.Count -ne 289) { throw 'Incomplete manifest' }
 $tree = Join-Path $source 'retexture'
@@ -28,7 +42,7 @@ foreach ($file in $files) {
         throw "Local content mismatch $name"
     }
 }
-Write-Host "Approved HD-v0.1, $($files.Count) PNGs, $(($files | Measure-Object Length -Sum).Sum) bytes"
+Write-Host "HD-v0.1, $($files.Count) PNGs, $(($files | Measure-Object Length -Sum).Sum) bytes"
 Select-QuestDevice $Serial
 $package = 'org.sheepdogvr.original'
 $target = 'files/hd-v0.1'
@@ -49,8 +63,8 @@ function Test-HdAtlasTree([string]$Directory) {
     Write-Host "Verified $($seen.Count) exact paths and SHA-256 hashes"
 }
 if ((Invoke-HdPrivateShell "if test -e $target; then echo yes; else echo no; fi") -eq 'yes') {
-    Test-HdAtlasTree $target
-    return
+    try { Test-HdAtlasTree $target; return }
+    catch { if (!$Repair -or $VerifyOnly) {throw} }
 }
 if ($VerifyOnly) { throw 'HD pack absent' }
 if (!$PSCmdlet.ShouldProcess($package,'Install verified HD-v0.1 PNGs in private storage')) { return }
@@ -63,7 +77,12 @@ try {
     Invoke-QuestAdb @('push','-Z',$tree,"$remote/")
     Invoke-QuestAdb @('shell',"cd $remote && tar -cf - retexture | run-as $package tar -xf - -C $stage")
     Test-HdAtlasTree $stage
-    Invoke-HdPrivateShell "test ! -e $target && mv $stage $target"
+    if ($Repair) {
+        $old = "files/backup-$([guid]::NewGuid().ToString('N'))"
+        Invoke-HdPrivateShell "if test -e files/hd-v0.1; then mv files/hd-v0.1 $old && (mv $stage files/hd-v0.1 || { mv $old files/hd-v0.1; exit 1; }); else mv $stage files/hd-v0.1; fi"
+    } else {
+        Invoke-HdPrivateShell "test ! -e $target && mv $stage $target"
+    }
     Write-Host 'HD-v0.1 activated in private storage'
 } finally {
     if ($remote -cmatch '^/data/local/tmp/sdw-q008-[a-f0-9]{32}$') {

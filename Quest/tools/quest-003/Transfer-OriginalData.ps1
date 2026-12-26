@@ -3,6 +3,7 @@ param(
     [Parameter(Mandatory)][string]$GameDir,
     [string]$Serial,
     [string]$AndroidSdk = "$env:LOCALAPPDATA\Android\Sdk",
+    [switch]$Repair,
     [switch]$VerifyOnly
 )
 $ErrorActionPreference = 'Stop'
@@ -59,8 +60,8 @@ function Test-PrivateTree([string]$Tree) {
 
 $exists = Invoke-PrivateShell 'if test -d files/original; then echo yes; else echo no; fi'
 if ($exists -eq 'yes') {
-    Test-PrivateTree 'files/original'
-    return
+    try { Test-PrivateTree 'files/original'; return }
+    catch { if (!$Repair -or $VerifyOnly) {throw} }
 }
 if ($VerifyOnly) {throw 'No original data installed'}
 if (!$PSCmdlet.ShouldProcess($package,'Stream original data to private storage and verify')) {return}
@@ -76,7 +77,12 @@ try {
     # Keep binary data on-device. run-as enters the debug app's private directory.
     Invoke-QuestAdb @('shell',"cd $remote && tar -cf - References Levels Voices Musics Bonus | run-as $package tar -xf - -C $stage")
     Test-PrivateTree $stage
-    Invoke-PrivateShell "test ! -e files/original && mv $stage files/original"
+    if ($Repair) {
+        $old = "files/backup-$([guid]::NewGuid().ToString('N'))"
+        Invoke-PrivateShell "if test -e files/original; then mv files/original $old && (mv $stage files/original || { mv $old files/original; exit 1; }); else mv $stage files/original; fi"
+    } else {
+        Invoke-PrivateShell "test ! -e files/original && mv $stage files/original"
+    }
     Write-Host 'Original data activated in files/original'
 } finally {
     if ($remote -cmatch '^/data/local/tmp/sdw-q003-[a-f0-9]{32}$') {
