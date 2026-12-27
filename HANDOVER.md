@@ -4,13 +4,13 @@
 
 ## Prochaine intervention
 
-Attendre le retour physique de l’essai PCVR indépendant sur le deuxième PC. Consigner le résultat sans assimiler l’avertissement SmartScreen à une alerte Wacatac. L’analyse complète a été interrompue. Vérifier le poste avant toute compilation ou publication et appliquer les [contrôles propres à chaque édition](docs/security-002.md).
+Le PCVR indépendant rc.9 et le code Quest 18 sont validés physiquement. Attendre le retour sur le [nouvel assistant Quest](docs/classic-quest.md), code 19 installé. Voir le [journal](docs/classic-tests.md). Pour la distribution, retenir le ZIP PCVR validé et un seul APK Quest. L’ancien installateur Windows Quest demeure une référence historique. Ne pas modifier le certificat, les profils ni les versions installées.
 
-Laisser le Manager 1.1.1 en sommeil et conserver son historique. L’incident SECURITY-001 reste ouvert dans l’attente du verdict de Microsoft. Garder Enhanced séparé.
+Après validation, préparer les pages joueurs et le bilan de publication, puis demander une autorisation unique avant les opérations GitHub. Conserver les autres ressources des releases. Le Manager reste suspendu et SECURITY-001 ouvert. Aucune analyse Defender supplémentaire à la demande du responsable.
 
 ## Packs et compatibilité
 
-Consulter [l’architecture des packs](docs/packs.md) avant de définir les deux installateurs. Préserver les dossiers HD existants, les fichiers audio personnels et les chemins privés de Quest. Le schéma proposé et le sélecteur de rendu Enhanced restent à concevoir et à valider. Aucun transfert, changement de format ou déplacement automatique n’est engagé.
+Format commun de schéma 2, détection au démarrage, options musicales et graphiques historiques. La HD se prépare uniquement sur PC. Le dossier enhanced est réservé au projet indépendant.
 
 ## Historique de la distribution privée suspendue
 
@@ -21,14 +21,14 @@ Le tag `manager-v1.1.1` associait PCVR v1.1.6-rc.8 et Quest 0.0.9-polish.3 (code
 
 ## Musique
 
-Ces deux fichiers figurent dans l’historique privé depuis `929b5da` et dans les deux paquets. Voir les [empreintes](Tools/opening.json).
+Ces deux fichiers figurent dans l’historique privé et dans les anciens paquets du Manager. Ils sont facultatifs et externes dans les éditions indépendantes. Voir les [empreintes](Tools/opening.json).
 
 - `Private/Audio/Opening/Introduction_generique_trailer.wav` — générique synchronisé avec le logo.
 - `Private/Audio/Opening/Jungle_v1_Remastered.wav` — transition du titre et une des treize pistes du pack complet.
 
 Le responsable du projet doit clarifier leurs droits de diffusion avant toute ouverture. Examiner aussi les anciens commits, archives de sources et releases. Retirer les fichiers de la seule version courante les laisserait dans l’historique. Aucune décision sur les droits n’est consignée ici.
 
-Le PC cherche les deux pistes intégrées dans `runtime/Audio/Opening` et l’APK dans `assets/Audio/Opening`. Un dossier personnel peut avoir priorité. Pour [tester les paquets](docs/private-opening.md), utiliser un profil isolé sans pack, attendre 65 secondes au titre puis entrer dans un niveau et vérifier la musique originale. Les douze autres pistes restent locales. Avec le pack complet, contrôler le changement en pause.
+Dans les anciennes versions du Manager uniquement, le PC cherche les deux pistes intégrées dans `runtime/Audio/Opening` et l’APK dans `assets/Audio/Opening`. Un dossier personnel peut avoir priorité. Pour [tester les paquets](docs/private-opening.md), utiliser un profil isolé sans pack, attendre 65 secondes au titre puis entrer dans un niveau et vérifier la musique originale. Les douze autres pistes restent locales. Avec le pack complet, contrôler le changement en pause.
 
 ## Références de comparaison
 

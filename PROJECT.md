@@ -4,13 +4,11 @@
 
 ## Distributions indépendantes · 27 décembre 2026
 
-PCVR et Quest autonome auront chacun leur installation. Le retour physique PCVR sur le deuxième ordinateur est attendu. Les contrôles de sécurité du poste restent incomplets. Aucune nouvelle compilation ni diffusion publique avant leur achèvement.
+Le joueur a validé sur Quest 3S le PCVR indépendant v1.1.6-rc.9 et Quest classic.4 code 18. Le [journal Classic](docs/classic-tests.md) distingue les retours du joueur des vérifications techniques. L’APK autonome classic.5 code 19 est installé pour l’essai de son assistant. Aucun changement de moteur. La diffusion reste suspendue à la validation et à l’autorisation finale.
 
-Le Manager 1.1.1 est suspendu pour une durée indéterminée. Son code et son historique sont conservés. [SECURITY-002](docs/security-002.md) distingue les contrôles des deux éditions de l’incident ouvert sur le Manager.
+### Architecture de référence
 
-### Architecture modulaire
-
-Les deux installateurs indépendants utiliseront le dossier `packs` pour les extensions facultatives. [L’inventaire et la proposition](docs/packs.md) distinguent les mécanismes existants du futur catalogue commun. Le choix des textures, de la musique et du rendu devra rester indépendant sur chaque plateforme. Les références jouables restent inchangées.
+PCVR conserve son lanceur Windows. [Quest](docs/classic-quest.md) importe depuis Download/SheepDogVR avec un accès Android limité à ce dossier. Le format commun de packs est le schéma 2. La génération HD reste exclusivement sur PC. Enhanced reste séparé. Le Manager 1.1.1 est suspendu et [son incident](docs/security-002.md) reste ouvert.
 
 ## Historique de la livraison unifiée
 
@@ -33,6 +31,6 @@ Ces retours portent sur les étapes précédant l’ajout des deux pistes aux pa
 
 Les moteurs conservent leurs arbres de sources et leurs projets CMake indépendants. Les [outils communs](docs/build.md) gèrent la compilation et les manifestes. Le périmètre Originale et HD reste gelé hors correctifs. Enhanced reste séparé.
 
-Les deux musiques du titre figurent dans les paquets et l’historique privé. Les douze autres pistes du pack facultatif restent hors dépôt. La [revue des droits](HANDOVER.md#musique) précède toute ouverture publique.
+Les deux musiques du titre figurent dans les anciens paquets et l’historique privé. Les nouvelles distributions indépendantes les excluent. Les douze autres pistes du pack facultatif restent hors dépôt. La [revue des droits](HANDOVER.md#musique) précède toute ouverture publique.
 
 [Contrôles de migration](docs/verification.md) · [Feuille de route](ROADMAP.md) · [Mentions](NOTICE.md)

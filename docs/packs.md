@@ -2,7 +2,7 @@
 
 Décision du 27 décembre 2026 · [État du projet](../PROJECT.md) · [Passation](../HANDOVER.md) · [Sécurité](security-002.md)
 
-**Deux installateurs indépendants, un format de contenu commun.** L’installateur PCVR s’occupe de Windows et de SteamVR. L’installateur Quest prépare les données de l’utilisateur et les transfère au casque sans installer PCVR. Chaque édition doit pouvoir démarrer hors ligne avec ses ressources originales, sans extension ni Manager.
+**Référence définitive Classic.** Le [guide autonome](classic-quest.md) décrit le contrat actuel. PCVR conserve son lanceur. Quest est livré sous forme d’un APK qui lit Download/SheepDogVR/game et packs sur autorisation du joueur. Schéma 2 commun, génération HD uniquement sur PC, sélection des modes dans le jeu, emplacements Enhanced réservés. La suite du document conserve l’étude initiale et ses hypothèses, y compris les anciennes procédures de transfert.
 
 Le dossier `packs` devient le point d’entrée des contenus optionnels. Les sauvegardes, préférences, données originales, exécutables et clés restent à l’extérieur. Les installateurs peuvent partager des spécifications, des recettes et des tests. Aucune dépendance à un service commun n’est prévue.
 

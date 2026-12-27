@@ -8,6 +8,10 @@ Depuis le dossier extrait, exécuter `.\Install-PCVR.ps1 -Launch`. Le paramètre
 
 ## Quest 3 / 3S
 
+Pour le code 19 et les versions suivantes, utiliser [l’APK autonome et son assistant](classic-quest.md). Les instructions Windows Quest ci-dessous et dans les anciens ZIP concernent uniquement le code 18.
+
+### Archive du code 18
+
 Prérequis de cet essai privé : mode développeur, un casque déverrouillé, débogage USB autorisé et Android Platform Tools officiels. Fermer le jeu. Depuis le dossier extrait, exécuter `.\Install-Quest.ps1 -GameDir 'D:\Jeux\Sheep' -AndroidSdk 'D:\Android\Sdk'`. Le dossier SDK contient platform-tools\adb.exe. Utiliser `-GenerateHD` pour fabriquer Anime ×4 localement. Une mise à jour conserve l’identité Android. En cas de conflit de signature, arrêter et conserver les données. Ne jamais désinstaller pour corriger le conflit. Une fois les transferts vérifiés, débrancher puis ouvrir le jeu dans Sources inconnues.
 
 ## Packs
