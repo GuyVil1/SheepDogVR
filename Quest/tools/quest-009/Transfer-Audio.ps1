@@ -2,6 +2,7 @@
 param(
     [string]$AudioRoot = "$env:LOCALAPPDATA\SheepDogVR-Audio\Audio",
     [string]$Serial,
+    [ValidatePattern('^files/incoming-audio-[a-f0-9]{32}$')][string]$ClassicStage,
     [string]$AndroidSdk = "$env:LOCALAPPDATA\Android\Sdk"
 )
 $ErrorActionPreference='Stop'
@@ -24,23 +25,24 @@ function Get-QuestAudioHash([string]$Path) {
     return $Matches[1]
 }
 if (!(Test-Path -LiteralPath $AudioRoot -PathType Container)){throw "Missing $AudioRoot"}
-Invoke-QuestAdb @('shell','run-as',$package,'mkdir','-p','files/Audio/Opening','files/Audio/Remastered')
+$audioTarget=if($ClassicStage){$ClassicStage}else{'files/Audio'}
+Invoke-QuestAdb @('shell','run-as',$package,'mkdir','-p',"$audioTarget/Opening","$audioTarget/Remastered")
 $count=0
 foreach ($name in $names) {
     $folder=if ($name -in $names[0..1]){'Opening'}else{'Remastered'}
     if ($name -eq $names[1] -and !(Test-Path -LiteralPath "$AudioRoot\$folder\$name")){$folder='Remastered'}
     $file=Join-Path $AudioRoot "$folder\$name"
     if (!(Test-Path -LiteralPath $file -PathType Leaf)){continue}
-    $dest="files/Audio/$folder/$name"
+    $dest="$audioTarget/$folder/$name"
     $hash=(Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash
-    $existing=@(Invoke-QuestAdb @('shell','run-as',$package,'ls', "files/Audio/$folder"))
+    $existing=@(Invoke-QuestAdb @('shell','run-as',$package,'ls', "$audioTarget/$folder"))
     if ($existing -ccontains $name){
         if ((Get-QuestAudioHash $dest) -ne $hash){throw "Different existing file, retained: $dest"}
     } else {
         # ADB's Windows shell input is not binary safe. Use sync, then
         # pipe on-device into the application's private staging file.
         $id=[guid]::NewGuid().ToString('N')
-        $temp="files/Audio/$id.part"
+        $temp="$audioTarget/$id.part"
         $remote="/data/local/tmp/sdw-audio-$id"
         Invoke-QuestAdb @('shell',"mkdir -m 700 $remote")
         try {

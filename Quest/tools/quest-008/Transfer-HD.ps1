@@ -3,6 +3,8 @@ param(
     [Parameter(Mandatory,ParameterSetName="Reference")][string]$PackRoot,
     [Parameter(Mandatory,ParameterSetName="Generated")][string]$GeneratedPack,
     [Parameter(Mandatory,ParameterSetName="Generated")][string]$Recipe,
+    [Parameter(Mandatory,ParameterSetName="Classic")][string]$ClassicPack,
+    [Parameter(Mandatory,ParameterSetName="Classic")][ValidatePattern('^files/incoming-textures-[a-f0-9]{32}$')][string]$ClassicStage,
     [switch]$Repair,
     [switch]$VerifyOnly,
     [string]$Serial, [string]$AndroidSdk = "$env:LOCALAPPDATA\Android\Sdk"
@@ -10,7 +12,17 @@ param(
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\..\quest-000\QuestDevice.ps1"
 $hashes = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
-if ($GeneratedPack) {
+if ($ClassicPack) {
+    if($Repair -or $VerifyOnly){throw 'Use a fresh staging directory'}
+    $source = (Resolve-Path -LiteralPath $ClassicPack).Path
+    $manifest = Get-Content -LiteralPath (Join-Path $source 'pack.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    if($manifest.schema -ne 2 -or $manifest.type -ne 'textures'){throw 'Expected Classic texture manifest'}
+    foreach($entry in $manifest.files.PSObject.Properties){
+        if($entry.Name -cnotmatch '^retexture/[A-Za-z0-9-]+/page_[0-9]{2}\.png$' -or
+           $entry.Value.sha256 -cnotmatch '^[a-f0-9]{64}$'){throw 'Unexpected atlas'}
+        $hashes.Add($entry.Name,$entry.Value.sha256)
+    }
+} elseif ($GeneratedPack) {
     $source = (Resolve-Path -LiteralPath $GeneratedPack).Path
     $plan = Get-Content -Raw -Encoding UTF8 -LiteralPath $Recipe | ConvertFrom-Json
     $metadata = Get-Content -Raw -LiteralPath "$source\pack.json" | ConvertFrom-Json
@@ -45,7 +57,7 @@ foreach ($file in $files) {
 Write-Host "HD-v0.1, $($files.Count) PNGs, $(($files | Measure-Object Length -Sum).Sum) bytes"
 Select-QuestDevice $Serial
 $package = 'org.sheepdogvr.original'
-$target = 'files/hd-v0.1'
+$target = if($ClassicStage){$ClassicStage}else{'files/hd-v0.1'}
 function Invoke-HdPrivateShell([string]$Command) {
     Invoke-QuestAdb @('shell',"run-as $package sh -c '$Command'")
 }
