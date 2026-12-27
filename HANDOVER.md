@@ -1,14 +1,23 @@
 # SheepDogVR · Passation
 
-[État](PROJECT.md) · [Feuille de route](ROADMAP.md) · [Guide du Manager](Manager/README.fr.md)
+[État](PROJECT.md) · [Feuille de route](ROADMAP.md) · [SECURITY-002](docs/security-002.md)
 
-## Distribution privée
+## Prochaine intervention
 
-Le [tag stable manager-v1.1.1](https://github.com/GuyVil1/SheepDogVR/releases/tag/manager-v1.1.1) identifie la distribution. Pour reproduire cette livraison, se référer au tag, y compris pour les scripts de validation du Manager. Les notes de versions antérieures et les journaux décrivent leurs essais respectifs.
+Attendre le retour physique de l’essai PCVR indépendant sur le deuxième PC. Consigner le résultat sans assimiler l’avertissement SmartScreen à une alerte Wacatac. L’analyse complète a été interrompue. Vérifier le poste avant toute compilation ou publication et appliquer les [contrôles propres à chaque édition](docs/security-002.md).
 
-- Manager 1.1.1, PCVR v1.1.6-rc.8 et Quest 0.0.9-polish.3 (code 17). Conserver ensemble l’exécutable et le ZIP ou l’APK de la même release. Vérifier `catalog.json` et `SHA256SUMS.txt`. Un contrôle d’intégrité ne prouve pas l’identité de l’éditeur.
+Laisser le Manager 1.1.1 en sommeil et conserver son historique. L’incident SECURITY-001 reste ouvert dans l’attente du verdict de Microsoft. Garder Enhanced séparé.
+
+## Packs et compatibilité
+
+Consulter [l’architecture des packs](docs/packs.md) avant de définir les deux installateurs. Préserver les dossiers HD existants, les fichiers audio personnels et les chemins privés de Quest. Le schéma proposé et le sélecteur de rendu Enhanced restent à concevoir et à valider. Aucun transfert, changement de format ou déplacement automatique n’est engagé.
+
+## Historique de la distribution privée suspendue
+
+Le tag `manager-v1.1.1` associait PCVR v1.1.6-rc.8 et Quest 0.0.9-polish.3 (code 17). Les procédures d’installation et de mise à jour du Manager sont archivées.
+
 - L’installation et la réparation PCVR sur profil isolé ont réutilisé la HD. Sur Quest 3S, le passage du code 16 au code 17 par ADB a conservé la signature et les données contrôlées. Ces tests techniques ne confirment pas l’écoute dans le casque.
-- Garder le dépôt privé jusqu’à décision explicite. Après ouverture seulement, tester sans authentification le téléchargement, puis les scripts `Manager/Test-Catalog.ps1 -Download` et `Manager/Test-Upgrade.ps1 -Online` **du tag stable** sur profils jetables. Le [protocole 1.1.0](docs/manager-test.md) est historique.
+- Garder le dépôt privé. Le [protocole 1.1.0](docs/manager-test.md) est historique.
 
 ## Musique
 

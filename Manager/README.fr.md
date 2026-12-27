@@ -1,12 +1,14 @@
 # SheepDogVR Manager 1.1.1
 
+> **Archive du guide. Les instructions ci-dessous sont suspendues.** Le Manager 1.1.1 est suspendu. Ne le téléchargez pas et ne le lancez pas. La distribution indépendante reste en attente de vérification. [Suivi](../docs/security-002.md)
+
 [Accueil](../README.fr.md) · [English](README.md) · [PCVR](../PCVR/README.fr.md) · [Quest](../Quest/README.fr.md)
 
 ## Installation sous Windows
 
 Prévoyez Windows 64 bits, .NET Framework 4.8, Windows PowerShell 5.1 et un pilote graphique Vulkan à jour. Vous devez posséder un **exemplaire PC PAL extrait** du jeu. Le Manager ne lit pas les ISO.
 
-1. Enregistrez [SheepDogVR-Manager.exe](https://github.com/GuyVil1/SheepDogVR/releases/download/manager-v1.1.1/SheepDogVR-Manager.exe) dans un dossier accessible en écriture. Téléchargez le paquet de votre choix depuis la [même release](https://github.com/GuyVil1/SheepDogVR/releases/tag/manager-v1.1.1). Placez-le à côté du Manager sans le renommer.
+1. Enregistrez `SheepDogVR-Manager.exe` dans un dossier accessible en écriture. Téléchargez le paquet de votre choix depuis la [même release](https://github.com/GuyVil1/SheepDogVR/releases/tag/manager-v1.1.1). Placez-le à côté du Manager sans le renommer.
 
    | Édition | Fichier |
    |---|---|

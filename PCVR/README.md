@@ -4,9 +4,7 @@
 
 Your PC runs the game. You’ll need Windows x64, a GPU with Direct3D 12 and Vulkan support, the Visual C++ x64 runtime and a PC-connected headset. Testing used a Quest 3S over Quest Link.
 
-1. Get Manager **1.1.1** and `SheepDogVR-Windows-x64.zip` (**v1.1.6-rc.8**) from the [same release](https://github.com/GuyVil1/SheepDogVR/releases/tag/manager-v1.1.1). Keep them together and leave the ZIP compressed.
-2. Follow the [Manager guide](../Manager/README.md) to import your extracted PAL PC game, choose a storage location and install PCVR with HD textures.
-3. Start SteamVR and make sure it’s your active OpenXR runtime. Launch PCVR from the Manager.
+> Manager 1.1.1 is suspended. Do not download or run it. The independent package is awaiting verification. [Status](../docs/security-002.md)
 
 The VR tutorial skips two camera exercises and takes you to the hub. In the options, you can anchor the virtual TV in place or have it follow your head.
 

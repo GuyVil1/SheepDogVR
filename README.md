@@ -1,6 +1,6 @@
 # SheepDogVR
 
-**English** · [Français](README.fr.md) · [Manager guide](Manager/README.md) · [PCVR controls](PCVR/docs/controls.md)
+**English** · [Français](README.fr.md) · [Distribution status](docs/security-002.md) · [PCVR controls](PCVR/docs/controls.md)
 
 Step into Ralph’s shoes and sneak past Sam in **Sheep, Dog ’n’ Wolf** (also known as **Sheep Raider**). SheepDogVR is a free, unofficial VR project by Belgium Video Gaming, based on [Rewooled](https://github.com/SDW-Community/Sheep-Dog-n-Wolf-Rewooled).
 
@@ -9,24 +9,20 @@ Step into Ralph’s shoes and sneak past Sam in **Sheep, Dog ’n’ Wolf** (als
   <a href="https://www.youtube.com/watch?v=iU4sEYVu5CE">▶ Watch the trailer on YouTube</a>
 </p>
 
-## [Download SheepDogVR Manager 1.1.1 for Windows x64](https://github.com/GuyVil1/SheepDogVR/releases/download/manager-v1.1.1/SheepDogVR-Manager.exe)
+## Two independent distributions in preparation
 
-One Manager installs either edition. Also download your chosen package from the [stable release](https://github.com/GuyVil1/SheepDogVR/releases/tag/manager-v1.1.1) and place it beside the Manager. Keep the original file name and leave the ZIP compressed.
+**Manager 1.1.1 is suspended. Do not download or run it.** Security checks are still pending. Installation instructions will be confirmed for each edition separately.
 
-| Edition | How to play | Package |
-|---|---|---|
-| [PCVR](PCVR/README.md) | PC-connected headset with SteamVR as your OpenXR runtime | Windows ZIP · v1.1.6-rc.8 |
-| [Meta Quest 3 / 3S](Quest/README.md) | Standalone, with no PC needed after installation | APK · 0.0.9-polish.3 |
+- [PCVR via SteamVR](PCVR/README.md) with a headset connected to a Windows PC.
+- [Meta Quest 3 / 3S](Quest/README.md) running standalone after installation.
 
-1. Prepare your own extracted **PAL PC** copy of the game and a Windows x64 PC with an up-to-date Vulkan driver.
-2. For standalone Quest, enable developer mode, connect the headset over USB and allow USB debugging.
-3. Launch the Manager, select **English**, click **Import** and choose the folder containing `Levels` and `References`. Click **Install** for your edition. The first installation generates Anime ×4 HD textures on your PC.
+Keep your extracted PAL PC copy of the game and leave existing installations unchanged.
 
 ## In the game
 
 Play the full campaign, including the tutorial, with VR controllers, including Touch Plus. Use the redesigned menus to adjust comfort settings and choose original or HD textures. Watch cutscenes on a virtual TV that stays in place or follows your head.
 
-The title screen includes two tracks, the opening theme and **Jungle**. Levels use the original soundtrack by default. The full 13-track remix pack is optional and is not included.
+The last unified release included two title tracks, the opening theme and **Jungle**. Levels use the original soundtrack by default. The full 13-track remix pack is optional and is not included.
 
 <p align="center">
 <a href="docs/images/screenshots/studio.jpg"><img src="docs/images/screenshots/studio.jpg" alt="SheepDogVR title on the TV set" width="49%"></a>

@@ -1,6 +1,23 @@
-# SheepDogVR · Préparation de l’annonce
+# SheepDogVR · Distributions indépendantes
 
-[État du projet](PROJECT.md) · [Passation](HANDOVER.md) · [Version stable](https://github.com/GuyVil1/SheepDogVR/releases/tag/manager-v1.1.1)
+[État du projet](PROJECT.md) · [Passation](HANDOVER.md) · [SECURITY-002](docs/security-002.md)
+
+## Priorités du 27 décembre 2026
+
+- [ ] Recevoir le résultat physique PCVR du deuxième ordinateur.
+- [ ] Terminer les contrôles de sécurité du poste avant toute nouvelle compilation ou diffusion publique.
+- [ ] Vérifier séparément les distributions PCVR et Quest autonome, leurs dépendances, leurs empreintes et les résultats Defender. Préserver les fonctions validées.
+- [ ] Consigner les validations physiques par paquet.
+
+Le développement du Manager est suspendu pour une durée indéterminée. Son incident de sécurité reste ouvert et distinct de la préparation des deux distributions. Enhanced suit une feuille de route indépendante.
+
+## Extensions de contenu
+
+- [x] [Inventorier les mécanismes PCVR et Quest et décrire la cible modulaire](docs/packs.md).
+- [ ] Valider le format commun et la reconnaissance des anciens dossiers sans migration destructive.
+- [ ] Prévoir deux installateurs autonomes et la génération locale des contenus autorisés, sans dépendance au Manager.
+- [ ] Tester la détection et le repli indépendant des textures et de la bande-son, dont le pack facultatif de 13 titres.
+- [ ] Définir les capacités nécessaires aux ressources Enhanced avec le projet séparé, puis étudier les contributions communautaires.
 
 ## Réalisé
 
@@ -16,8 +33,4 @@
 - [ ] Confirmer dans chaque édition le générique et la transition vers Jungle avec les paquets distribués, sans pack personnel. Voir le [protocole](docs/private-opening.md).
 - [ ] Revoir les contenus historiques accessibles et confirmer le calendrier de diffusion de la bande-annonce. Toute personne disposant du lien peut voir la vidéo non répertoriée.
 
-## Après ouverture, si elle est décidée
-
-- [ ] Vérifier sans compte les liens du Manager, le catalogue, les empreintes, les téléchargements et la mise à jour sur profils jetables avant de promettre une installation automatique.
-
-Le parcours autonome complet et le Quest 3 restent à vérifier séparément. Enhanced est un projet futur indépendant.
+Le parcours autonome complet et le Quest 3 restent à vérifier séparément.

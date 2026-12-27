@@ -1,5 +1,7 @@
 # Build and update one edition
 
+> Builds and public distribution are on hold pending the [SECURITY-002 checks](security-002.md). Manager 1.1.1 is suspended indefinitely.
+
 Run in Windows PowerShell from the checkout root. Use a short path if Windows path limits are enabled. Paths containing spaces are supported. Start with a clean output directory. Scripts refuse to overwrite a previous versioned delivery. Move that edition’s previous output and Windows staging folder to a private archive before repeating.
 
 ## PCVR

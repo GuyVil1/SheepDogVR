@@ -1,15 +1,12 @@
 # SheepDogVR sur Meta Quest 3 / 3S
 
-[Accueil](../README.fr.md) · [English](README.md) · [Guide du Manager](../Manager/README.fr.md) · [PCVR](../PCVR/README.fr.md)
+[Accueil](../README.fr.md) · [English](README.md) · [PCVR](../PCVR/README.fr.md)
 
 Jouez en autonomie avec les manettes Touch Plus. Le PC Windows sert à l’installation et aux mises à jour. Vous pouvez ensuite jouer sans câble, sans PCVR et sans SteamVR.
 
-1. Téléchargez le Manager **1.1.1** et `SheepDogVR-0.0.9-polish.3-arm64.apk` depuis la [version stable](https://github.com/GuyVil1/SheepDogVR/releases/tag/manager-v1.1.1). Placez-les ensemble dans un dossier accessible en écriture.
-2. Activez le mode développeur du Quest. Branchez un seul casque avec un câble USB de données. Mettez le casque et autorisez le débogage USB.
-3. Dans le Manager, cliquez sur **Détecter en USB**. Suivez le [guide d’installation](../Manager/README.fr.md) pour importer votre exemplaire PC PAL extrait et installer Quest. Le Manager génère les textures HD sur le PC et les transfère avec les données du jeu.
-4. Attendez la fin du transfert, débranchez le câble et ouvrez SheepDogVR dans **Sources inconnues** depuis la bibliothèque du casque.
+> Le Manager 1.1.1 est suspendu. Ne le téléchargez pas et ne le lancez pas. La distribution indépendante reste en attente de vérification. [Suivi](../docs/security-002.md)
 
-**Mise à jour d’une installation existante** — Sauvegardez vos parties dans **Maintenance**. En cas de conflit de signature, arrêtez la procédure et récupérez un APK signé avec la clé d’origine. Une désinstallation peut effacer vos données.
+Conservez vos sauvegardes. En cas de conflit de signature, arrêtez la procédure. Ne désinstallez pas le jeu pour contourner ce conflit.
 
 <details>
 <summary>Notes de développement et commandes ADB</summary>

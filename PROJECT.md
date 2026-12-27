@@ -1,12 +1,22 @@
 # SheepDogVR · État du projet
 
-[Présentation FR](README.fr.md) · [English](README.md) · [Installation](Manager/README.fr.md) · [Passation](HANDOVER.md)
+[Présentation FR](README.fr.md) · [English](README.md) · [Décision de distribution](docs/security-002.md) · [Passation](HANDOVER.md)
 
-## Distribution en cours
+## Distributions indépendantes · 27 décembre 2026
 
-La [release stable privée](https://github.com/GuyVil1/SheepDogVR/releases/tag/manager-v1.1.1) porte le tag `manager-v1.1.1` (`d1a399b`). Elle reprend les paquets de la candidate avec générique et Jungle, construits à partir de `929b5da`. Le Manager 1.1.1 utilise son catalogue intégré pour l’installation locale. Le téléchargement sans authentification reste à vérifier après ouverture.
+PCVR et Quest autonome auront chacun leur installation. Le retour physique PCVR sur le deuxième ordinateur est attendu. Les contrôles de sécurité du poste restent incomplets. Aucune nouvelle compilation ni diffusion publique avant leur achèvement.
 
-| Édition | Paquet stable | Derniers retours physiques sur Quest 3S |
+Le Manager 1.1.1 est suspendu pour une durée indéterminée. Son code et son historique sont conservés. [SECURITY-002](docs/security-002.md) distingue les contrôles des deux éditions de l’incident ouvert sur le Manager.
+
+### Architecture modulaire
+
+Les deux installateurs indépendants utiliseront le dossier `packs` pour les extensions facultatives. [L’inventaire et la proposition](docs/packs.md) distinguent les mécanismes existants du futur catalogue commun. Le choix des textures, de la musique et du rendu devra rester indépendant sur chaque plateforme. Les références jouables restent inchangées.
+
+## Historique de la livraison unifiée
+
+Le tag `manager-v1.1.1` (`d1a399b`) regroupe les paquets issus de `929b5da`. Les versions ci-dessous décrivent cette livraison historique.
+
+| Édition | Paquet historique | Derniers retours physiques sur Quest 3S |
 |---|---|---|
 | [PCVR via SteamVR](PCVR/README.fr.md) | v1.1.6-rc.8 | Campagne terminée en PCVR. Menus, télévision et sélection musicale validés. Installation et jeu confirmés sur RC7. |
 | [Quest autonome](Quest/README.fr.md) | 0.0.9-polish.3, code 17 | Plusieurs niveaux joués jusqu’au niveau 10, HD validée, options et fonctions testées confirmées sur polish.2. |

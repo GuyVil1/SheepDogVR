@@ -4,9 +4,7 @@
 
 Pour jouer en PCVR, le PC exécute le jeu. Il vous faut Windows 64 bits, un GPU compatible Direct3D 12 et Vulkan, les bibliothèques Visual C++ x64 et un casque relié au PC. Les essais ont été réalisés sur Quest 3S via Quest Link.
 
-1. Téléchargez le Manager **1.1.1** et `SheepDogVR-Windows-x64.zip` (**v1.1.6-rc.8**) depuis la [même release](https://github.com/GuyVil1/SheepDogVR/releases/tag/manager-v1.1.1). Placez-les ensemble, sans décompresser le ZIP.
-2. Suivez le [guide du Manager](../Manager/README.fr.md) pour importer votre jeu PC PAL extrait, choisir l’emplacement de stockage et installer PCVR avec les textures HD.
-3. Démarrez SteamVR et vérifiez qu’il est le runtime OpenXR actif. Lancez PCVR depuis le Manager.
+> Le Manager 1.1.1 est suspendu. Ne le téléchargez pas et ne le lancez pas. La distribution indépendante reste en attente de vérification. [Suivi](../docs/security-002.md)
 
 Le tutoriel VR saute deux exercices de caméra puis vous amène au plateau. Dans les options, vous pouvez fixer la télévision dans l’espace ou lui faire suivre les mouvements de votre tête.
 

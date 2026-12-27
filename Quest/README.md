@@ -1,15 +1,12 @@
 # SheepDogVR on Meta Quest 3 / 3S
 
-[Home](../README.md) · [Français](README.fr.md) · [Manager guide](../Manager/README.md) · [PCVR](../PCVR/README.md)
+[Home](../README.md) · [Français](README.fr.md) · [PCVR](../PCVR/README.md)
 
 Play standalone with Touch Plus controllers. You need a Windows PC for installation and updates. You can play without a cable, PCVR or SteamVR.
 
-1. Download Manager **1.1.1** and `SheepDogVR-0.0.9-polish.3-arm64.apk` from the [stable release](https://github.com/GuyVil1/SheepDogVR/releases/tag/manager-v1.1.1). Keep both files in the same writable folder.
-2. Enable developer mode on your Quest. Connect one headset with a USB data cable, put it on and allow USB debugging.
-3. In the Manager, select **English**, then **Detect USB**. Follow the [installation guide](../Manager/README.md) to import your extracted PAL PC copy and install Quest. The Manager generates HD textures on the PC and transfers them along with your game data.
-4. Once the transfer finishes, disconnect USB and open SheepDogVR from **Unknown Sources** in your headset’s app library.
+> Manager 1.1.1 is suspended. Do not download or run it. The independent package is awaiting verification. [Status](../docs/security-002.md)
 
-**Updating an existing installation?** Back up your saves in **Maintenance**. If the signature differs, stop and get a package signed with the original key. Uninstalling can erase your game data.
+Keep your saves. If the APK signature differs, stop. Do not uninstall the game to resolve a signature conflict.
 
 <details>
 <summary>Developer notes</summary>
