@@ -114,6 +114,10 @@ namespace SheepDogVR {
             };
             footer.Controls.Add(stop);
             footer.Controls.Add(ButtonFor("Journaux", () => OpenFolder(local.Logs)));
+#if CLASSIC_PACKS
+            foreach (var category in new[] { "textures", "audio", "enhanced" })
+                Directory.CreateDirectory(Path.Combine(local.Packs, category));
+#endif
             footer.Controls.Add(ButtonFor("Packs locaux", () => OpenFolder(local.Packs)));
             shell.Controls.Add(footer, 0, 4);
             shell.SetColumnSpan(footer, 2);
@@ -355,6 +359,32 @@ namespace SheepDogVR {
             });
         }
 
+#if CLASSIC_PACKS
+        private sealed class PackChoice {
+            public string state { get; set; }
+            public string path { get; set; }
+        }
+        private sealed class Catalogue {
+            public PackChoice textures { get; set; }
+            public PackChoice audio { get; set; }
+            public string source_key { get; set; }
+        }
+        private Catalogue ResolvePacks(string source, string key, string log) {
+            var runtime = Path.Combine(app, "runtime");
+            var result = Path.Combine(log, "packs.json");
+            var script = Path.Combine(runtime, @"upscale\catalog.py");
+            var check = LocalGame.ProcessStart(Path.Combine(runtime, @"python\python.exe"),
+                "-I -B " + Files.Quote(script) + " resolve --target pcvr --root " + Files.Quote(local.Packs) +
+                " --game " + Files.Quote(source) + " --out " + Files.Quote(result), runtime);
+            if (LocalGame.RunLogged(check, Path.Combine(log, "packs.log"), null) == 0) {
+                var data = Files.Json.Deserialize<Catalogue>(File.ReadAllText(result));
+                if (data.source_key == key && data.audio != null && data.textures != null) return data;
+            }
+            return new Catalogue { audio = new PackChoice { state = "invalid" },
+                                   textures = new PackChoice { state = "invalid" } };
+        }
+#endif
+
         private async void Launch() {
             await Operate(async () => {
                 LocalGame.CheckGameIsClosed();
@@ -364,9 +394,25 @@ namespace SheepDogVR {
                 string pack = local.PackFor(key, package.PackSchema, method);
                 bool available = LocalGame.PackReady(pack, package.PackSchema, method, key);
                 string selected = quality.SelectedIndex == 0 ? null : quality.SelectedIndex == 1 ? "0" : "1";
-                if (selected == "1" && !available) throw new IOException("Préparez le pack sélectionné ou choisissez Originales.");
                 string log = local.NewLogDirectory();
+#if CLASSIC_PACKS
+                string source = GamePath();
+                var catalog = await Task.Run(() => ResolvePacks(source, key, log));
+                if (catalog.textures.state != "absent") {
+                    pack = catalog.textures.path;
+                    available = catalog.textures.state == "ready";
+                }
+                // A missing extension must not change saved HD preferences.
+                if (!available && selected == "1") selected = null;
+#else
+                if (selected == "1" && !available) throw new IOException("Préparez le pack sélectionné ou choisissez Originales.");
+#endif
                 var start = local.GameStart(app, available ? pack : null, selected, log);
+#if CLASSIC_PACKS
+                if (catalog.audio.state != "absent")
+                    start.EnvironmentVariables["SDW_VR_AUDIO_DIR"] = catalog.audio.state == "ready"
+                        ? catalog.audio.path : Path.Combine(log, "no-audio");
+#endif
                 File.WriteAllLines(Path.Combine(log, "texture-selection.log"), new[] {
                     "Selection du lanceur: " + quality.Text, "Methode du pack: " + method,
                     "Dossier du pack fourni au moteur: " + (available ? pack : "aucun"),
