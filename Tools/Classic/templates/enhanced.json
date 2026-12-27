@@ -1,0 +1,22 @@
+{
+  "schema": 2,
+  "id": "future",
+  "name": "enhanced",
+  "version": "1.0.0",
+  "type": "enhanced",
+  "platforms": [
+    "pcvr"
+  ],
+  "requires": [
+    "enhanced-renderer-future"
+  ],
+  "origin": "local",
+  "author": "example",
+  "license": "private",
+  "files": {
+    "resources/example": {
+      "bytes": 0,
+      "sha256": "<sha256>"
+    }
+  }
+}

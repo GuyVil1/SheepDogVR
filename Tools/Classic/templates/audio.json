@@ -1,0 +1,71 @@
+{
+  "schema": 2,
+  "id": "remastered",
+  "name": "audio",
+  "version": "1.0.0",
+  "type": "audio",
+  "platforms": [
+    "pcvr",
+    "quest"
+  ],
+  "requires": [
+    "classic-audio-1"
+  ],
+  "origin": "local",
+  "author": "example",
+  "license": "private",
+  "files": {
+    "Remastered/DNBASS_v2_Remastered.wav": {
+      "bytes": 0,
+      "sha256": "<sha256>"
+    },
+    "Remastered/FRONZYLAST_v3_remastered.wav": {
+      "bytes": 0,
+      "sha256": "<sha256>"
+    },
+    "Remastered/JAMI Full_Remastered.wav": {
+      "bytes": 0,
+      "sha256": "<sha256>"
+    },
+    "Remastered/JAZZ90_v3_Remastered.wav": {
+      "bytes": 0,
+      "sha256": "<sha256>"
+    },
+    "Remastered/Jungle_v1_Remastered.wav": {
+      "bytes": 0,
+      "sha256": "<sha256>"
+    },
+    "Remastered/JUNGLERHODES01_v2_Remastered.wav": {
+      "bytes": 0,
+      "sha256": "<sha256>"
+    },
+    "Remastered/JUNGLETUTORIAL_v2_Remastered.wav": {
+      "bytes": 0,
+      "sha256": "<sha256>"
+    },
+    "Remastered/Luney_v2_Remastered.wav": {
+      "bytes": 0,
+      "sha256": "<sha256>"
+    },
+    "Remastered/Mix Jami_v2_Remastered.wav": {
+      "bytes": 0,
+      "sha256": "<sha256>"
+    },
+    "Remastered/NEWS1LAST_v2_Remastered.wav": {
+      "bytes": 0,
+      "sha256": "<sha256>"
+    },
+    "Remastered/ROAD MARECAGE_v2_Remastered.wav": {
+      "bytes": 0,
+      "sha256": "<sha256>"
+    },
+    "Remastered/Trip_v1_Remastered.wav": {
+      "bytes": 0,
+      "sha256": "<sha256>"
+    },
+    "Remastered/Zilla_v2_Remastered.wav": {
+      "bytes": 0,
+      "sha256": "<sha256>"
+    }
+  }
+}

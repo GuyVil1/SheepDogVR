@@ -1,0 +1,24 @@
+{
+  "schema": 2,
+  "id": "anime-hd",
+  "name": "textures",
+  "version": "1.0.0",
+  "type": "textures",
+  "platforms": [
+    "pcvr",
+    "quest"
+  ],
+  "requires": [
+    "classic-textures-1"
+  ],
+  "origin": "local",
+  "author": "example",
+  "license": "private",
+  "source_key": "<sha256 des sources>",
+  "files": {
+    "retexture/Wheel/page_00.png": {
+      "bytes": 0,
+      "sha256": "<sha256>"
+    }
+  }
+}
