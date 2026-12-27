@@ -1,0 +1,40 @@
+﻿#requires -Version 5.1
+[CmdletBinding()]
+param([Parameter(Mandatory)][string]$GameDir,[switch]$IsolatedCheck,
+      [string]$ToolsRoot='E:\gaming\VR PROJECT\SDK\QUEST-000')
+$ErrorActionPreference='Stop'
+. "$PSScriptRoot\..\Check-Inputs.ps1"
+if($signer -ne '926ffa3e1356fa3c4b568e5e18cea5d93ef1f81424933b789c06f9e630ba36f7'){throw 'Unexpected signer'}
+$mode=if($IsolatedCheck){'test'}else{'candidate'}
+$dest="$root\out\Classic\Android-$mode-$([guid]::NewGuid().ToString('N').Substring(0,8))"
+New-Item -ItemType Directory -Path $dest|Out-Null
+Write-Host "Workspace $dest"
+& $py -I -S -B "$PSScriptRoot\assemble.py" prepare $dest (Resolve-Path -LiteralPath $GameDir).Path $mode
+if($LASTEXITCODE){throw 'Preparation failed'}
+$env:JAVA_HOME=$jdk
+$env:ANDROID_HOME="$env:LOCALAPPDATA\Android\Sdk"
+$env:ANDROID_USER_HOME="$ToolsRoot\android-user"
+$env:GRADLE_USER_HOME="$ToolsRoot\gradle-home"
+if(!(Test-Path -LiteralPath "$env:ANDROID_USER_HOME\debug.keystore")){throw 'Existing signing key required'}
+& "$ToolsRoot\gradle-9.3.1\bin\gradle.bat" -p "$dest\app" --offline --no-daemon --console=plain assembleDebug '-PoriginalData=true' '-PquestXR=true' '-Pstereo=true' '-Pgameplay=true' > "$dest\gradle.log"
+if($LASTEXITCODE){throw "Gradle failed in $dest"}
+$output="$dest\app\build\outputs\apk\debug\SheepDogVR-debug.apk"
+if((Get-ClassicSigner $output) -ne $signer){throw 'Signature changed'}
+& "$bt\zipalign.exe" -c -P 16 4 $output
+if($LASTEXITCODE){throw 'Alignment failed'}
+$info=& "$bt\aapt2.exe" dump badging $output
+if($LASTEXITCODE -or ($info -match 'MANAGE_EXTERNAL_STORAGE|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|android.permission.INTERNET')){throw 'Unexpected permissions'}
+if($IsolatedCheck){
+ if($info[0] -notlike "package: name='org.sheepdogvr.assistantcheck'*"){throw 'Isolation check failed'}
+ $name='IsolatedCheck.apk'
+}else{
+ if($info[0] -notlike "package: name='org.sheepdogvr.original' versionCode='19' versionName='0.0.9-classic.5'*" -or $info -notcontains "native-code: 'arm64-v8a'" -or !($info -like "launchable-activity: name='org.sheepdogvr.bootstrap.SetupActivity'*")){throw 'Unexpected Android manifest'}
+ $name='SheepDogVR-0.0.9-classic.5-arm64.apk'
+}
+& $py -I -S -B "$PSScriptRoot\assemble.py" audit $dest $output $mode
+if($LASTEXITCODE){throw 'Archive audit failed'}
+$delivery=New-Item -ItemType Directory -Path "$dest\verified"
+Copy-Item -LiteralPath $output -Destination "$delivery\$name"
+$hash=(Get-FileHash -LiteralPath "$delivery\$name").Hash.ToLowerInvariant()
+"$hash *$name"|Set-Content -LiteralPath "$delivery\SHA256SUMS.txt" -Encoding ASCII
+Write-Host "$delivery\$name $hash"
