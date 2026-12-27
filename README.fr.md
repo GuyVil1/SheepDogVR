@@ -9,16 +9,18 @@ Incarnez Ralph dans **Une faim de loup** et déjouez la surveillance de Sam en r
   <a href="https://www.youtube.com/watch?v=iU4sEYVu5CE">▶ Voir la bande-annonce sur YouTube</a>
 </p>
 
-## [Téléchargements privés](https://github.com/GuyVil1/SheepDogVR/releases/tag/quest-0.0.9-classic.6)
+## [Téléchargements privés](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.1.6)
 
 Connectez-vous avec un compte GitHub autorisé. Vous devez posséder la version PC PAL d’*Une faim de loup*.
 
 | Pour jouer | Fichier à choisir |
 |---|---|
-| [Quest 3 / 3S en autonomie](Quest/README.fr.md) | **APK classic.6**. L’assistant du casque importe votre ISO ou votre dossier extrait. |
-| [PCVR via SteamVR](PCVR/README.fr.md) | **ZIP Classic PCVR RC9**. Sous Windows, le lanceur dédié gère les fichiers du jeu et le démarrage en VR. |
+| [Quest 3 / 3S en autonomie](Quest/README.fr.md) | **APK classic.7 · code 21**. L’assistant du casque importe votre ISO ou votre dossier extrait. |
+| [PCVR via SteamVR](PCVR/README.fr.md) | **ZIP Classic PCVR v1.1.6**. Sous Windows, le lanceur dédié gère les fichiers du jeu et le démarrage en VR. |
 
 Le [Manager Windows 1.1.1](Manager/README.fr.md) est suspendu après une alerte Defender. Ne l’exécutez pas. Le lanceur PCVR et l’assistant Quest fonctionnent indépendamment.
+
+[Mises à jour](docs/classic-updates.md) · Tant que le dépôt est privé, téléchargez les fichiers avec votre compte autorisé. Le lanceur PCVR et l’assistant Quest proposent une recherche manuelle pour les futures releases accessibles publiquement.
 
 La HD est facultative. Vous pouvez [préparer le pack sur PC](docs/classic-quest.md#packs-communs), puis le copier sur Quest. Le casque ne génère pas les textures.
 
@@ -26,7 +28,7 @@ La HD est facultative. Vous pouvez [préparer le pack sur PC](docs/classic-quest
 
 Explorez la campagne complète, tutoriel inclus, avec les manettes VR, dont les Touch Plus. Dans les menus modernisés, réglez le confort et choisissez les textures originales ou HD. Pour les cinématiques, la télévision virtuelle peut rester fixe ou suivre les mouvements de votre tête.
 
-L’APK Quest inclut le générique et **Jungle** à l’écran titre. En jeu, la musique originale est active par défaut. Le pack complet de 13 morceaux remasterisés est facultatif et n’est pas inclus.
+Les deux éditions incluent le générique et **Jungle** à l’écran titre. En jeu, la musique originale est active par défaut. Le pack complet de 13 morceaux remasterisés est facultatif et n’est pas inclus.
 
 <p align="center">
 <a href="docs/images/screenshots/studio.jpg"><img src="docs/images/screenshots/studio.jpg" alt="Le plateau et le logo de SheepDogVR" width="49%"></a>

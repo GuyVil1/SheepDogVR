@@ -4,9 +4,9 @@
 
 ## Prochaine intervention
 
-[Distribution privée Classic](https://github.com/GuyVil1/SheepDogVR/releases/tag/quest-0.0.9-classic.6). RC9 est le kit PCVR opérationnel sous Windows. RC8 reste disponible pour la compatibilité avec le Manager suspendu. L’APK autonome classic.6 embarque les pistes du titre. Conserver la signature Android et les profils. Le dépôt doit rester privé.
+[Classic v1.1.6](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.1.6) · PCVR indépendant et APK classic.7 (21). Le dépôt reste privé et le [Manager reste suspendu](docs/security-002.md). Sauvegarder les entrées de compilation historiques RC8 et polish.3. Les références Git et fichiers des anciennes releases doivent être conservés. [Politique de diffusion et mises à jour](docs/classic-updates.md).
 
-Le testeur a confirmé l’installation vierge de classic.5 sur Quest 3S avec l’ISO seule. Les [contrôles automatisés de classic.6](docs/classic-tests.md) ne valident pas encore l’écoute, le logo, la mise à jour 19 → 20 ou le sélecteur avec pack sur le casque. Le [blocage Defender](docs/security-002.md) empêche la remise en distribution du Manager 1.1.1. Les anciennes releases restent intactes. Aucune autorisation d’ouverture publique.
+L’installation vierge classic.5 avec ISO seule a été confirmée sur Quest 3S. Après les [essais techniques](docs/classic-tests.md), vérifier en casque la confirmation Android, le redémarrage VR, les parties et la musique. Contrôler le téléchargement anonyme à l’ouverture, puis un vrai passage à une version ultérieure. Aucun feu vert pour l’ouverture publique.
 
 ## Packs et compatibilité
 
@@ -21,7 +21,7 @@ Le tag `manager-v1.1.1` associait PCVR v1.1.6-rc.8 et Quest 0.0.9-polish.3 (code
 
 ## Musique
 
-Ces deux fichiers figurent dans l’historique privé et dans les anciens paquets du Manager. L’APK Quest classic.6 les inclut pour le titre, indépendamment du pack facultatif. Voir les [empreintes](Tools/opening.json).
+Ces deux fichiers figurent dans l’historique privé et dans les anciens paquets du Manager. La livraison PCVR et Quest v1.1.6 les inclut pour le titre, indépendamment du pack facultatif. Voir les [empreintes](Tools/opening.json).
 
 - `Private/Audio/Opening/Introduction_generique_trailer.wav` — générique synchronisé avec le logo.
 - `Private/Audio/Opening/Jungle_v1_Remastered.wav` — transition du titre et une des treize pistes du pack complet.

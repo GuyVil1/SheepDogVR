@@ -9,7 +9,7 @@ Use a clean checkout of this private release and the pinned inputs in [Check-Inp
 .\Tools\Classic\Build.ps1 -Edition PCVR
 ~~~
 
-Use the new Quest script for code 20. The older Windows Quest kit targets code 18. Check the SHA-256 and signing certificate before any in-place update. [Tests and provenance](classic-tests.md) · [Security status](security-002.md).
+Use the Quest script for code 21 and the independent PCVR build for v1.1.6. Retain the [release naming and digest rules](classic-updates.md). The older Windows Quest kit targets code 18. Check the SHA-256 and signing certificate before any in-place update. [Tests and provenance](classic-tests.md) · [Security status](security-002.md).
 
 ## Historical build procedures
 

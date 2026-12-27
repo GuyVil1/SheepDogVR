@@ -6,7 +6,7 @@ Décision du 27 décembre 2026 · [État du projet](../PROJECT.md) · [Passation
 
 La préparation de la release privée a confirmé un blocage de lecture de la copie locale de SheepDogVR-Manager.exe. Defender a enregistré Wacatac.B!ml à 15 h 37 min 08 et une remédiation réussie à 15 h 37 min 27. Les deux menaces enregistrées sont inactives et Defender ne signale pas d’exécution. Des événements Wacatac.C!ml antérieurs mentionnent l’empreinte du Manager 1.1.1. Ces constats ne déterminent pas si la détection est fondée. Aucun nouveau contrôle antivirus complet demandé. Aucune exclusion ni restauration de quarantaine.
 
-**SECURITY-001 reste ouvert.** Ne téléchargez pas et ne lancez pas le Manager 1.1.1 des anciennes releases. La nouvelle livraison privée exclut cet exécutable. Le ZIP RC8 est conservé comme entrée de compatibilité. Pour jouer, utilisez le [lanceur PCVR RC9](../PCVR/README.fr.md) ou [l’APK autonome](../Quest/README.fr.md). En cas de blocage par Windows, arrêtez la procédure.
+**SECURITY-001 reste ouvert.** Ne téléchargez pas et ne lancez pas le Manager 1.1.1 des anciennes releases. La nouvelle livraison privée exclut cet exécutable. Le binaire concerné est SheepDogVR-Manager.exe de 1.1.1 (18 358 784 octets, SHA-256 C37096E6B67ED103A414F5573D8E3752D8F284EB886919D967C7AB3ADC456A1F). Le lanceur indépendant s’appelle SheepDogVR.exe. Pour jouer, utilisez le [lanceur PCVR v1.1.6](../PCVR/README.fr.md) ou [l’APK autonome](../Quest/README.fr.md). En cas de blocage par Windows, arrêtez la procédure.
 
 Les sections suivantes conservent la chronologie et les consignes initiales. Les retours ultérieurs figurent dans le [journal Classic](classic-tests.md).
 

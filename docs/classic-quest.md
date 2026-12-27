@@ -2,6 +2,8 @@
 
 L’édition Quest se compose d’un seul APK ARM64. Le casque installe et vérifie les ressources grâce à son propre assistant. Aucune installation de PCVR, de SteamVR ou du Manager n’est nécessaire. L’installation de l’APK hors boutique nécessite une méthode de chargement autorisée par le casque. La HD est une préparation facultative effectuée exclusivement sur PC.
 
+[Téléchargement et installation de classic.7](../Quest/README.fr.md) · [Mises à jour sur place](classic-updates.md)
+
 ## Premier lancement
 
 1. Installer l’APK signé. En cas de conflit de signature ou de version, arrêter et conserver l’application existante. Ne jamais la désinstaller pour contourner ce message.

@@ -6,7 +6,7 @@ Jouez avec les Touch Plus, sans SteamVR. Le jeu et l’assistant tiennent dans u
 
 ## Première installation
 
-1. Depuis la [release privée](https://github.com/GuyVil1/SheepDogVR/releases/tag/quest-0.0.9-classic.6), téléchargez `SheepDogVR-0.0.9-classic.6-arm64.apk` et comparez son SHA-256 à `SHA256SUMS.txt`. Installez l’APK avec votre outil de chargement habituel. Avec ADB, utilisez `adb install -r SheepDogVR-0.0.9-classic.6-arm64.apk`.
+1. Depuis la [release privée](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.1.6), téléchargez `SheepDogVR-0.0.9-classic.7-code21-arm64.apk` et comparez son SHA-256 à `SHA256SUMS.txt`. Installez l’APK avec votre outil de chargement habituel. Avec ADB, utilisez `adb install -r SheepDogVR-0.0.9-classic.7-code21-arm64.apk`.
 2. Dans le stockage partagé du casque, créez `Download/SheepDogVR/game/`. Placez-y votre ISO PC PAL compatible **ou** le dossier extrait contenant Levels, References, Musics, Voices et Bonus. Conservez une seule source. Prévoyez au moins 510 Mo libres en plus de la source, davantage pour les packs.
 3. Dans **Sources inconnues**, ouvrez SheepDogVR. Sélectionnez **Download → SheepDogVR** et confirmez **Utiliser ce dossier**. L’assistant lit les données, vérifie les fichiers, les importe dans le stockage privé et lance la VR.
 4. Aux lancements suivants, l’assistant vérifie l’installation et détecte les changements de packs. Le générique et **Jungle** sont intégrés à l’APK. Les niveaux utilisent les musiques originales par défaut. Le pack audio complet reste facultatif.
@@ -14,6 +14,8 @@ Jouez avec les Touch Plus, sans SteamVR. Le jeu et l’assistant tiennent dans u
 ## Packs et mises à jour
 
 Copiez les packs décompressés sous `Download/SheepDogVR/packs/audio/` ou `packs/textures/`, avec leur identifiant, leur version et leur manifeste. Relancez le jeu. [Préparer la HD sur PC et choisir les packs](../docs/classic-quest.md#packs-communs). Le casque n’effectue aucune génération HD. Aucun installateur Windows Quest n’est requis.
+
+Dès classic.7, touchez **Mises à jour** dans l’assistant avant le départ automatique en VR. La recherche nécessite un accès public. Pour cette livraison privée, utilisez l’APK téléchargé avec votre compte autorisé et la commande de l’étape 1. [Autorisations et confirmation Android](../docs/classic-updates.md).
 
 Installez les mises à jour par-dessus la version existante. En cas de conflit de signature, arrêtez la procédure. Désinstaller ou effacer les données peut supprimer la progression.
 
@@ -24,7 +26,7 @@ Le joueur a confirmé une installation vierge sur Quest 3S avec classic.5 et l�
 <details>
 <summary>Repères techniques</summary>
 
-`org.sheepdogvr.original`, version 0.0.9-classic.6, code 20, certificat de débogage historique, Vulkan et OpenXR. Sur Quest 3S, 100 % correspond à 1680 × 1760 par œil, MSAA 4× et cible de 72 Hz. [Compilation](../docs/build.md).
+`org.sheepdogvr.original`, version 0.0.9-classic.7, code 21, certificat de débogage historique, Vulkan et OpenXR. Sur Quest 3S, 100 % correspond à 1680 × 1760 par œil, MSAA 4× et cible de 72 Hz. [Compilation](../docs/build.md).
 
 </details>
 

@@ -4,7 +4,7 @@
 
 ## Distributions indépendantes · 27 décembre 2026
 
-La [livraison privée Classic](https://github.com/GuyVil1/SheepDogVR/releases/tag/quest-0.0.9-classic.6) propose Quest classic.6 et le kit Windows PCVR RC9, ainsi que l’archive de compatibilité RC8. Le Manager 1.1.1 reste suspendu. Le joueur a validé PCVR RC9 et Quest code 18 sur Quest 3S, puis confirmé une installation vierge de classic.5 avec l’ISO seule. Le [journal](docs/classic-tests.md) distingue les contrôles automatiques de classic.6 de la validation physique encore attendue.
+La [livraison privée Classic](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.1.6) regroupe PCVR v1.1.6 et Quest classic.7 (code 21). Les [mises à jour](docs/classic-updates.md) se demandent depuis chaque édition. Pendant la phase privée, les téléchargements nécessitent un compte GitHub autorisé et une installation manuelle. Les validations physiques PCVR RC9, Quest code 18 et installation vierge classic.5 avec ISO sont antérieures à ces versions. Voir le [journal](docs/classic-tests.md).
 
 ### Architecture de référence
 
@@ -31,6 +31,6 @@ Ces retours portent sur les étapes précédant l’ajout des deux pistes aux pa
 
 Les moteurs conservent leurs arbres de sources et leurs projets CMake indépendants. Les [outils communs](docs/build.md) gèrent la compilation et les manifestes. Le périmètre Originale et HD reste gelé hors correctifs. Enhanced reste séparé.
 
-Les deux musiques du titre figurent dans les anciens paquets et l’historique privé. L’APK Quest privé classic.6 les inclut aussi. Les douze autres pistes du pack facultatif restent hors dépôt. La [revue des droits](HANDOVER.md#musique) précède toute ouverture publique.
+Les deux musiques du titre figurent dans les anciens paquets et l’historique privé. Les deux paquets privés v1.1.6 les incluent aussi. Les douze autres pistes du pack facultatif restent hors dépôt. La [revue des droits](HANDOVER.md#musique) précède toute ouverture publique.
 
 [Contrôles de migration](docs/verification.md) · [Feuille de route](ROADMAP.md) · [Mentions](NOTICE.md)

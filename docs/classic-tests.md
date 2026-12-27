@@ -67,3 +67,17 @@ Le profil temporaire org.sheepdogvr.titlecheck possède son propre stockage. Son
 3. Avec le pack privé, l’importateur a activé 14 WAV, générique compris. La sonde a constaté complete=1, sélection de Trip pour le clip 115 puis retour à original. Une boîte de dialogue système empêchait de relancer l’activité VR pour le test de menu avec pack. Le test du mélangeur en instrumentation a réussi. Le menu avec pack, l’écoute réelle, le rendu du logo et la mise à jour utilisateur 19 → 20 restent à confirmer.
 
 **Essai physique** — Installer le code 20 par-dessus le code 19 sans désinstaller. Conserver l’ISO et laisser le dossier audio externe absent pour le premier essai. Laisser le titre jouer sans intervention environ 65 secondes, contrôler le logo et l’enchaînement vers Jungle, puis ouvrir une partie et vérifier les musiques originales et la progression. Ajouter ensuite le pack complet et relancer pour contrôler le sélecteur. En cas de défaut, conserver les données et le journal POLISH-004. Ne pas imposer de rétrogradation.
+
+
+## Classic v1.1.6 · 27 décembre 2026 · Mises à jour
+
+**Point de départ** · RC9 ne renseignait pas le dépôt de recherche. Le dernier tag quest-0.0.9-classic.6 ne suivait pas le format vX.Y.Z du lanceur. Le nom de ZIP attendu désignait RC8, tandis que RC9 utilisait un autre nom. La stable associe désormais le tag et le nom attendus au lanceur indépendant. Le Manager reste suspendu. [Parcours et limites](classic-updates.md).
+
+| Artefact | Source | Octets | SHA-256 |
+|---|---|---:|---|
+| SheepDogVR-Windows-x64.zip | 1041093 | 46470674 | 020c6e41226456e510cc4b6fee20cff6e748765df73f95afd873ed9cc37d2d96 |
+| SheepDogVR-0.0.9-classic.7-code21-arm64.apk | 9271ae8 | 34528506 | 4bb0771fb25e47c35df57dcd8cc9db0ed66246c452a4b8cc7da051be7084d660 |
+
+- Windows x64, profil jetable. Test-PCVR et StandaloneChecks --upgrade ont vérifié le paquet, les versions, le transfert tronqué, corrompu ou hors ligne simulé, l’activation réelle depuis une extraction RC9, le retour arrière et la réactivation. Le test utilise le nouveau code avec des métadonnées locales. Il ne valide pas l’ancien onglet en ligne. Sur le runtime mis à jour, les tests automatisés D3D12 hors casque ont réussi, dont menus, sauvegardes, langues, audio, modes original et HD, hub et reprise après capture.
+- Quest 3S, Android 14. Certificat SHA-256 926ffa3e1356fa3c4b568e5e18cea5d93ef1f81424933b789c06f9e630ba36f7 conservé. APK de diffusion contrôlé sans le déployer sur le profil du joueur. Deux variantes de test sous org.sheepdogvr.updatecheck avec les mêmes bibliothèques et ressources embarquées, code de contrôle présent dès le code 20. Import des 563 fichiers depuis ISO, puis remplacement ADB réel 20 → 21 sur ce profil. Les empreintes et les témoins de progression, paramètres, HD et audio sont restés identiques. Test UpdateCheck sur appareil avec réponses ou erreurs injectées pour version disponible, à jour, brouillon, préversion, redirection, panne réseau, interruption, altération, annulation et espace insuffisant. Le vérificateur de production a refusé un vrai APK signé avec un autre certificat avant toute tentative d’installation. Le profil temporaire a été retiré.
+- Le système Quest signalait une boîte de dialogue bloquant le lancement VR. Pas de retour du moteur après la mise à jour de test. Aucune confirmation forcée. À vérifier physiquement sur la version diffusée, avec une future mise à jour publique et confirmation système, puis en rechargeant une partie et en contrôlant les packs, le générique et Jungle sur les deux éditions.

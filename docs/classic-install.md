@@ -1,7 +1,9 @@
 # SheepDogVR Classic · Installation privée
 
-- [Installation PCVR](../PCVR/README.fr.md) avec le ZIP Classic RC9 et son lanceur Windows. Le ZIP RC8 est conservé séparément pour compatibilité. Ne lancez pas le Manager 1.1.1 suspendu.
-- [Installation Quest](classic-quest.md) avec le seul APK classic.6 code 20. Le générique et Jungle sont inclus. Préparez votre exemplaire PC PAL en ISO compatible ou dossier extrait.
+- [Installation PCVR](../PCVR/README.fr.md) avec le ZIP v1.1.6 et son lanceur indépendant. Le Manager reste suspendu.
+- [Installation Quest](classic-quest.md) avec classic.7 code 21 et votre ISO ou dossier PC PAL.
+- [Mises à jour des deux éditions](classic-updates.md) et solution manuelle pour la livraison privée.
+
 - [English PCVR guide](../PCVR/README.md) · [English Quest guide](../Quest/README.md)
 
 Gardez vos installations et vos profils. Vérifiez le SHA-256 du fichier choisi avant toute installation. En cas d’alerte, arrêtez la procédure.

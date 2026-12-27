@@ -7,7 +7,9 @@
 - [x] Consigner les validations physiques PCVR rc.9 et Quest classic.4.
 - [x] Préparer un APK avec son propre [assistant](docs/classic-quest.md), tester l’import sur un profil vierge isolé et vérifier la mise à jour du Quest 3S.
 - [x] Confirmer l’installation vierge du code 19 avec l’ISO seule.
-- [ ] Confirmer physiquement la présentation musicale autonome du code 20 et le retour aux originaux en jeu.
+- [x] Intégrer la recherche de [mises à jour](docs/classic-updates.md) dans PCVR v1.1.6 et Quest classic.7.
+- [ ] Vérifier physiquement les deux versions, dont le titre, le lancement VR, les sauvegardes et les confirmations du système Quest.
+- [ ] À l’ouverture autorisée, vérifier le catalogue anonyme et le téléchargement réel depuis chaque édition avec une version ultérieure.
 - [x] Actualiser les guides et préparer la release privée avec conservation des anciennes releases.
 - [ ] Résoudre SECURITY-001 avant toute reprise du Manager. Aucune ouverture publique autorisée.
 - [ ] Après validation physique du code 20, statuer sur le gel de Classic et le passage en maintenance corrective.
