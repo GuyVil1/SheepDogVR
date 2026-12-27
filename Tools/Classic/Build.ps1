@@ -13,12 +13,14 @@ $commit=git -C $root rev-parse HEAD
 if($LASTEXITCODE){throw 'Git provenance'}
 $package="$dest\$Edition"
 if($Edition -eq 'PCVR'){
+ . "$PSScriptRoot\..\Opening.ps1"
+ Copy-OpeningAudio "$package\runtime\Audio\Opening"
  $src="$root\PCVR\tools\standalone"
  $branding="$root\PCVR\assets\branding"
  $refs='System.Windows.Forms','System.Drawing','System.Web.Extensions','System.Net.Http','System.IO.Compression','System.IO.Compression.FileSystem','Microsoft.CSharp'|ForEach-Object { "/r:$_.dll" }
  & $csc /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 /define:CLASSIC_PACKS "/out:$package\SheepDogVR.exe" "/win32icon:$branding\sheepdogvr.ico" "/resource:$branding\sheepdogvr-cover.png,SheepDogVR.cover" @refs "$src\SheepDogVR.cs" "$src\LocalGame.cs" "$src\Releases.cs"
  if($LASTEXITCODE){throw 'PCVR launcher build failed'}
- [ordered]@{Version='v1.1.6-rc.9';Channel='Classic private test';Commit=$commit;PackSchema=1;Engine='v1.1.6-rc.8'}|ConvertTo-Json|Set-Content "$package\package.json" -Encoding ASCII
+ [ordered]@{Version='v1.1.6';Channel='Classic Windows x64';Commit=$commit;PackSchema=1;Engine='v1.1.6-rc.8'}|ConvertTo-Json|Set-Content "$package\package.json" -Encoding ASCII
 }else{
  $env:JAVA_HOME=$jdk
  $env:ANDROID_HOME="$env:LOCALAPPDATA\Android\Sdk"

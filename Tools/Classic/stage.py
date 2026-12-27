@@ -90,17 +90,23 @@ def finish(dest,edition):
         with zipfile.ZipFile(REPO/"out/launch/download"/PC) as original:
             for name in ("runtime/SheepD3D.exe","runtime/SheepLauncher.exe","runtime/vr-defaults.txt"):
                 require((package/name).read_bytes()==original.read(name),name)
+    if edition=="PCVR":
+        import json
+        opening=json.loads((REPO/"Tools/opening.json").read_text())
+        expected={"runtime/Audio/Opening/"+k:v.lower() for k,v in opening.items()}
+        require({f.relative_to(package).as_posix():sha(f.read_bytes()) for f in package.rglob("*")
+                 if f.is_file() and f.suffix.lower()==".wav"}==expected,"Opening WAVs")
     rows=[]
     for f in sorted(package.rglob("*")):
         if not f.is_file() or f==package/"package.sha256":
             continue
         name=f.relative_to(package).as_posix()
-        require(f.suffix.lower() not in {".wav",".bsv",".bsm",".iso",".dav",".war",".ogg",".dat",".pfx",
+        require((edition=="PCVR" or f.suffix.lower()!=".wav") and f.suffix.lower() not in {".bsv",".bsm",".iso",".dav",".war",".ogg",".dat",".pfx",
                 ".keystore",".jks",".sav",".png",".jpg",".log",".pem",".key",".mp3",".webp"} and
                 "manager" not in name.lower() and not name.startswith("packs/"),name)
         rows.append(sha(f.read_bytes())+" *"+name+"\n")
     (package/"package.sha256").write_text("".join(rows),encoding="ascii")
-    archive=dest/("SheepDogVR-Classic-"+edition+"-windows-x64.zip")
+    archive=dest/("SheepDogVR-Windows-x64.zip" if edition=="PCVR" else "SheepDogVR-Classic-Quest-windows-x64.zip")
     with zipfile.ZipFile(archive,"x",compression=zipfile.ZIP_DEFLATED) as z:
         for f in sorted(package.rglob("*")):
             # The historical PCVR update reader accepts file entries only.

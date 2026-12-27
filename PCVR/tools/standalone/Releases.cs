@@ -108,6 +108,7 @@ namespace SheepDogVR {
     }
 
     internal sealed class Releases {
+        internal const string Official = "GuyVil1/SheepDogVR";
         internal const string AssetName = "SheepDogVR-Windows-x64.zip";
         private const long MaxArchive = 512L * 1024 * 1024;
         private const long MaxExpanded = 1024L * 1024 * 1024;
@@ -180,15 +181,36 @@ namespace SheepDogVR {
             return new Release { Version = version, Download = new Uri(expected), Digest = asset.digest.Substring(7), Length = asset.size };
         }
 
+        // A release may concern only Quest, or be an old preview or Manager package.
+        internal static Release Latest(string json) {
+            var releases = Files.Json.Deserialize<GitHubRelease[]>(json);
+            Release best = null;
+            foreach (var item in releases ?? new GitHubRelease[0]) {
+                if (item == null || item.draft || item.prerelease ||
+                    !Regex.IsMatch(item.tag_name ?? "", @"\Av1\.(0|[1-9]\d*)\.(0|[1-9]\d*)\z")) continue;
+                if (item.assets == null || !item.assets.Any(a => a != null && a.name == AssetName)) continue;
+                var release = ParseRelease(Files.Json.Serialize(item), Official);
+                if (best == null || best.Version < release.Version) best = release;
+            }
+            if (best == null || best.Download == null)
+                throw new InvalidDataException("Aucune version PCVR x64 vérifiable. L’installation actuelle reste disponible.");
+            return best;
+        }
+
         internal static Release Check(string repository) {
-            if (!ValidRepository(repository)) throw new InvalidOperationException("Dépôt GitHub SheepDogVR non configuré.");
+            if (repository != Official) throw new InvalidOperationException("Dépôt officiel requis.");
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
             using (var buffer = new MemoryStream()) {
-                Fetch(new Uri("https://api.github.com/repos/" + repository + "/releases/latest"), buffer, 1024 * 1024, true);
-                return ParseRelease(Encoding.UTF8.GetString(buffer.ToArray()), repository);
+                Fetch(new Uri("https://api.github.com/repos/" + Official + "/releases?per_page=30"), buffer, 1800000, true);
+                return Latest(Encoding.UTF8.GetString(buffer.ToArray()));
             }
         }
 
-        internal PackageInfo DownloadAndInstall(Release release) {
+        internal PackageInfo DownloadAndInstall(Release release, Action<int> progress = null) {
+            return StageDownload(release, stream => Fetch(release.Download, stream, release.Length, false, progress));
+        }
+
+        internal PackageInfo StageDownload(Release release, Action<Stream> receive) {
             if (release.Download == null) throw new InvalidDataException("Cette Release ne fournit pas de paquet Windows vérifiable.");
             LocalGame.CheckGameIsClosed();
             Directory.CreateDirectory(stored);
@@ -196,7 +218,7 @@ namespace SheepDogVR {
             string zip = Path.Combine(stored, "download-" + Guid.NewGuid().ToString("N") + ".zip");
             try {
                 using (var stream = new FileStream(zip, FileMode.CreateNew, FileAccess.Write))
-                    Fetch(release.Download, stream, release.Length, false);
+                    receive(stream);
                 return InstallVerified(zip, release);
             } finally {
                 if (File.Exists(zip)) File.Delete(zip);
@@ -220,6 +242,8 @@ namespace SheepDogVR {
                 Extract(zip, work);
                 VerifyFiles(work, true);
                 var package = PackageAt(work);
+                if (package.PackSchema != 1)
+                    throw new InvalidDataException("Format des packs incompatible avec cette version.");
                 if (!String.Equals(VersionNumber(package.Version).Tag, release.Version.Tag, StringComparison.Ordinal))
                     throw new InvalidDataException("Le paquet annonce une version différente de la Release.");
                 LocalGame.CheckGameIsClosed();
@@ -231,7 +255,7 @@ namespace SheepDogVR {
             }
         }
 
-        private static void Fetch(Uri url, Stream target, long limit, bool metadata) {
+        private static void Fetch(Uri url, Stream target, long limit, bool metadata, Action<int> progress = null) {
             using (var handler = new HttpClientHandler { AllowAutoRedirect = false })
             using (var http = new HttpClient(handler))
             using (var timeout = new CancellationTokenSource(metadata ? TimeSpan.FromSeconds(15) : TimeSpan.FromMinutes(8))) {
@@ -249,10 +273,15 @@ namespace SheepDogVR {
                             continue;
                         }
                         if (metadata && response.StatusCode == HttpStatusCode.NotFound)
-                            throw new IOException("Aucune Release publique disponible pour ce dépôt.");
-                        response.EnsureSuccessStatusCode();
+                            throw new IOException("Dépôt privé ou inaccessible. Vous pouvez jouer hors ligne.");
+                        if (response.StatusCode != HttpStatusCode.OK)
+                            throw new IOException("GitHub indisponible (HTTP " + (int)response.StatusCode + "). Réessayez plus tard.");
+                        if (response.Content.Headers.ContentLength.HasValue &&
+                            (metadata ? response.Content.Headers.ContentLength > limit : response.Content.Headers.ContentLength != limit))
+                            throw new InvalidDataException("Taille de téléchargement incorrecte.");
                         using (var source = response.Content.ReadAsStreamAsync().GetAwaiter().GetResult())
-                            CopyLimited(source, target, limit, timeout.Token);
+                            using (timeout.Token.Register(() => source.Dispose()))
+                            CopyLimited(source, target, limit, timeout.Token, progress);
                         return;
                     }
                 }
@@ -260,7 +289,7 @@ namespace SheepDogVR {
             }
         }
 
-        private static void CopyLimited(Stream from, Stream to, long limit, CancellationToken token) {
+        internal static void CopyLimited(Stream from, Stream to, long limit, CancellationToken token, Action<int> progress = null) {
             var buffer = new byte[65536];
             long total = 0;
             int count;
@@ -268,6 +297,7 @@ namespace SheepDogVR {
                 total += count;
                 if (total > limit) throw new InvalidDataException("Taille maximale du fichier dépassée.");
                 to.Write(buffer, 0, count);
+                if (progress != null) progress((int)(total * 100 / limit));
             }
         }
 

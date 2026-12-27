@@ -24,6 +24,7 @@ namespace SheepDogVR {
                         string active = releases.State().Active;
                         if (active != "base") {
                             string directory = releases.DirectoryFor(active);
+                            Releases.VerifyFiles(directory, true);
                             Process.Start(new ProcessStartInfo(Path.Combine(directory, "SheepDogVR.exe"), "--managed " + Files.Quote(install)) {
                                 WorkingDirectory = directory, UseShellExecute = false
                             });
@@ -177,9 +178,10 @@ namespace SheepDogVR {
             var panel = Tab("Mises à jour");
             version.Text = "Version installée " + package.Version + " · " + package.Channel;
             AddRow(panel, version);
-            AddText(panel, "Dépôt GitHub des Releases SheepDogVR", "Renseignez le propriétaire et le nom du dépôt sous la forme propriétaire/dépôt. Laissez vide pour jouer hors ligne.");
-            repository.Text = local.Preferences.Repository ?? "";
-            AddRow(panel, repository, ButtonFor("Enregistrer", SaveRepository));
+            AddText(panel, "Canal stable Windows x64", "Vérification manuelle via HTTPS. Maintenez Maj au démarrage pour ouvrir la version de base.");
+            repository.Text = Releases.Official;
+            repository.ReadOnly = true;
+            AddRow(panel, repository);
             AddRow(panel, ButtonFor("Vérifier les mises à jour", CheckUpdates), ButtonFor("Restaurer la version précédente", Restore));
         }
 
@@ -428,22 +430,17 @@ namespace SheepDogVR {
             });
         }
 
-        private void SaveRepository() {
-            string configured = repository.Text.Trim();
-            if (configured.Length != 0 && !Releases.ValidRepository(configured))
-                throw new InvalidOperationException("Saisissez un dépôt sous la forme propriétaire/dépôt.");
-            local.Preferences.Repository = configured;
-            local.SavePreferences();
-            status.Text = configured.Length == 0 ? "Mode local. Aucune recherche de mise à jour." : "Dépôt de mises à jour enregistré.";
-        }
-
         private async void CheckUpdates() {
             await Operate(async () => {
-                SaveRepository();
-                string configured = local.Preferences.Repository;
-                if (String.IsNullOrEmpty(configured)) { version.Text = "Version installée " + package.Version + " · dépôt non configuré"; return; }
-                status.Text = "Recherche d’une Release GitHub…";
-                Release release = await Task.Run(() => Releases.Check(configured));
+                version.Text = "Version installée " + package.Version;
+                status.Text = "Recherche des versions compatibles…";
+                Release release;
+                try { release = await Task.Run(() => Releases.Check(Releases.Official)); }
+                catch (Exception e) {
+                    status.Text = "Vérification impossible. Jeu disponible hors ligne.";
+                    ShowError(new IOException("Mise à jour indisponible. Vous pouvez jouer hors ligne. " + e.Message));
+                    return;
+                }
                 version.Text = "Version installée " + package.Version + " · disponible v" + release.Version;
                 if (release.Version <= Releases.VersionNumber(package.Version)) { status.Text = "Votre version est à jour."; return; }
                 if (release.Download == null) { status.Text = "Aucun paquet Windows vérifiable dans cette Release."; return; }
@@ -452,7 +449,18 @@ namespace SheepDogVR {
                     return;
                 }
                 status.Text = "Téléchargement, vérification et préparation de la mise à jour…";
-                var next = await Task.Run(() => releases.DownloadAndInstall(release));
+                progress.Maximum = 100;
+                IProgress<int> download = new Progress<int>(value => {
+                    if (!busy || IsDisposed) return;
+                    progress.Value = value;
+                    status.Text = value == 100 ? "Contrôle du paquet téléchargé…" : "Téléchargement " + value + " %";
+                });
+                PackageInfo next;
+                try { next = await Task.Run(() => releases.DownloadAndInstall(release, download.Report)); }
+                catch (Exception e) {
+                    throw new IOException("Installation interrompue. La version active est conservée. " + e.Message, e);
+                }
+                version.Text = "Version installée " + package.Version + " · prochain lancement " + next.Version;
                 status.Text = "Version " + next.Version + " prête. Fermez puis rouvrez SheepDogVR." +
                     (next.PackSchema == package.PackSchema ? "" : " Le format du pack change. Choisissez de régénérer le pack ou de jouer en Originales.");
             });

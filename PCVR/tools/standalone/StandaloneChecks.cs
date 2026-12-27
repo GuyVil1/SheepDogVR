@@ -9,6 +9,10 @@ namespace SheepDogVR {
     internal static class StandaloneChecks {
         [STAThread]
         public static void Main(string[] args) {
+            if (args.Length == 4 && args[0] == "--upgrade") {
+                Upgrade(args[1],args[2],args[3]);
+                return;
+            }
             if (args.Length == 1 && args[0] == "--versions") {
                 VersionChecks();
                 return;
@@ -138,6 +142,30 @@ namespace SheepDogVR {
             Assert(Releases.ParseRelease(Files.Json.Serialize(preview), "local-fixture/project").Version.Tag == preview.tag_name,
                 "GitHub prerelease metadata accepted without enabling unverified downloads");
             Console.WriteLine("PASS stable, prerelease, build metadata, precedence, invalid versions and GitHub prerelease metadata");
+        }
+
+        // A genuine RC9 tree, an offline GitHub response and the exact release ZIP.
+        private static void Upgrade(string folder,string metadata,string archive) {
+            var current = new Releases(folder);
+            var prior = Releases.PackageAt(folder);
+            var release = Releases.Latest(File.ReadAllText(metadata));
+            Assert(release.Version > Releases.VersionNumber(prior.Version), "newer");
+            Reject(() => current.StageDownload(release, s => {throw new IOException("offline");}), "offline");
+            Reject(() => current.StageDownload(release, s => {s.WriteByte(3);throw new IOException("interrupted");}), "interrupted");
+            Reject(() => current.StageDownload(release, s => s.SetLength(release.Length)), "same length corrupt file");
+            Assert(current.State().Active=="base" && !Directory.EnumerateFiles(Path.Combine(folder,"versions")).Any(),"staging cleanup");
+            var installed = current.StageDownload(release, s => {
+                using(var input=File.OpenRead(archive)) Releases.CopyLimited(input,s,release.Length,System.Threading.CancellationToken.None);
+            });
+            Assert(release.Version.CompareTo(Releases.VersionNumber(installed.Version))==0,"current");
+            Reject(() => current.InstallVerified(archive,release),"reinstall rejected");
+            string active=current.DirectoryFor(current.State().Active);
+            Releases.VerifyFiles(active,true);
+            current.Rollback();
+            Assert(current.State().Active=="base","rollback");
+            current.Rollback();
+            Assert(current.DirectoryFor(current.State().Active)==active,"reactivate");
+            Console.WriteLine("PASS offline, interrupted, corrupt, upgrade, current, rollback, restore: "+active);
         }
 
         private static void Assert(bool condition, string detail) {
