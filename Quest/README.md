@@ -1,8 +1,16 @@
-# SheepDogVR Quest
+# SheepDogVR · Meta Quest 3 / 3S
 
-Standalone Quest 3S baseline · Version autonome 0.0.8-hd.1, code 14, org.sheepdogvr.original. Vulkan, OpenXR, Touch Plus, 100 % (1680 × 1760 par œil sur le Quest 3S testé), MSAA 4×, cible de 72 Hz. Le pack Anime ×4 est facultatif.
+**[Télécharger le Manager Windows · Download Windows Manager](https://github.com/GuyVil1/SheepDogVR/releases/download/manager-v1.1.1/SheepDogVR-Manager.exe)**
 
-Pour une installation guidée, utiliser le [Manager Windows](../Manager/README.md). La procédure de développement reste disponible ci-dessous.
+[Français](../README.fr.md) · [English](../README.md) · [Manager](../Manager/README.md)
+
+Installez l’édition autonome avec le Manager Windows, votre jeu PC PAL extrait et une connexion USB. Activez le mode développeur puis autorisez le débogage dans le casque. Dans le Manager, cliquez sur **Installer** sous Quest. Après installation, débranchez le casque et ouvrez **Sources inconnues**.
+
+Use the Windows Manager, your extracted PAL PC game and a USB data cable. Enable developer mode and allow USB debugging in the headset. Select **Install** under Quest. Unplug the headset and open **Unknown Sources** to play. PCVR is optional.
+
+Version 0.0.9-polish.3 · code 17 · Android ARM64 · Vulkan · OpenXR · Touch Plus · Quest 3S testé / tested.
+
+## Développement · Development
 
 [Build first / Compiler](../docs/build.md). Use a developer headset with USB debugging authorized. Depuis la racine du dépôt, définir $game avec le dossier PC contenant References et $pack avec le dossier privé 06_Pack_HD si disponible.
 

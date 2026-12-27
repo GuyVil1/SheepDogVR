@@ -24,6 +24,16 @@ class CatalogProbe {
                 Console.WriteLine("{0} {1}",key,item.GetType().GetField("version").GetValue(item));
             }
             Console.WriteLine("Live catalog verified");
+            if(args.Length==3 && args[2]=="--download"){
+                foreach(string edition in new[]{"PCVR","Quest"}){
+                    // The profile and the sidecar directory were created empty for this run.
+                    var path=(string)type.GetMethod("Acquire").Invoke(engine,new object[]{edition});
+                    var item=items[edition];
+                    if(!(bool)item.GetType().GetMethod("Valid").Invoke(item,new object[]{path}))
+                        throw new InvalidDataException(edition+" SHA-256");
+                    Console.WriteLine("{0} verified ({1} bytes)",edition,new FileInfo(path).Length);
+                }
+            }
             if(ServicePointManager.ServerCertificateValidationCallback!=null)
                 throw new Exception("Unexpected certificate callback");
             return 0;

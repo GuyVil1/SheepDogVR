@@ -6,13 +6,7 @@ English · [Français](README.fr.md)
 
 Play **Sheep, Dog 'n' Wolf** (2001), also known as **Looney Tunes: Sheep Raider**, from Ralph’s point of view. SheepDogVR is an unofficial PCVR adaptation by Belgium Video Gaming, built on [Rewooled](https://github.com/SDW-Community/Sheep-Dog-n-Wolf-Rewooled).
 
-<!-- Add a captured SheepDogVR gameplay image or trailer here when available. -->
-
-## Download
-
-**[Download SheepDogVR for Windows x64 (ZIP, 24 MiB)](https://github.com/GuyVil1/SheepDogVR/releases/download/v1.1.6-rc.6/SheepDogVR-Windows-x64-v1.1.6-rc.6.zip)**
-
-v1.1.6-rc.6 · Public prerelease · PCVR · [All releases](https://github.com/GuyVil1/SheepDogVR/releases)
+**[Download Windows Manager 1.1.1](https://github.com/GuyVil1/SheepDogVR/releases/download/manager-v1.1.1/SheepDogVR-Manager.exe)** · PCVR v1.1.6-rc.8
 
 ## Features
 
@@ -21,27 +15,19 @@ v1.1.6-rc.6 · Public prerelease · PCVR · [All releases](https://github.com/Gu
 - Adjustable turning and walking motion, with three save slots.
 - Built-in Windows launcher with original textures or optional 4× HD textures generated locally.
 
-## Requirements
+## Installation
 
-- 64-bit Windows, a Direct3D 12 GPU and driver, .NET Framework 4.8 and the Visual C++ x64 runtime for SteamVR.
-- SteamVR as the active OpenXR runtime. Tested on **Meta Quest 3S** connected to a PC via Quest Link. There is no standalone Quest app yet.
-- Your own PC copy of the game. A Vulkan driver is needed only for Anime 4× generation.
+Use a Windows x64 PC with a Direct3D 12 GPU, a Vulkan driver, .NET Framework 4.8, an OpenXR headset and your extracted PAL PC game. SteamVR users also need the Visual C++ x64 runtime.
 
-## Getting started
+1. Open the Manager, choose **English** and click **Import**.
+2. Select your game folder, then click **Install** under PCVR. The Manager retrieves the ZIP and prepares HD textures locally.
+3. Start your OpenXR runtime, connect your headset and click **Play**.
 
-1. Download and fully extract the ZIP.
-2. Open **SheepDogVR.exe**.
-3. Select the game folder containing `Levels`.
-4. Connect your headset and start SteamVR.
-5. Click **Lancer en VR** to play.
-
-[Windows guide](docs/standalone-windows.en.md) · [Controls](docs/controls.md)
+[Controls](docs/controls.md) · [Manager guide](../Manager/README.md) · [Standalone Quest](../Quest/README.md)
 
 ## Project status
 
 The full campaign is playable in PCVR, starting with the level 0 tutorial. The main campaign has been completed on Meta Quest 3S. In VR, the tutorial skips two camera exercises and takes you straight to the hub upon completion.
-
-Visual glitches and rare crashes remain possible. Testing the rebuilt RC6 package on Quest 3S and installing it on a second PC are still pending. Additional options and a standalone Quest port are deferred, with no release date announced.
 
 ## Credits and legal
 

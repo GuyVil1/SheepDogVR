@@ -1,5 +1,9 @@
 # SheepDogVR · éditions indépendantes
 
+## Distribution stable · Manager 1.1.1
+
+Le canal stable `manager-v1.1.1` réunit le Manager 1.1.1, PCVR v1.1.6-rc.8 et Quest 0.0.9-polish.3. Les paquets reprennent à l’identique la candidate avec générique et Jungle. Les autres pistes restent facultatives et ne sont pas incluses. [Installation](README.fr.md) · [Notes](Manager/Release.md)
+
 ## Quest · QUEST-009-002 validé sur Meta Quest 3S en autonomie
 
 La référence autonome locale est `quest-009-polish-validated` (APK ARM64 `0.0.9-polish.2`, moteur `043d8b9`). Le joueur confirme la bonne configuration des options et le fonctionnement des fonctionnalités testées. La musique additionnelle reste facultative et locale en attendant la clarification des droits.

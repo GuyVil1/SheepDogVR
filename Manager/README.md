@@ -1,8 +1,14 @@
-# SheepDogVR Manager 1.1.0
+# SheepDogVR Manager 1.1.1
 
-[Français](../README.fr.md) · [English](../README.md) · [Essai utilisateur](../docs/manager-test.md)
+[Français](../README.fr.md) · [English](../README.md) · [Télécharger · Download](https://github.com/GuyVil1/SheepDogVR/releases/download/manager-v1.1.1/SheepDogVR-Manager.exe)
 
 Windows x64, .NET Framework 4.8, Windows PowerShell 5.1 et pilote Vulkan récent. PCVR utilise également D3D12 et un runtime OpenXR. Quest requiert un câble USB de données pour l’installation. Le jeu autonome se lance ensuite sans ordinateur.
+
+## Installation
+
+Ouvrez **SheepDogVR-Manager.exe** dans un dossier accessible en écriture. Cliquez sur **Importer**, indiquez votre dossier PC PAL extrait puis choisissez **Installer** pour PCVR ou Quest. En ligne, le Manager récupère automatiquement le paquet de cette édition. Hors ligne, placez le ZIP ou l’APK de la même version à côté du Manager. Gardez son nom et laissez le ZIP compressé. Utilisez **Maintenance** pour sauvegarder vos parties avant une mise à jour.
+
+Select **English**, import the extracted game folder and choose **Install** under PCVR or Quest. The Manager retrieves the matching package when online. For offline installation, put the original ZIP or APK from the same release beside the Manager. Leave the ZIP compressed. Back up your saves under **Maintenance** before updating.
 
 ## Stockage et maintenance
 
@@ -38,8 +44,8 @@ Depuis la racine, générer les [deux livraisons](../docs/build.md), puis lancer
 .\Manager\Test-Quest.ps1 -Fixture $fixture
 ~~~
 
-Test-Catalog.ps1 vérifie le catalogue public dans un processus .NET autonome. Test-Drive.ps1 -Fixture $fixture utilise un lecteur logique temporaire. Test-Upgrade.ps1 utilise deux exécutables réels, la 1.0.1 locale et la 1.1.0. Le paramètre -Online teste la release publique tant que la 1.1.0 est courante.
+Test-Catalog.ps1 vérifie le catalogue public dans un processus .NET autonome. Test-Drive.ps1 -Fixture $fixture utilise un lecteur logique temporaire. Test-Upgrade.ps1 utilise deux exécutables réels, les versions 1.1.0 et 1.1.1. Une fois le dépôt accessible sans authentification, utiliser Test-Catalog.ps1 -Download pour télécharger et vérifier les deux paquets dans un profil vierge, puis Test-Upgrade.ps1 -Online pour contrôler la mise à jour du Manager.
 
-Le dernier test de la liste utilise le dossier temporaire indiqué par Test.ps1 et un transport ADB simulé. Le paramètre facultatif -ResumeFolder permet de tester la reprise de lots précédemment calculés. Le paramètre -Pack accepte un ancien pack Anime. La sortie de livraison se trouve dans out/Manager/1.1.0. Aucun fichier du jeu, pack HD, journal de test ou outil ADB dans la livraison.
+Le dernier test de la liste utilise le dossier temporaire indiqué par Test.ps1 et un transport ADB simulé. Le paramètre facultatif -ResumeFolder permet de tester la reprise de lots précédemment calculés. Le paramètre -Pack accepte un ancien pack Anime. La sortie de livraison se trouve dans out/Manager/1.1.1. Aucun fichier du jeu, pack HD, journal de test ou outil ADB dans la livraison.
 
-Le script Publish.ps1 nécessite GitHub CLI connecté, une branche propre et un commit déjà publié sur main. Il publie une nouvelle release Manager sans retirer les précédentes. La vérification finale compare les cinq fichiers aux empreintes GitHub. Conserver la clé Android hors Git et incrémenter versionCode à la prochaine version Quest. Les contrôles SHA-256 ne remplacent pas une signature Authenticode.
+Le script Publish.ps1 nécessite GitHub CLI connecté, un dépôt privé propre et un tag annoté correspondant au commit de main. Il publie une nouvelle release Manager sans retirer les précédentes. La vérification finale compare les cinq fichiers aux empreintes GitHub. Conserver la clé Android hors Git et incrémenter versionCode à la prochaine version Quest. Les contrôles SHA-256 ne remplacent pas une signature Authenticode.

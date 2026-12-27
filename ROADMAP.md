@@ -1,5 +1,9 @@
 # Feuille de route
 
+## Distribution stable · Manager 1.1.1
+
+Les deux éditions utilisent des paquets indépendants distribués par le Manager 1.1.1. L’ouverture du dépôt est une décision du propriétaire. À l’ouverture, contrôler les téléchargements anonymes et la mise à jour en ligne. Enhanced reste séparé.
+
 ## Quest · QUEST-009-002 validé sur Meta Quest 3S en autonomie
 
 - [x] QUEST-009-002 validé en autonomie sur Meta Quest 3S. APK exact archivé sans recompilation sous `quest-009-polish-validated`.

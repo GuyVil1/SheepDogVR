@@ -1,5 +1,9 @@
 # Passation · SheepDogVR
 
+## Distribution stable · Manager 1.1.1
+
+Le Manager 1.1.1 utilise le tag stable `manager-v1.1.1` et le catalogue embarqué pour les installations locales. Les sources et l’historique contiennent les deux pistes du titre. Avant tout changement de visibilité, confirmer les droits de diffusion de ces pistes et les contenus historiques. Après ouverture, tester `Manager/Test-Catalog.ps1 -Download` et `Manager/Test-Upgrade.ps1 -Online` sur les profils jetables. [Versions et installation](README.fr.md).
+
 ## Quest · QUEST-009-002 validé sur Meta Quest 3S en autonomie
 
 Référence locale `quest-009-polish-validated`, moteur `043d8b9`. L’archive hors Git `out/archive/quest-009-polish-validated/` contient `SheepDogVR-Q009.apk` (0.0.9-polish.2, code 16) et son fichier `.sha256`. Vérifier cette empreinte avant réemploi. Les WAV restent locaux en attendant la clarification de leurs droits. Ne pas les inclure dans les livrables.
