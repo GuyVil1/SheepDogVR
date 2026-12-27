@@ -11,6 +11,10 @@ New-Item -ItemType Directory -Path $dest|Out-Null
 Write-Host "Workspace $dest"
 & $py -I -S -B "$PSScriptRoot\assemble.py" prepare $dest (Resolve-Path -LiteralPath $GameDir).Path $mode
 if($LASTEXITCODE){throw 'Preparation failed'}
+if(!$IsolatedCheck){
+ . "$PSScriptRoot\..\..\Opening.ps1"
+ Copy-OpeningAudio "$dest\app\src\main\assets\Audio\Opening"
+}
 $env:JAVA_HOME=$jdk
 $env:ANDROID_HOME="$env:LOCALAPPDATA\Android\Sdk"
 $env:ANDROID_USER_HOME="$ToolsRoot\android-user"
@@ -28,8 +32,11 @@ if($IsolatedCheck){
  if($info[0] -notlike "package: name='org.sheepdogvr.assistantcheck'*"){throw 'Isolation check failed'}
  $name='IsolatedCheck.apk'
 }else{
- if($info[0] -notlike "package: name='org.sheepdogvr.original' versionCode='19' versionName='0.0.9-classic.5'*" -or $info -notcontains "native-code: 'arm64-v8a'" -or !($info -like "launchable-activity: name='org.sheepdogvr.bootstrap.SetupActivity'*")){throw 'Unexpected Android manifest'}
- $name='SheepDogVR-0.0.9-classic.5-arm64.apk'
+ if($info[0] -notlike "package: name='org.sheepdogvr.original' versionCode='20' versionName='0.0.9-classic.6'*" -or $info -notcontains "native-code: 'arm64-v8a'" -or !($info -like "launchable-activity: name='org.sheepdogvr.bootstrap.SetupActivity'*")){throw 'Unexpected Android manifest'}
+ Add-Type -AssemblyName System.IO.Compression.FileSystem
+ $archive=[IO.Compression.ZipFile]::OpenRead($output)
+ try { Test-OpeningAudio $archive 'assets/Audio/Opening' } finally { $archive.Dispose() }
+ $name='SheepDogVR-0.0.9-classic.6-arm64.apk'
 }
 & $py -I -S -B "$PSScriptRoot\assemble.py" audit $dest $output $mode
 if($LASTEXITCODE){throw 'Archive audit failed'}

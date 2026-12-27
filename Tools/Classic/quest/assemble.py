@@ -33,8 +33,8 @@ def prepare(dest,root,test):
         </manifest>""",encoding="utf-8")
     else:
         stage.stage(dest,"Quest")
-        modify(app/"build.gradle","gameplay ? 18 :","gameplay ? 19 :")
-        modify(app/"build.gradle","'0.0.9-classic.4'","'0.0.9-classic.5'")
+        modify(app/"build.gradle","gameplay ? 18 :","gameplay ? 20 :")
+        modify(app/"build.gradle","'0.0.9-classic.4'","'0.0.9-classic.6'")
         manifest=main/"AndroidManifest.xml"
         modify(manifest,'<category android:name="android.intent.category.LAUNCHER"/>','')
         modify(manifest,'<activity android:name=".EngineActivity"',"""<activity android:name=".SetupActivity" android:exported="true" android:launchMode="singleTask"
@@ -73,11 +73,16 @@ def audit(dest,apk,test):
         for n in required:
             stage.require(z.read(n)==before.read(n),n)
         assets=set() if test else {n for n in before.namelist() if n.startswith("assets/licenses/")}
-        allowed=assets|{"assets/classic.tsv"}
+        # No additional WAVs, alternate casing, duplicate entries or audio in the isolated importer.
+        opening=set() if test else {"assets/Audio/Opening/Introduction_generique_trailer.wav",
+                                    "assets/Audio/Opening/Jungle_v1_Remastered.wav"}
+        stage.require(len(set(z.namelist()))==len(z.namelist()),"Duplicate APK entries")
+        stage.require({n for n in z.namelist() if n.lower().endswith(".wav")}==opening,"Title audio")
+        allowed=assets|{"assets/classic.tsv"}|opening
         stage.require({n for n in z.namelist() if n.startswith("assets/")}==allowed,"APK assets")
         for n in allowed:
             stage.require(z.read(n)==(dest/"app/src/main"/n).read_bytes(),n)
-        stage.require(not z.testzip() and not any(n.lower().endswith((".wav",".iso",".dav",".war",".sav",".keystore",".png",".jpg",".exe",".bin",".param")) for n in z.namelist()),"Unexpected content")
+        stage.require(not z.testzip() and not any(n.lower().endswith((".iso",".dav",".war",".sav",".keystore",".png",".jpg",".exe",".bin",".param")) for n in z.namelist()),"Unexpected content")
         print("Checked APK:",len(z.namelist()),"entries,",len(required),"unchanged native libraries")
 
 if __name__=="__main__":
