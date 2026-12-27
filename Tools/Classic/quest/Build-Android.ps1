@@ -27,16 +27,17 @@ if((Get-ClassicSigner $output) -ne $signer){throw 'Signature changed'}
 & "$bt\zipalign.exe" -c -P 16 4 $output
 if($LASTEXITCODE){throw 'Alignment failed'}
 $info=& "$bt\aapt2.exe" dump badging $output
-if($LASTEXITCODE -or ($info -match 'MANAGE_EXTERNAL_STORAGE|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|android.permission.INTERNET')){throw 'Unexpected permissions'}
+if($LASTEXITCODE -or ($info -match 'MANAGE_EXTERNAL_STORAGE|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE')){throw 'Unexpected permissions'}
 if($IsolatedCheck){
  if($info[0] -notlike "package: name='org.sheepdogvr.assistantcheck'*"){throw 'Isolation check failed'}
  $name='IsolatedCheck.apk'
 }else{
- if($info[0] -notlike "package: name='org.sheepdogvr.original' versionCode='20' versionName='0.0.9-classic.6'*" -or $info -notcontains "native-code: 'arm64-v8a'" -or !($info -like "launchable-activity: name='org.sheepdogvr.bootstrap.SetupActivity'*")){throw 'Unexpected Android manifest'}
+ if(!($info -match 'android.permission.INTERNET') -or !($info -match 'android.permission.REQUEST_INSTALL_PACKAGES')){throw 'Missing update permissions'}
+ if($info[0] -notlike "package: name='org.sheepdogvr.original' versionCode='21' versionName='0.0.9-classic.7'*" -or $info -notcontains "native-code: 'arm64-v8a'" -or !($info -like "launchable-activity: name='org.sheepdogvr.bootstrap.SetupActivity'*")){throw 'Unexpected Android manifest'}
  Add-Type -AssemblyName System.IO.Compression.FileSystem
  $archive=[IO.Compression.ZipFile]::OpenRead($output)
  try { Test-OpeningAudio $archive 'assets/Audio/Opening' } finally { $archive.Dispose() }
- $name='SheepDogVR-0.0.9-classic.6-arm64.apk'
+ $name='SheepDogVR-0.0.9-classic.7-code21-arm64.apk'
 }
 & $py -I -S -B "$PSScriptRoot\assemble.py" audit $dest $output $mode
 if($LASTEXITCODE){throw 'Archive audit failed'}

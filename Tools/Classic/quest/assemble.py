@@ -33,9 +33,16 @@ def prepare(dest,root,test):
         </manifest>""",encoding="utf-8")
     else:
         stage.stage(dest,"Quest")
-        modify(app/"build.gradle","gameplay ? 18 :","gameplay ? 20 :")
-        modify(app/"build.gradle","'0.0.9-classic.4'","'0.0.9-classic.6'")
+        modify(app/"build.gradle","gameplay ? 18 :","gameplay ? 21 :")
+        modify(app/"build.gradle","'0.0.9-classic.4'","'0.0.9-classic.7'")
+        for name in ("ClassicUpdate.java","UpdateResult.java"):
+            shutil.copyfile(HERE/name,java/name)
         manifest=main/"AndroidManifest.xml"
+        modify(manifest,'    <application ','''    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
+    <application android:usesCleartextTraffic="false" ''')
+        modify(manifest,'    </application>','''        <activity android:name=".UpdateResult" android:exported="false"/>
+    </application>''')
         modify(manifest,'<category android:name="android.intent.category.LAUNCHER"/>','')
         modify(manifest,'<activity android:name=".EngineActivity"',"""<activity android:name=".SetupActivity" android:exported="true" android:launchMode="singleTask"
             android:configChanges="orientation|screenLayout|screenSize|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode">

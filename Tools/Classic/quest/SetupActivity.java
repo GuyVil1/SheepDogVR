@@ -1,6 +1,7 @@
 package org.sheepdogvr.bootstrap;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.*;
 import android.database.Cursor;
 import android.graphics.*;
@@ -24,7 +25,8 @@ public final class SetupActivity extends Activity {
     private TextView title,body;
     private ProgressBar bar;
     private Button select,play;
-    private boolean running,ready,resumed,pending,launched;
+    private boolean running,ready,pending,launched;
+    private volatile boolean resumed;
     private boolean fr;
     private long last;
     private String tr(String french,String english){return fr?french:english;}
@@ -99,10 +101,125 @@ public final class SetupActivity extends Activity {
         box.addView(bar,new LinearLayout.LayoutParams(-1,dp(18)));
         select=button(box,tr("Choisir le dossier SheepDogVR","Select the SheepDogVR folder"),0xffffbf56);
         play=button(box,tr("Jouer avec la copie installée","Play installed copy"),0xff71e4ff);
+        updates=button(box,tr("Mises à jour","Updates")+"  ·  "+BuildConfig.VERSION_NAME,0xffd5ecfa);
+        updates.setOnClickListener(v->beginCheck());
         select.setOnClickListener(v->choose());
         play.setOnClickListener(v->launch());
         setContentView(scroll);
         start();
+    }
+    private Button updates;
+    private ClassicUpdate operation;
+    private ClassicUpdate.Item offer;
+    private static final int SETTINGS=92;
+    private final Runnable autoLaunch=()->{if(resumed && operation==null)launch();};
+    private String installedVersion(){return tr("Installée • ","Installed • ")+BuildConfig.VERSION_NAME+" ("+BuildConfig.VERSION_CODE+")";}
+    private void readyToPlay(){
+        prompt("");
+        body.setText(installedVersion()+"\n"+tr("Lancement automatique dans 5 secondes. Touchez Mises à jour pour rester ici.",
+            "Starting in 5 seconds. Select Updates to stay here."));
+        select.setVisibility(View.GONE);
+        play.setText(tr("Jouer maintenant","Play now"));
+        updates.postDelayed(autoLaunch,5000);
+    }
+    private void beginCheck(){
+        updates.removeCallbacks(autoLaunch);
+        if(operation!=null || running)return;
+        ClassicUpdate request=new ClassicUpdate();
+        operation=request;
+        AlertDialog dialog=working(tr("Recherche sur GitHub…","Checking GitHub…"),request);
+        worker.execute(()->{
+            try{
+                ClassicUpdate.Item item=request.search();
+                runOnUiThread(()->{
+                    if(!complete(request,dialog))return;
+                    String info=installedVersion()+"\n"+tr("Disponible • ","Available • ")+item.version+" ("+item.code+")";
+                    if(!item.newer(BuildConfig.VERSION_CODE)){
+                        message(info+"\n\n"+tr("Votre version est à jour.","You are up to date."));
+                        return;
+                    }
+                    new AlertDialog.Builder(this).setTitle(tr("Mise à jour Quest","Quest update"))
+                        .setMessage(info+"\n\n"+tr("Android peut demander l’autorisation d’installer depuis SheepDogVR. Confirmez ensuite la mise à jour dans Android. Gardez le jeu installé.",
+                            "Android may ask you to allow installs from SheepDogVR. Confirm the update in Android. Keep the game installed."))
+                        .setPositiveButton(tr("Télécharger","Download"),(d,i)->authorize(item))
+                        .setNegativeButton(android.R.string.cancel,null).show();
+                });
+            }catch(Exception e){failure(request,dialog,e);}
+        });
+    }
+    private void authorize(ClassicUpdate.Item item){
+        if(getPackageManager().canRequestPackageInstalls()){download(item);return;}
+        offer=item;
+        try{
+            startActivityForResult(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.parse("package:"+getPackageName())),SETTINGS);
+        }catch(RuntimeException e){
+            offer=null;
+            message(tr("Autorisation indisponible sur ce casque. Utilisez l’installation manuelle par-dessus la version actuelle.",
+                "Permission unavailable. Use a manual in-place update."));
+        }
+    }
+    private AlertDialog working(String text,ClassicUpdate request){
+        AlertDialog d=new AlertDialog.Builder(this).setTitle(installedVersion()).setMessage(text)
+            .setNegativeButton(android.R.string.cancel,(dialog,i)->request.cancel()).setOnCancelListener(dialog->request.cancel()).show();
+        d.setCanceledOnTouchOutside(false);
+        return d;
+    }
+    private boolean complete(ClassicUpdate request,AlertDialog d){
+        if(operation!=request)return false;
+        operation=null;
+        if(isDestroyed()||isFinishing())return false;
+        d.dismiss();
+        return !request.cancelled;
+    }
+    private void message(String text){
+        new AlertDialog.Builder(this).setTitle(tr("Mises à jour","Updates")).setMessage(text)
+            .setPositiveButton(android.R.string.ok,null).show();
+    }
+    private void failure(ClassicUpdate request,AlertDialog d,Exception error){
+        runOnUiThread(()->{
+            if(!complete(request,d))return;
+            String reason=tr("Connexion indisponible ou téléchargement interrompu.","Offline or interrupted download.");
+            if(error instanceof ClassicUpdate.Invalid){
+                switch(error.getMessage()){
+                    case "space": reason=tr("Espace de stockage insuffisant.","Not enough storage.");break;
+                    case "signature": reason=tr("Signature différente. Ne désinstallez rien.","Different signing certificate. Do not uninstall.");break;
+                    case "permission": reason=tr("Installation non autorisée.","Installation not authorized.");break;
+                    case "unavailable": reason=tr("Dépôt privé ou aucune version compatible accessible.","Private repository or no compatible release available.");break;
+                    default: reason=tr("Paquet invalide, incomplet ou incompatible.","Invalid, incomplete or incompatible package.");
+                }
+            }
+            message(reason+"\n"+tr("Votre installation est conservée.","Your installation is preserved."));
+        });
+    }
+    private void download(ClassicUpdate.Item item){
+        ClassicUpdate request=new ClassicUpdate();
+        operation=request;
+        String label=tr("Téléchargement • ","Downloading • ");
+        AlertDialog dialog=working(label+"0 %",request);
+        worker.execute(()->{
+            File apk=null;
+            try{
+                File area=new File(getCacheDir(),"classic-update");
+                ImportCore.mkdir(area);
+                File[] stale=area.listFiles();
+                if(stale!=null)for(File file:stale)if(file.getName().matches("pending-[0-9]+\\.apk"))file.delete();
+                apk=File.createTempFile("pending-",".apk",area);
+                request.download(this,item,apk,pct->runOnUiThread(()->{
+                    if(dialog.isShowing())dialog.setMessage(pct<100?label+pct+" %":tr("Vérification et préparation…","Verifying and preparing…"));
+                }));
+                if(!resumed)request.cancel();
+                request.check();
+                request.install(this,apk,item);
+                runOnUiThread(()->complete(request,dialog));
+            }catch(Exception e){failure(request,dialog,e);}
+            finally{if(apk!=null)apk.delete();}
+        });
+    }
+    @Override protected void onDestroy(){
+        if(updates!=null)updates.removeCallbacks(autoLaunch);
+        if(operation!=null)operation.cancel();
+        super.onDestroy();
     }
     private String instructions(){
         return tr("Dans Download/SheepDogVR/game, placez votre ISO PC PAL ou les cinq dossiers extraits du jeu. ",
@@ -126,6 +243,13 @@ public final class SetupActivity extends Activity {
     }
     @Override protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
+        if(request==SETTINGS){
+            ClassicUpdate.Item pendingItem=offer;
+            offer=null;
+            if(pendingItem!=null && getPackageManager().canRequestPackageInstalls())download(pendingItem);
+            else message(tr("Autorisation non accordée. Jeu conservé.","Permission not granted. Game kept."));
+            return;
+        }
         if(request!=PICK || result!=RESULT_OK || data==null)return;
         Uri uri=data.getData();
         if(!correct(uri)){prompt(tr("Sélectionnez Download/SheepDogVR, ni game ni packs.","Select Download/SheepDogVR itself."));return;}
@@ -141,6 +265,7 @@ public final class SetupActivity extends Activity {
         title.setText(ready?tr("Jeu installé","Game installed"):tr("Préparer le jeu","Set up your game"));
         body.setText((message.isEmpty()?"":message+"\n\n")+instructions());
         bar.setVisibility(View.GONE);
+        updates.setVisibility(View.VISIBLE);
         select.setVisibility(View.VISIBLE);
         play.setVisibility(ready?View.VISIBLE:View.GONE);
     }
@@ -159,6 +284,7 @@ public final class SetupActivity extends Activity {
     }
     private void start(){
         if(running)return;
+        updates.setVisibility(View.GONE);
         running=true;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         select.setVisibility(View.GONE);
@@ -179,7 +305,7 @@ public final class SetupActivity extends Activity {
                 ready=true;
                 runOnUiThread(()->{
                     running=false;
-                    if(core.warnings.isEmpty())launch();
+                    if(core.warnings.isEmpty())readyToPlay();
                     else prompt(tr("Packs ignorés • ","Skipped packs • ")+String.join("\n",core.warnings));
                 });
             }catch(Exception e){
@@ -192,7 +318,7 @@ public final class SetupActivity extends Activity {
     @Override protected void onResume(){super.onResume();resumed=true;if(pending)launch();}
     @Override protected void onPause(){resumed=false;super.onPause();}
     private void launch(){
-        if(!ready || running || launched || isFinishing() || isDestroyed())return;
+        if(!ready || running || operation!=null || launched || isFinishing() || isDestroyed())return;
         if(!resumed){pending=true;return;}
         launched=true;
         Intent game=new Intent(this,EngineActivity.class).setAction(Intent.ACTION_MAIN)
