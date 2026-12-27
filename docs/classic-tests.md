@@ -31,6 +31,8 @@ Les deux sources conservées ont été comparées aux empreintes archivées avan
 
 Les deux signalements Wacatac sont inactifs. L’analyse complète a été interrompue (événement 1002). Aucune nouvelle analyse demandée conformément à la décision du responsable. Les deux installations rapportées sans nouvelle alerte ne prouvent ni l’innocuité de l’hôte ni un faux positif. Aucune certification antivirus des candidats. SECURITY-001 reste ouvert, sans exclusion, désactivation de protection ou restauration de quarantaine.
 
-## Observation physique attendue
+## Retour physique reçu · 27 décembre 2026
 
-PCVR via SteamVR et Quest 3S autonome à tester séparément avec les packs privés. Vérifier générique et Jungle, menus, commandes, bascule musicale en cours de jeu, sauvegarde puis chargement sur un emplacement de test libre, textures HD et originales après relance. Noter la première divergence pour chaque édition. Aucun verdict physique sur ces candidats à ce stade. Attendre les deux retours avant la préparation publique et une autorisation explicite groupée avant toute publication ou tout retrait d’exécutable sur GitHub.
+Le testeur confirme la validation physique des deux éditions actuelles sur Quest 3S, PCVR rc.9 via SteamVR et Quest classic.4 code 18 en autonomie. Le retour est global. Aucun résultat distinct par sous-test n’a été communiqué. Le nouveau parcours d’installation dans le casque fera l’objet d’un essai séparé.
+
+PCVR reste inchangé. Pour Quest, conserver le code 18 comme référence, ne pas effacer l’application et ne pas imposer de retour à un code inférieur.
