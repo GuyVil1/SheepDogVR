@@ -1,31 +1,35 @@
-# Passation · SheepDogVR
+# SheepDogVR · Passation
 
-## Quest · QUEST-009-002 validé sur Meta Quest 3S en autonomie
+[État](PROJECT.md) · [Feuille de route](ROADMAP.md) · [Guide du Manager](Manager/README.fr.md)
 
-Référence locale `quest-009-polish-validated`, moteur `043d8b9`. L’archive hors Git `out/archive/quest-009-polish-validated/` contient `SheepDogVR-Q009.apk` (0.0.9-polish.2, code 16) et son fichier `.sha256`. Vérifier cette empreinte avant réemploi. Les WAV restent locaux en attendant la clarification de leurs droits. Ne pas les inclure dans les livrables.
+## Distribution privée
 
-[Journal et archive](Quest/docs/quest-009.md)
+Le [tag stable manager-v1.1.1](https://github.com/GuyVil1/SheepDogVR/releases/tag/manager-v1.1.1) identifie la distribution. Pour reproduire cette livraison, se référer au tag, y compris pour les scripts de validation du Manager. Les notes de versions antérieures et les journaux décrivent leurs essais respectifs.
 
-## PCVR · POLISH-004 validé sur Quest 3S en PCVR
+- Manager 1.1.1, PCVR v1.1.6-rc.8 et Quest 0.0.9-polish.3 (code 17). Conserver ensemble l’exécutable et le ZIP ou l’APK de la même release. Vérifier `catalog.json` et `SHA256SUMS.txt`. Un contrôle d’intégrité ne prouve pas l’identité de l’éditeur.
+- L’installation et la réparation PCVR sur profil isolé ont réutilisé la HD. Sur Quest 3S, le passage du code 16 au code 17 par ADB a conservé la signature et les données contrôlées. Ces tests techniques ne confirment pas l’écoute dans le casque.
+- Garder le dépôt privé jusqu’à décision explicite. Après ouverture seulement, tester sans authentification le téléchargement, puis les scripts `Manager/Test-Catalog.ps1 -Download` et `Manager/Test-Upgrade.ps1 -Online` **du tag stable** sur profils jetables. Le [protocole 1.1.0](docs/manager-test.md) est historique.
 
-Le 26 décembre 2026, le testeur confirme le changement de bande-son en temps réel, y compris en jeu. Référence locale `polish-004-validated`, binaire ae4519a et lanceur 3b2fd28. Gel fonctionnel PCVR rétabli hors correctifs. [Journal et archive](PCVR/docs/polish-004.md).
+## Musique
 
-## Référence PCVR gelée · polish-005-validated
+Ces deux fichiers figurent dans l’historique privé depuis `929b5da` et dans les deux paquets. Voir les [empreintes](Tools/opening.json).
 
-[POLISH-005-001](PCVR/docs/polish-005.md) validé le 26 décembre 2026 sur Quest 3S en PCVR. Binaire testé au commit 89b44e5, conservé dans out/archive/polish-005-validated/ avec son SHA-256. Gel fonctionnel PCVR hors correctifs de bugs.
+- `Private/Audio/Opening/Introduction_generique_trailer.wav` — générique synchronisé avec le logo.
+- `Private/Audio/Opening/Jungle_v1_Remastered.wav` — transition du titre et une des treize pistes du pack complet.
 
-Le profil PCVR laisse le moteur appliquer « Fixe dans l'espace » par défaut et relire TvSpatialV1. Laisser SDW_VR_TV_SPATIAL_ANCHOR et -TvAnchor non définis pour conserver le choix utilisateur. Pour un essai forcé, 0 sélectionne « Suit la tête » et 1 le mode fixe.
+Le responsable du projet doit clarifier leurs droits de diffusion avant toute ouverture. Examiner aussi les anciens commits, archives de sources et releases. Retirer les fichiers de la seule version courante les laisserait dans l’historique. Aucune décision sur les droits n’est consignée ici.
 
-## Historique PCVR
+Le PC cherche les deux pistes intégrées dans `runtime/Audio/Opening` et l’APK dans `assets/Audio/Opening`. Un dossier personnel peut avoir priorité. Pour [tester les paquets](docs/private-opening.md), utiliser un profil isolé sans pack, attendre 65 secondes au titre puis entrer dans un niveau et vérifier la musique originale. Les douze autres pistes restent locales. Avec le pack complet, contrôler le changement en pause.
 
-Référence précédente conservée sous `polish-003-validated`. Le testeur a validé l’ensemble de POLISH-001 à 003 le 26 décembre 2026 sur Quest 3S en PCVR. Le commit d’essai `1fd22a1` et le [journal](PCVR/docs/polish-003.md) identifient le binaire conservé hors Git dans `out/archive/polish-003-validated/`. Vérifier son SHA-256 avant réemploi. Aucun nouveau build à la clôture.
+## Références de comparaison
 
-Le profil PCVR `PCVR/tools/standalone/vr-defaults.txt` active les six options testées. Pour isoler une régression, utiliser les paramètres 0/1 de `PCVR/tools/Start-FullPolish.ps1`. Les éditions déjà installées restent inchangées. Aucun port autonome ni envoi distant à cette étape PCVR.
+| Essai | Référence conservée | Provenance |
+|---|---|---|
+| [Interfaces PCVR](PCVR/docs/polish-003.md) | `polish-003-validated` | `1fd22a1` |
+| [Télévision PCVR](PCVR/docs/polish-005.md) | `polish-005-validated` | `89b44e5` |
+| [Musique PCVR](PCVR/docs/polish-004.md) | `polish-004-validated` | binaire `ae4519a`, lanceur `3b2fd28` |
+| [Quest autonome](Quest/docs/quest-009.md) | `quest-009-polish-validated` | `043d8b9`, APK `0.0.9-polish.2`, code 16 |
 
-## Manager 1.1.0
+Vérifier le SHA-256 des archives locales sous `out/archive/<tag>/` avant réemploi. Sur PCVR, laisser `-TvAnchor` et `-Remastered` absents de `Start-FullPolish.ps1` pour respecter les préférences. Pour isoler le comportement de la télévision, `-TvAnchor 1` fixe le cadre et `-TvAnchor 0` le fait suivre la tête.
 
-Les versions de distribution du Manager 1.1.0 restent PCVR v1.1.6-rc.6 et Quest 0.0.8-hd.1. La 1.0.1 du Manager a été validée par l’utilisateur sur les deux éditions. La livraison 1.1.0 conserve les deux paquets et la génération HD.
-
-Consulter le [journal](docs/manager-003.md), le [guide](Manager/README.md) et le [protocole final](docs/manager-test.md). Les sauvegardes exportées, profils locaux, clés et ressources restent privés. Conserver le certificat Android et sa clé hors Git pour les mises à jour. Ne jamais désinstaller automatiquement en cas de signature incompatible.
-
-Après confirmation utilisateur, clore Originale et HD et passer à la communication publique et aux bandes-annonces. Enhanced reste séparé.
+Sauvegarder la progression avant intervention. Conserver la clé Android hors Git. Ne jamais désinstaller pour contourner un conflit de signature ni forcer une rétrogradation. Préserver les données de l’autre édition. Les [journaux historiques](docs/verification.md) restent disponibles.

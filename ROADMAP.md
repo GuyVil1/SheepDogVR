@@ -1,33 +1,23 @@
-# Feuille de route
+# SheepDogVR · Préparation de l’annonce
 
-## Quest · QUEST-009-002 validé sur Meta Quest 3S en autonomie
+[État du projet](PROJECT.md) · [Passation](HANDOVER.md) · [Version stable](https://github.com/GuyVil1/SheepDogVR/releases/tag/manager-v1.1.1)
 
-- [x] QUEST-009-002 validé en autonomie sur Meta Quest 3S. APK exact archivé sans recompilation sous `quest-009-polish-validated`.
-- Les fichiers musicaux restent locaux en attendant la clarification des droits. Aucune publication à cette étape.
+## Réalisé
 
-[Journal et archive](Quest/docs/quest-009.md)
+- [x] Proposer PCVR via SteamVR et Quest 3 / 3S en autonomie, avec textures originales et HD Anime ×4.
+- [x] Terminer la campagne en PCVR et tester plusieurs niveaux en autonomie sur Quest 3S.
+- [x] Valider les menus, les options, la télévision et le sélecteur musical en PCVR. Porter ces finitions et recueillir le [retour autonome sur polish.2](Quest/docs/quest-009.md).
+- [x] Regrouper le Manager 1.1.1, PCVR v1.1.6-rc.8 et Quest 0.0.9-polish.3 dans la release stable privée. Inclure les deux pistes du titre en conservant la musique originale en jeu sans pack complet.
+- [x] Préparer les guides français et anglais et le lien vers la bande-annonce non répertoriée.
 
-## PCVR · POLISH-004 validé sur Quest 3S en PCVR
+## Avant toute ouverture publique
 
-Le 26 décembre 2026, le testeur confirme le changement de bande-son en temps réel, y compris en jeu. Référence locale `polish-004-validated`, binaire ae4519a et lanceur 3b2fd28. Gel fonctionnel PCVR rétabli hors correctifs. [Journal et archive](PCVR/docs/polish-004.md).
+- [ ] Clarifier les droits des [deux WAV](HANDOVER.md#musique) pour les paquets, les sources et l’historique. La décision appartient au responsable du projet.
+- [ ] Confirmer dans chaque édition le générique et la transition vers Jungle avec les paquets distribués, sans pack personnel. Voir le [protocole](docs/private-opening.md).
+- [ ] Revoir les contenus historiques accessibles et confirmer le calendrier de diffusion de la bande-annonce. Toute personne disposant du lien peut voir la vidéo non répertoriée.
 
-## Consolidation PCVR
+## Après ouverture, si elle est décidée
 
-Gel fonctionnel PCVR hors correctifs de bugs. Les 13 remasters et le générique ont été livrés.
+- [ ] Vérifier sans compte les liens du Manager, le catalogue, les empreintes, les téléchargements et la mise à jour sur profils jetables avant de promettre une installation automatique.
 
-## Interfaces PCVR
-
-- [x] POLISH-001 — titre et logo.
-- [x] POLISH-002 — menus et navigation arrière.
-- [x] POLISH-003 — paramètres, pauses, sauvegardes, lecture et dialogues. [Validation physique du 26 décembre 2026](PCVR/docs/polish-003.md) sur Quest 3S en PCVR.
-- [x] POLISH-005 — [ancrage spatial validé sur Quest 3S en PCVR](PCVR/docs/polish-005.md) le 26 décembre 2026.
-- [x] POLISH-004 — bande-son remasterisée à partir de `polish-005-validated`. Validée sur Quest 3S en PCVR.
-
-## Distribution
-
-- [x] Conserver les deux moteurs de référence et les textures originales et HD.
-- [x] Valider les installations et le jeu PCVR et Quest avec le Manager 1.0.1.
-- [x] Finaliser la version 1.1.0 et les contrôles techniques du stockage et de la maintenance.
-- [ ] Confirmer le [dernier essai utilisateur](docs/manager-test.md) et clore Originale et HD.
-
-La communication et les bandes-annonces suivront. Enhanced constitue un projet futur indépendant. Aucun travail Enhanced engagé.
+Le parcours autonome complet et le Quest 3 restent à vérifier séparément. Enhanced est un projet futur indépendant.

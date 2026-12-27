@@ -1,6 +1,6 @@
 # SheepDogVR controls
 
-[Home](../README.md) · [Français](controls.fr.md) · [Windows guide](standalone-windows.en.md)
+[Home](../README.md) · [Français](controls.fr.md) · [Manager](../../Manager/README.md)
 
 ## Meta Quest Touch Plus
 

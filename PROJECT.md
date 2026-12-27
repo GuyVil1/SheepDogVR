@@ -1,21 +1,28 @@
-# SheepDogVR · éditions indépendantes
+# SheepDogVR · État du projet
 
-## Quest · QUEST-009-002 validé sur Meta Quest 3S en autonomie
+[Présentation FR](README.fr.md) · [English](README.md) · [Installation](Manager/README.fr.md) · [Passation](HANDOVER.md)
 
-La référence autonome locale est `quest-009-polish-validated` (APK ARM64 `0.0.9-polish.2`, moteur `043d8b9`). Le joueur confirme la bonne configuration des options et le fonctionnement des fonctionnalités testées. La musique additionnelle reste facultative et locale en attendant la clarification des droits.
+## Distribution en cours
 
-[Journal et archive](Quest/docs/quest-009.md)
+La [release stable privée](https://github.com/GuyVil1/SheepDogVR/releases/tag/manager-v1.1.1) porte le tag `manager-v1.1.1` (`d1a399b`). Elle reprend les paquets de la candidate avec générique et Jungle, construits à partir de `929b5da`. Le Manager 1.1.1 utilise son catalogue intégré pour l’installation locale. Le téléchargement sans authentification reste à vérifier après ouverture.
 
-## PCVR · POLISH-004 validé sur Quest 3S en PCVR
+| Édition | Paquet stable | Derniers retours physiques sur Quest 3S |
+|---|---|---|
+| [PCVR via SteamVR](PCVR/README.fr.md) | v1.1.6-rc.8 | Campagne terminée en PCVR. Menus, télévision et sélection musicale validés. Installation et jeu confirmés sur RC7. |
+| [Quest autonome](Quest/README.fr.md) | 0.0.9-polish.3, code 17 | Plusieurs niveaux joués jusqu’au niveau 10, HD validée, options et fonctions testées confirmées sur polish.2. |
 
-Le 26 décembre 2026, le testeur confirme le changement de bande-son en temps réel, y compris en jeu. Référence locale `polish-004-validated`, binaire ae4519a et lanceur 3b2fd28. Gel fonctionnel PCVR rétabli hors correctifs. [Journal et archive](PCVR/docs/polish-004.md).
+Ces retours portent sur les étapes précédant l’ajout des deux pistes aux paquets. L’écoute finale du titre sur ces paquets, la campagne autonome intégrale et les essais sur Quest 3 restent à confirmer.
 
-## PCVR · Référence gelée
+## Références physiques et journaux
 
-Le 26 décembre 2026, le testeur confirme la validation intégrale de POLISH-005-001 sur Quest 3S en PCVR. Il a éprouvé les options, l'ancrage spatial et plusieurs niveaux sans constater de régression. La télévision est fixe par défaut. Le choix « Suit la tête » reste mémorisé. Gel fonctionnel PCVR hors correctifs de bugs. [Journal](PCVR/docs/polish-005.md).
+- PCVR, 26 décembre 2026 — [POLISH-001 à 003](PCVR/docs/polish-003.md) pour les interfaces, [POLISH-005](PCVR/docs/polish-005.md) pour l’ancrage et [POLISH-004](PCVR/docs/polish-004.md) pour le changement de bande-son en cours de jeu. Télévision fixe par défaut, suivi de tête mémorisé au choix.
+- Quest — `quest-008-hd-validated` pour la HD puis [QUEST-009-002](Quest/docs/quest-009.md) pour les finitions autonomes.
+- Installation — les deux éditions ont été testées par le joueur avec le Manager 1.0.1. Le [journal 1.1.0](docs/manager-003.md) couvre le stockage et la maintenance. Les [essais de la candidate 1.1.1](docs/private-opening.md) détaillent l’intégration des pistes et les contrôles sur hôte.
 
-La référence Windows publiée reste v1.1.6-rc.6. La base PCVR de POLISH-004 était le tag annoté `polish-005-validated`. Le 26 décembre 2026, le testeur a confirmé sur Quest 3S en PCVR les trois étapes de finition, y compris les paramètres, les menus, les panneaux, les dialogues et les contrôles de non-régression. [Journal et archive](PCVR/docs/polish-003.md). La référence autonome précédente était quest-008-hd-validated, APK 0.0.8-hd.1. Les deux arbres src restent indépendants. Les chemins CMake sont relatifs à la racine de chaque édition. Les outils communs orchestrent les builds et les manifestes.
+## Périmètre
 
-[Compilation et mises à jour](docs/build.md) · [Contrôles de migration](docs/verification.md) · [Manager Windows 1.1.0](Manager/README.md)
+Les moteurs conservent leurs arbres de sources et leurs projets CMake indépendants. Les [outils communs](docs/build.md) gèrent la compilation et les manifestes. Le périmètre Originale et HD reste gelé hors correctifs. Enhanced reste séparé.
 
-Les installations des deux éditions par le Manager 1.0.1 ont été validées par l’utilisateur. Le Manager 1.1.0 finalise le stockage et la maintenance. La clôture des éditions Originale et HD attend le [dernier essai utilisateur](docs/manager-test.md). Le [journal](docs/manager-003.md) distingue les contrôles hôte et ADB des essais en casque. Enhanced restera un projet indépendant.
+Les deux musiques du titre figurent dans les paquets et l’historique privé. Les douze autres pistes du pack facultatif restent hors dépôt. La [revue des droits](HANDOVER.md#musique) précède toute ouverture publique.
+
+[Contrôles de migration](docs/verification.md) · [Feuille de route](ROADMAP.md) · [Mentions](NOTICE.md)

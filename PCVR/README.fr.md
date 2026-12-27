@@ -1,47 +1,22 @@
-# SheepDogVR
+# SheepDogVR sur PC · SteamVR
 
-[English](README.md) · Français
+[Accueil](../README.fr.md) · [English](README.md) · [Commandes](docs/controls.fr.md) · [Quest autonome](../Quest/README.fr.md)
 
-*Une aventure culte des Looney Tunes, revisitée en réalité virtuelle.*
+Pour jouer en PCVR, le PC exécute le jeu. Il vous faut Windows 64 bits, un GPU compatible Direct3D 12 et Vulkan, les bibliothèques Visual C++ x64 et un casque relié au PC. Les essais ont été réalisés sur Quest 3S via Quest Link.
 
-Redécouvrez **Sheep, Dog 'n' Wolf** (2001), aussi appelé **Looney Tunes: Sheep Raider**, à travers les yeux de Ralph. SheepDogVR est une adaptation PCVR non officielle de Belgium Video Gaming, fondée sur [Rewooled](https://github.com/SDW-Community/Sheep-Dog-n-Wolf-Rewooled).
+1. Téléchargez le Manager **1.1.1** et `SheepDogVR-Windows-x64.zip` (**v1.1.6-rc.8**) depuis la [même release](https://github.com/GuyVil1/SheepDogVR/releases/tag/manager-v1.1.1). Placez-les ensemble, sans décompresser le ZIP.
+2. Suivez le [guide du Manager](../Manager/README.fr.md) pour importer votre jeu PC PAL extrait, choisir l’emplacement de stockage et installer PCVR avec les textures HD.
+3. Démarrez SteamVR et vérifiez qu’il est le runtime OpenXR actif. Lancez PCVR depuis le Manager.
 
-<!-- Insérer ici une capture de SheepDogVR en jeu ou la bande-annonce lorsqu’elle sera disponible. -->
+Le tutoriel VR saute deux exercices de caméra puis vous amène au plateau. Dans les options, vous pouvez fixer la télévision dans l’espace ou lui faire suivre les mouvements de votre tête.
 
-## Téléchargement
+<details>
+<summary>Exemple de vue PC avec le diagnostic SteamVR</summary>
 
-**[Télécharger SheepDogVR pour Windows x64 (ZIP, 24 Mio)](https://github.com/GuyVil1/SheepDogVR/releases/download/v1.1.6-rc.6/SheepDogVR-Windows-x64-v1.1.6-rc.6.zip)**
+![Vue du jeu et indicateurs SteamVR](../docs/images/screenshots/steamvr.jpg)
 
-v1.1.6-rc.6 · Préversion publique · PCVR · [Toutes les versions](https://github.com/GuyVil1/SheepDogVR/releases)
-
-## Fonctionnalités
-
-- Jeu à la première personne, rendu stéréoscopique natif et commandes Meta Quest Touch Plus.
-- Menus et inventaire adaptés à la VR, combinaison de gadgets et cinématiques sur TV virtuelle.
-- Rotation et mouvement de marche réglables, trois emplacements de sauvegarde.
-- Lanceur Windows intégré et choix entre textures originales ou HD ×4 générées sur votre PC.
-
-## Prérequis
-
-- Windows 64 bits, carte graphique et pilote Direct3D 12, .NET Framework 4.8 et runtime Visual C++ x64 pour SteamVR.
-- SteamVR comme environnement OpenXR actif. Essais réalisés sur **Meta Quest 3S** relié au PC par Quest Link. Il n’existe pas encore d’application Quest autonome.
-- Votre copie PC du jeu. Seule la génération Anime ×4 nécessite un pilote Vulkan.
-
-## Premiers pas
-
-1. Téléchargez le ZIP et extrayez-le en entier.
-2. Ouvrez **SheepDogVR.exe**.
-3. Sélectionnez le dossier du jeu contenant `Levels`.
-4. Connectez le casque et démarrez SteamVR.
-5. Cliquez sur **Lancer en VR**.
-
-[Guide Windows](docs/standalone-windows.md) · [Commandes](docs/controls.fr.md)
-
-## État du projet
-
-La campagne complète est accessible en PCVR dès le tutoriel du niveau 0. La campagne principale a été terminée sur Meta Quest 3S. En VR, le tutoriel passe les deux exercices de caméra et mène directement au hub une fois terminé.
-
-Des défauts visuels et de rares plantages restent possibles. Le paquet RC6 recompilé reste à tester sur Quest 3S et à installer sur un second PC. Les options supplémentaires et le portage Quest autonome sont reportés, sans date annoncée.
+Le panneau de mesure appartient à SteamVR. Cette capture illustre une session de test sur une seule configuration.
+</details>
 
 ## Crédits et droits
 

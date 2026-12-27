@@ -1,18 +1,22 @@
-# SheepDogVR Quest
+# SheepDogVR on Meta Quest 3 / 3S
 
-Standalone Quest 3S baseline · Version autonome 0.0.8-hd.1, code 14, org.sheepdogvr.original. Vulkan, OpenXR, Touch Plus, 100 % (1680 × 1760 par œil sur le Quest 3S testé), MSAA 4×, cible de 72 Hz. Le pack Anime ×4 est facultatif.
+[Home](../README.md) · [Français](README.fr.md) · [Manager guide](../Manager/README.md) · [PCVR](../PCVR/README.md)
 
-Pour une installation guidée, utiliser le [Manager Windows](../Manager/README.md). La procédure de développement reste disponible ci-dessous.
+Play standalone with Touch Plus controllers. You need a Windows PC for installation and updates. You can play without a cable, PCVR or SteamVR.
 
-[Build first / Compiler](../docs/build.md). Use a developer headset with USB debugging authorized. Depuis la racine du dépôt, définir $game avec le dossier PC contenant References et $pack avec le dossier privé 06_Pack_HD si disponible.
+1. Download Manager **1.1.1** and `SheepDogVR-0.0.9-polish.3-arm64.apk` from the [stable release](https://github.com/GuyVil1/SheepDogVR/releases/tag/manager-v1.1.1). Keep both files in the same writable folder.
+2. Enable developer mode on your Quest. Connect one headset with a USB data cable, put it on and allow USB debugging.
+3. In the Manager, select **English**, then **Detect USB**. Follow the [installation guide](../Manager/README.md) to import your extracted PAL PC copy and install Quest. The Manager generates HD textures on the PC and transfers them along with your game data.
+4. Once the transfer finishes, disconnect USB and open SheepDogVR from **Unknown Sources** in your headset’s app library.
 
-~~~powershell
-.\Quest\tools\quest-006\Install-Engine.ps1
-.\Quest\tools\quest-003\Transfer-OriginalData.ps1 -GameDir $game
-# Optional / facultatif
-.\Quest\tools\quest-008\Transfer-HD.ps1 -PackRoot $pack
-.\Quest\tools\quest-006\Start-Engine.ps1
-.\Quest\tools\quest-006\Get-EngineLogs.ps1
-~~~
+**Updating an existing installation?** Back up your saves in **Maintenance**. If the signature differs, stop and get a package signed with the original key. Uninstalling can erase your game data.
 
-The HD transfer requires the approved HD-v0.1 manifest. Les outils de transfert utilisent run-as sur un APK de développement. Conserver la clé Android privée pour les mises à jour. En cas de conflit de signature, arrêter et retrouver la clé précédente. Une désinstallation peut effacer les données. Ne jamais déposer ici de clé ni de données du jeu.
+<details>
+<summary>Developer notes</summary>
+
+Build `0.0.9-polish.3` (versionCode 17) uses `org.sheepdogvr.original`, ARM64, Vulkan and OpenXR. The tested Quest 3S configuration used 100% resolution (1680 × 1760 per eye), 4× MSAA and a 72 Hz target. Quest 3 has not been physically verified.
+
+See the [build guide](../docs/build.md). Development transfers use ADB `run-as` and require a debuggable APK. The HD manifest must match HD-v0.1. The [manual commands](README.fr.md#adb) are for development only.
+</details>
+
+[License](../LICENSE) · [Notices](../NOTICE.md) · [Credits](../PCVR/res/credits.txt)
