@@ -92,7 +92,7 @@ def finish(dest,edition):
                 require((package/name).read_bytes()==original.read(name),name)
     rows=[]
     for f in sorted(package.rglob("*")):
-        if not f.is_file():
+        if not f.is_file() or f==package/"package.sha256":
             continue
         name=f.relative_to(package).as_posix()
         require(f.suffix.lower() not in {".wav",".bsv",".bsm",".iso",".dav",".war",".ogg",".dat",".pfx",
@@ -103,7 +103,9 @@ def finish(dest,edition):
     archive=dest/("SheepDogVR-Classic-"+edition+"-windows-x64.zip")
     with zipfile.ZipFile(archive,"x",compression=zipfile.ZIP_DEFLATED) as z:
         for f in sorted(package.rglob("*")):
-            z.write(f,f.relative_to(package).as_posix())
+            # The historical PCVR update reader accepts file entries only.
+            if f.is_file() or edition == "Quest":
+                z.write(f,f.relative_to(package).as_posix())
     with zipfile.ZipFile(archive) as z:
         require(z.testzip() is None, "ZIP verification")
     (dest/"SHA256SUMS.txt").write_text(sha(archive.read_bytes())+" *"+archive.name+"\n",encoding="ascii")
