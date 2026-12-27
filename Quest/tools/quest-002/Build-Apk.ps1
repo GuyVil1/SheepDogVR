@@ -37,6 +37,10 @@ if ($QuestXR) {
     Copy-Item "$repo\tools\quest-004\FlatActivity.java" "$pack\src\main\java\org\sheepdogvr\bootstrap"
 }
 if ($Gameplay) { Copy-Item "$repo\tools\quest-006\AndroidManifest.xml" "$pack\src\main" }
+if ($Gameplay) {
+    . "$repo\..\Tools\Opening.ps1"
+    Copy-OpeningAudio "$pack\src\main\assets\Audio\Opening"
+}
 $vars = @{
     JAVA_HOME=$Jdk
     ANDROID_HOME=$AndroidSdk
@@ -66,7 +70,7 @@ $target = "$out\SheepDogVR-Q002.apk"
 if ($OriginalData) { $target = "$out\SheepDogVR-Q003.apk" }
 if ($QuestXR) { $target = "$out\SheepDogVR-Q004.apk" }
 if ($Stereo) { $target = "$out\SheepDogVR-Q005.apk" }
-if ($Gameplay) { $target = "$out\SheepDogVR-Q009.apk" }
+if ($Gameplay) { $target = "$out\SheepDogVR-Q009-opening.apk" }
 Copy-Item -LiteralPath $apk -Destination $target
 $hash = (Get-FileHash $target).Hash
 Set-Content "$target.sha256" $hash -Encoding ASCII

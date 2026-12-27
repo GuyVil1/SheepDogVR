@@ -13,7 +13,14 @@ def git(*args):
 base = "27a5e3ca00d0dc172c6c1e8db86a3bfcc4bcf5ca"
 images = {p.split(b"\t")[1].decode(): p.split()[2].decode()
           for p in git("ls-tree", "-r", base, "assets/branding").splitlines()}
-allowed = set("plist c cpp h hlsl metal mm java map json md sh txt py cs ps1 cmake xml properties gradle in keep gitkeep gitattributes gitignore".split())
+# Existing project logo and the two private title tracks only.
+images["assets/branding/sheepdogvr-logo.png"] = git("rev-parse","1331d8d:PCVR/assets/branding/sheepdogvr-logo.png").decode().strip()
+opening = {"Private/Audio/Opening/"+name:digest for name,digest in
+           json.loads(git("show",":Tools/opening.json")).items()}
+if set(opening) != {"Private/Audio/Opening/Introduction_generique_trailer.wav",
+                    "Private/Audio/Opening/Jungle_v1_Remastered.wav"}:
+    raise SystemExit("Unexpected opening manifest")
+allowed = set("inl plist c cpp h hlsl metal mm java map json md sh txt py cs ps1 cmake xml properties gradle in keep gitkeep gitattributes gitignore".split())
 secret = re.compile(rb"-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----|(?:gh[pousr]_|github_pat_)[a-zA-Z0-9_]{25,}|AKIA[A-Z0-9]{16}|AIza[\w-]{35}|https?://[^/\s:@]+:[^/\s@]+@|[A-Za-z]:[\\/]Users[\\/][^\\/\s]+|(?:password|client_secret|api_key|access_token)\s*[:=]\s*['\"][^'\"]{6,}", re.I)
 entries = git("ls-files","--stage","-z").split(b"\0")[:-1]
 issues, inventory, binaries = [], [], []
@@ -32,6 +39,10 @@ for entry in entries:
         issues.append((path,"mode"))
     if b"\0" in data:
         binaries.append(path)
+        if path in opening:
+            if hashlib.sha256(data).hexdigest().upper() != opening.pop(path):
+                issues.append((path,"opening SHA-256"))
+            continue
         if not path.startswith("PCVR/assets/branding/") or images.get(path[5:]) != oid:
             issues.append((path,"binary"))
         continue
@@ -39,6 +50,7 @@ for entry in entries:
         issues.append((path,"extension"))
     if secret.search(data) or re.search(rb"[A-Za-z0-9+/]{1024,}",data):
         issues.append((path,"review content"))
+issues.extend((path,"missing opening") for path in opening)
 proc.stdin.close()
 if proc.wait(): raise SystemExit("cat-file failed")
 if len(sys.argv)>1:

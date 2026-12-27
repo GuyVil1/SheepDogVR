@@ -35,6 +35,8 @@ if (-not [IO.File]::Exists($supervisor)) { throw 'Superviseur Release absent' }
 if (!$SdlSource) { $SdlSource = Join-Path $build '_deps/sdl3-src' }
 if (!$ImguiSource) { $ImguiSource = Join-Path $build '_deps/imgui-src' }
 $runtime = Join-Path $stage 'runtime'
+. "$repo\..\Tools\Opening.ps1"
+Copy-OpeningAudio (Join-Path $runtime 'Audio\Opening')
 $worker = Join-Path $runtime 'upscale'
 $licenses = Join-Path $stage 'licenses'
 New-Item -ItemType Directory -Path $worker, $licenses -Force | Out-Null

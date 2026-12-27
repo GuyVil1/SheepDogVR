@@ -15,7 +15,7 @@ param(
 $ErrorActionPreference='Stop'
 $tools=(Resolve-Path "$PSScriptRoot\..").Path
 $quest=(Resolve-Path "$tools\..").Path
-$apk="$quest\build-quest-008\SheepDogVR-Q009.apk"
+$apk="$quest\build-quest-008\SheepDogVR-Q009-opening.apk"
 if ($Build) {
     $old=$env:SDW_SDK_ROOT
     if (!$SdkRoot) {$SdkRoot=Join-Path $env:LOCALAPPDATA 'SheepDogVR-SDK'}

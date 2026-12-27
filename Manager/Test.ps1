@@ -1,7 +1,7 @@
 param([Parameter(Mandatory)][string]$GameDirectory,[string]$ResumeFolder,[string]$Pack)
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot\..").Path
-$appDir="$root\out\Manager\1.1.0"
+$appDir="$root\out\Manager\1.1.1"
 $temp="$root\out\manager-tests\$([guid]::NewGuid().ToString('N'))"
 $profile="$temp\windows-test"
 $assembly=[Reflection.Assembly]::LoadFile("$appDir\SheepDogVR-Manager.exe")
@@ -9,7 +9,7 @@ $type=$assembly.GetType('SheepDogVR.Engine',$true)
 $engine=[Activator]::CreateInstance($type,[object[]]@("$temp\state",$profile,$appDir))
 function Assert-Result($ok,[string]$name){if(!$ok){throw $name}; Write-Host "PASS $name"}
 $entry=[Activator]::CreateInstance($assembly.GetType('SheepDogVR.Engine+Entry'))
-$entry.tag_name='manager-v1.1.0'
+$entry.tag_name='manager-v1.1.1'
 $raw=[IO.File]::ReadAllBytes("$appDir\catalog.json")
 $record=Get-Content "$appDir\catalog.json" -Raw | ConvertFrom-Json
 $entry.assets=@(foreach($name in 'PCVR','Quest','Manager'){
@@ -28,8 +28,8 @@ Assert-Result $rejected 'reject altered catalog'
 Assert-Result ($engine.Pc -eq '' -and !$engine.english) 'clean profile FR'
 $engine.Language($true)
 Assert-Result ($engine.L('fr','en') -eq 'en') 'English'
-Assert-Result ($type::Newer('1.1.0','1.0.0')) 'Manager upgrade'
-Assert-Result (!$type::Newer('v1.1.6-rc.5','v1.1.6-rc.6')) 'No PC downgrade'
+Assert-Result ($type::Newer('1.1.1','1.0.0')) 'Manager upgrade'
+Assert-Result (!$type::Newer('v1.1.6-rc.5','v1.1.6-rc.8')) 'No PC downgrade'
 $apk=$engine.Acquire('Quest')
 Assert-Result ($engine.catalog['Quest'].Valid($apk) -and $engine.Pc -eq '') 'APK without PCVR'
 $bad="$temp\damaged"
@@ -56,7 +56,7 @@ $hd=$engine.Prepare($false)
 Assert-Result ($engine.ValidateHD($hd,$key) -and !$engine.Pc) '289 SHA-256 without PCVR'
 Write-Host "HD $hd"
 $engine.WindowsInstall($false)
-Assert-Result ($engine.PcVersion -eq 'v1.1.6-rc.6') 'PCVR installed'
+Assert-Result ($engine.PcVersion -eq 'v1.1.6-rc.8') 'PCVR installed'
 Assert-Result ($engine.Pc.StartsWith("$temp\$accent\Windows")) 'accented destination'
 $first=$engine.Pc
 $engine.SelectLocation('PCVR',"$temp\PCVR moved")
@@ -75,7 +75,7 @@ $engine.Restore($false,$backup)
 Assert-Result ([IO.File]::ReadAllBytes($engine.ProgressFile)[-1] -eq 42) 'three-slot progress file restored'
 Set-Content "$original\runtime\SheepD3D.exe" 'broken'
 $engine.WindowsInstall($true)
-Assert-Result ($engine.Pc -ne $original -and $engine.PcVersion -eq 'v1.1.6-rc.6') 'repair and retain previous folder'
+Assert-Result ($engine.Pc -ne $original -and $engine.PcVersion -eq 'v1.1.6-rc.8') 'repair and retain previous folder'
 Assert-Result ([IO.File]::ReadAllBytes($engine.ProgressFile)[-1] -eq 42 -and $engine.ValidateHD($hd,$key) -and $engine.catalog['Quest'].Valid($apk)) 'save HD and other edition preserved'
 $again=[Activator]::CreateInstance($type,[object[]]@("$temp\state",$profile,$appDir))
 Assert-Result ($again.Pc -eq $engine.Pc -and $again.english) 'offline restart'

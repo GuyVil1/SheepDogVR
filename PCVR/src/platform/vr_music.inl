@@ -94,6 +94,18 @@ void scan()
     for (int i=0;i<=Intro;i++) {
         bool ok=probe(assets[i],root,i,i==Intro||i==Jungle);
         if (!ok && i==Jungle) ok=probe(assets[i],root,i,false);
+        // Keep private overrides and a separately installed pack. Only the title
+        // pair ships with the game. Never use shipped files for other slots.
+        if (!ok && (i==Intro || i==Jungle)) {
+#ifdef __ANDROID__
+            ok=probe(assets[i],"assets://Audio",i,true);
+#else
+            const char *base=SDL_GetBasePath();
+            char bundled[1900];
+            if (base && SDL_snprintf(bundled,sizeof bundled,"%sAudio",base)<(int)sizeof bundled)
+                ok=probe(assets[i],bundled,i,true);
+#endif
+        }
         if (!ok && i<Intro) full=false;
     }
     if (!scanned || complete!=full)

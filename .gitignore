@@ -61,6 +61,8 @@ TODO.txt
 *.dds
 *.mp4
 *.wav
+!/Private/Audio/Opening/Introduction_generique_trailer.wav
+!/Private/Audio/Opening/Jungle_v1_Remastered.wav
 *.ogg
 *.7z
 *.exe

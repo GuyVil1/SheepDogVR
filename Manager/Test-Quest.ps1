@@ -39,7 +39,7 @@ function Invoke-QuestAdb([string[]]$Arguments){
         '*find . *' {return $mockOriginal}
         'shell am start *' {return 'Status: ok'}
         'shell pm list packages *' {return 'package:org.sheepdogvr.original'}
-        'shell dumpsys *' {return 'versionName=0.0.8-hd.1'}
+        'shell dumpsys *' {return 'versionName=0.0.9-polish.3'}
     }
 }
 '@

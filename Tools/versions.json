@@ -1,18 +1,18 @@
 {
   "PCVR": {
     "edition": "PCVR",
-    "version": "v1.1.6-rc.6",
+    "version": "v1.1.6-rc.8",
     "architecture": "windows-x64",
-    "baseline": "0a52826d10af9fb44359c228452cba6a39ba8c95",
-    "source": "PCVR/dist/SheepDogVR-Windows-v1.1.6-rc.6-test/SheepDogVR-Windows-x64.zip",
+    "baseline": "d2cd7ae4f421ce2d1e77f8161cca47c3489b9716",
+    "source": "PCVR/dist/SheepDogVR-Windows-v1.1.6-rc.8-test/SheepDogVR-Windows-x64.zip",
     "file": "SheepDogVR-Windows-x64.zip"
   },
   "Quest": {
     "edition": "Quest",
-    "version": "0.0.9-polish.2",
+    "version": "0.0.9-polish.3",
     "architecture": "android-arm64-v8a",
-    "baseline": "ff4cc61467ef7aa40ec5ffee4683fc0892734a74",
-    "source": "Quest/build-quest-008/SheepDogVR-Q009.apk",
-    "file": "SheepDogVR-0.0.9-polish.2-arm64.apk"
+    "baseline": "d2cd7ae4f421ce2d1e77f8161cca47c3489b9716",
+    "source": "Quest/build-quest-008/SheepDogVR-Q009-opening.apk",
+    "file": "SheepDogVR-0.0.9-polish.3-arm64.apk"
   }
 }

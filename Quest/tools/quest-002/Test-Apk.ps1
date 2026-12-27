@@ -24,7 +24,7 @@ if ($Stereo) {
 }
 if ($Gameplay) {
     $output = 'build-quest-008'
-    if (!$PSBoundParameters.ContainsKey('Apk')) { $Apk = "$PSScriptRoot\..\..\$output\SheepDogVR-Q009.apk" }
+    if (!$PSBoundParameters.ContainsKey('Apk')) { $Apk = "$PSScriptRoot\..\..\$output\SheepDogVR-Q009-opening.apk" }
 }
 if (!$CompareNative -and (Get-FileHash $Apk).Hash -ne (Get-Content "$Apk.sha256" -Raw).Trim()) {
     throw 'Unexpected APK hash'
@@ -52,7 +52,12 @@ try {
             if ($hash -ne (Get-FileHash $native).Hash) {throw "Modified $name"}
         }
     }
+    if ($Gameplay) {
+        . "$PSScriptRoot\..\..\..\Tools\Opening.ps1"
+        Test-OpeningAudio $zip 'assets/Audio/Opening'
+    }
     foreach ($entry in $zip.Entries) {
+        if ($Gameplay -and $entry.FullName -match '\.wav$') { continue }
         if ($entry.FullName -match '^assets/(?!licenses/(OpenXR\.txt|SDL\.txt|IJG\.txt|LICENSE|NOTICE\.md|NOTICE\.toolchain)$)|\.(war|dav|bsm|bsv|wav|sdw|dat)$') {
             throw "Unexpected asset: $($entry.FullName)"
         }

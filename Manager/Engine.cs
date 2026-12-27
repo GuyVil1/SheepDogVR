@@ -12,7 +12,7 @@ using System.Security.Cryptography;
 using System.Web.Script.Serialization;
 using static System.IO.Path;
 
-[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.1.1.0")]
 namespace SheepDogVR {
 public sealed class Item {
     public string version, file, sha256, edition;
@@ -23,7 +23,7 @@ public sealed class Item {
     }
 }
 internal sealed partial class Engine {
-    public const string Version = "1.1.0";
+    public const string Version = "1.1.1";
     static Engine() {
         // The standalone .NET Framework host otherwise offers only SSL 3.0 and TLS 1.0.
         ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;

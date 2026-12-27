@@ -1,4 +1,4 @@
-param([string]$Version='1.1.0')
+param([string]$Version='1.1.1')
 $ErrorActionPreference='Stop'
 $root=(Resolve-Path "$PSScriptRoot\..").Path
 $dir="$root\out\Manager\$Version"
@@ -14,12 +14,17 @@ foreach($edition in 'PCVR','Quest','Manager'){
 }
 if(Compare-Object $files (Get-ChildItem -LiteralPath $dir -Force -Name)){throw 'Unexpected delivery contents'}
 Add-Type -AssemblyName System.IO.Compression.FileSystem
+. "$root\Tools\Opening.ps1"
 function Test-Archive([IO.Compression.ZipArchive]$Archive,[string]$Name){
     try{
+        if($Name -eq 'PCVR'){Test-OpeningAudio $Archive 'runtime/Audio/Opening'}
+        if($Name -eq 'Quest'){Test-OpeningAudio $Archive 'assets/Audio/Opening'}
         $seen=[Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
         foreach($entry in $Archive.Entries){
             $p=$entry.FullName.Replace('\','/')
-            if(!$seen.Add($p) -or $p -match '(^/|:|(^|/)\.\.(/|$)|(^|/)(Levels|References|retexture|save-data|Voices|Musics|Bonus|packs)/|\.(iso|dat|sav|bsm|bsv|bsc|dav|war|png|jpg|webp|dds|wav|ogg|mp3|mov|mp4|pem|jks|keystore|pfx|log)$)'){throw "Check $Name $p"}
+            if(!$seen.Add($p)){throw "Duplicate $Name $p"}
+            if($Name -in 'PCVR','Quest' -and $p -match '\.wav$'){continue}
+            if($p -match '(^/|:|(^|/)\.\.(/|$)|(^|/)(Levels|References|retexture|save-data|Voices|Musics|Bonus|packs)/|\.(iso|dat|sav|bsm|bsv|bsc|dav|war|png|jpg|webp|dds|wav|ogg|mp3|mov|mp4|pem|jks|keystore|pfx|log)$)'){throw "Check $Name $p"}
             if($Name -eq 'Manager' -and $p -match 'SheepLauncher.exe|SheepD3D.exe|adb.exe|\.apk$'){throw $p}
         }
         Write-Host "$Name archive OK ($($seen.Count) entries)"
