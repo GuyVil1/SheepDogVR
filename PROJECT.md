@@ -4,7 +4,7 @@
 
 ## Distributions indépendantes · 27 décembre 2026
 
-Le joueur a validé sur Quest 3S le PCVR indépendant v1.1.6-rc.9 et Quest classic.4 code 18. Le [journal Classic](docs/classic-tests.md) distingue les retours du joueur des vérifications techniques. L’installation vierge de classic.5 avec l’ISO seule est confirmée sur Quest 3S. L’APK classic.6 rétablit les deux pistes du titre et attend sa validation physique. Aucun changement de moteur. La diffusion reste suspendue à la validation et à l’autorisation finale.
+La [livraison privée Classic](https://github.com/GuyVil1/SheepDogVR/releases/tag/quest-0.0.9-classic.6) propose Quest classic.6 et le kit Windows PCVR RC9, ainsi que l’archive de compatibilité RC8. Le Manager 1.1.1 reste suspendu. Le joueur a validé PCVR RC9 et Quest code 18 sur Quest 3S, puis confirmé une installation vierge de classic.5 avec l’ISO seule. Le [journal](docs/classic-tests.md) distingue les contrôles automatiques de classic.6 de la validation physique encore attendue.
 
 ### Architecture de référence
 

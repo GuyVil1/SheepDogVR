@@ -9,20 +9,24 @@ Step into Ralph’s shoes and sneak past Sam in **Sheep, Dog ’n’ Wolf** (als
   <a href="https://www.youtube.com/watch?v=iU4sEYVu5CE">▶ Watch the trailer on YouTube</a>
 </p>
 
-## Two independent distributions in preparation
+## [Private downloads](https://github.com/GuyVil1/SheepDogVR/releases/tag/quest-0.0.9-classic.6)
 
-**Manager 1.1.1 is suspended. Do not download or run it.** Security checks are still pending. Installation instructions will be confirmed for each edition separately.
+Sign in with an authorized GitHub account. You need your own PAL PC copy of *Sheep, Dog ’n’ Wolf*.
 
-- [PCVR via SteamVR](PCVR/README.md) with a headset connected to a Windows PC.
-- [Meta Quest 3 / 3S](Quest/README.md) running standalone after installation.
+| Where to play | What to download |
+|---|---|
+| [Standalone Quest 3 / 3S](Quest/README.md) | **Classic.6 APK**. The headset wizard imports your ISO or extracted game folder. |
+| [PCVR over SteamVR](PCVR/README.md) | **Classic PCVR RC9 ZIP**. The dedicated Windows launcher manages your game files and starts VR. |
 
-Keep your extracted PAL PC copy of the game and leave existing installations unchanged.
+[Windows Manager 1.1.1](Manager/README.md) is suspended following a Defender alert. Do not run it. The PCVR launcher and Quest wizard work independently.
+
+HD is optional. [Prepare a texture pack on a PC](Quest/README.md#optional-hd-textures) and copy it to Quest. The headset does not generate textures.
 
 ## In the game
 
 Play the full campaign, including the tutorial, with VR controllers, including Touch Plus. Use the redesigned menus to adjust comfort settings and choose original or HD textures. Watch cutscenes on a virtual TV that stays in place or follows your head.
 
-The last unified release included two title tracks, the opening theme and **Jungle**. Levels use the original soundtrack by default. The full 13-track remix pack is optional and is not included.
+The Quest APK includes the opening theme and **Jungle** for the title screen. Levels use the original soundtrack by default. The optional 13-track remastered pack is separate.
 
 <p align="center">
 <a href="docs/images/screenshots/studio.jpg"><img src="docs/images/screenshots/studio.jpg" alt="SheepDogVR title on the TV set" width="49%"></a>

@@ -2,18 +2,30 @@
 
 [Home](../README.md) · [Français](README.fr.md) · [PCVR](../PCVR/README.md)
 
-Play standalone with Touch Plus controllers. You need a Windows PC for installation and updates. You can play without a cable, PCVR or SteamVR.
+Play with Touch Plus controllers without SteamVR. The game and setup wizard share one ARM64 APK. ADB installation requires developer mode and USB debugging authorization.
 
-> Manager 1.1.1 is suspended. Do not download or run it. The independent package is awaiting verification. [Status](../docs/security-002.md)
+## First install
 
-Keep your saves. If the APK signature differs, stop. Do not uninstall the game to resolve a signature conflict.
+1. Download `SheepDogVR-0.0.9-classic.6-arm64.apk` from the [private release](https://github.com/GuyVil1/SheepDogVR/releases/tag/quest-0.0.9-classic.6). Check its SHA-256 against `SHA256SUMS.txt`. Use your preferred sideloading tool or run `adb install -r SheepDogVR-0.0.9-classic.6-arm64.apk`.
+2. Create `Download/SheepDogVR/game/` in shared headset storage. Add one compatible Joliet PAL PC ISO **or** one extracted game folder containing Levels, References, Musics, Voices and Bonus. Allow at least 510 MB of free space beyond the source, plus space for any packs.
+3. Open SheepDogVR under **Unknown Sources**. Select **Download → SheepDogVR** and confirm **Use this folder**. The wizard reads the source, checks the files, imports them into private storage and starts VR.
+4. Later launches check the installation and detect pack changes. The APK includes the opening theme and **Jungle** for the title screen. Levels use original music by default. You can add the separate full soundtrack pack under `Download/SheepDogVR/packs/audio/`.
 
-<details>
-<summary>Developer notes</summary>
+## Optional HD textures
 
-Build `0.0.9-polish.3` (versionCode 17) uses `org.sheepdogvr.original`, ARM64, Vulkan and OpenXR. The tested Quest 3S configuration used 100% resolution (1680 × 1760 per eye), 4× MSAA and a 72 Hz target. Quest 3 has not been physically verified.
+The headset imports finished packs. To generate your own on a Windows PC with Vulkan, extract the RC9 ZIP from the same release. Open PowerShell in that folder and set the path to your extracted PAL copy. You do not need to install or run PCVR.
 
-See the [build guide](../docs/build.md). Development transfers use ADB `run-as` and require a debuggable APK. The HD manifest must match HD-v0.1. The [manual commands](README.fr.md#adb) are for development only.
-</details>
+~~~powershell
+$report = Join-Path $env:TEMP ('classic-' + [guid]::NewGuid().ToString('N') + '.json')
+.\runtime\python\python.exe -I -B .\runtime\upscale\catalog.py generate --game 'D:\Games\Sheep' --root .\packs --target quest --out $report
+~~~
+
+Copy the resulting `packs/textures/local-anime` folder into `Download/SheepDogVR/packs/textures/`. Keep the version folder and pack.json intact. Relaunch the game, choose HD in the graphics options and restart.
+
+## Updates and checks
+
+Update in place. Stop on signature conflict. Uninstalling or clearing app data may erase progress. The package is `org.sheepdogvr.original`, code 20, signed with the historical Android debug certificate.
+
+A player confirmed a clean classic.5 install with only the ISO on Quest 3S. [Automated checks](../docs/classic-tests.md) covered both title WAVs, the crossfade and original music fallback on classic.6. Headset listening and visual timing remain unconfirmed. Quest 3 still needs physical testing. [Build guide](../docs/build.md).
 
 [License](../LICENSE) · [Notices](../NOTICE.md) · [Credits](../PCVR/res/credits.txt)

@@ -2,11 +2,13 @@
 
 Décision du 27 décembre 2026 · [État du projet](../PROJECT.md) · [Passation](../HANDOVER.md)
 
-## Décision de pilotage
+## Situation du 27 décembre 2026 après contrôle de la livraison
 
-PCVR via SteamVR et Meta Quest 3 / 3S autonome retrouvent chacun leur propre distribution. Aucune des deux ne doit dépendre du Manager unifié. Les méthodes d’installation et les paquets indépendants restent à vérifier. Les anciennes validations physiques restent attachées aux versions effectivement testées.
+La préparation de la release privée a confirmé un blocage de lecture de la copie locale de SheepDogVR-Manager.exe. Defender a enregistré Wacatac.B!ml à 15 h 37 min 08 et une remédiation réussie à 15 h 37 min 27. Les deux menaces enregistrées sont inactives et Defender ne signale pas d’exécution. Des événements Wacatac.C!ml antérieurs mentionnent l’empreinte du Manager 1.1.1. Ces constats ne déterminent pas si la détection est fondée. Aucun nouveau contrôle antivirus complet demandé. Aucune exclusion ni restauration de quarantaine.
 
-Le développement et la diffusion du **Manager 1.1.1** sont suspendus pour une durée indéterminée. Conserver intégralement le code, les fonctionnalités, les références Git et l’historique, dont `manager-v1.1.1` (`d1a399b`). Ne pas lancer le Manager ni réutiliser son parcours d’installation. Le dossier **INCIDENT-SECURITY-001 reste ouvert** en attendant le verdict de Microsoft. Une reprise du Manager nécessitera une décision distincte. Enhanced reste un projet indépendant.
+**SECURITY-001 reste ouvert.** Ne téléchargez pas et ne lancez pas le Manager 1.1.1 des anciennes releases. La nouvelle livraison privée exclut cet exécutable. Le ZIP RC8 est conservé comme entrée de compatibilité. Pour jouer, utilisez le [lanceur PCVR RC9](../PCVR/README.fr.md) ou [l’APK autonome](../Quest/README.fr.md). En cas de blocage par Windows, arrêtez la procédure.
+
+Les sections suivantes conservent la chronologie et les consignes initiales. Les retours ultérieurs figurent dans le [journal Classic](classic-tests.md).
 
 ## État des vérifications
 

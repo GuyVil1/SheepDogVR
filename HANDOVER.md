@@ -4,9 +4,9 @@
 
 ## Prochaine intervention
 
-Le PCVR indépendant rc.9 et le code Quest 18 sont validés physiquement. Le testeur confirme l’installation vierge de classic.5 avec ISO seule. Tester le générique et Jungle de classic.6, code 20, sans pack externe. Voir le [journal](docs/classic-tests.md). Pour la distribution, retenir le ZIP PCVR validé et un seul APK Quest. L’ancien installateur Windows Quest demeure une référence historique. Ne pas modifier le certificat, les profils ni les versions installées.
+[Distribution privée Classic](https://github.com/GuyVil1/SheepDogVR/releases/tag/quest-0.0.9-classic.6). RC9 est le kit PCVR opérationnel sous Windows. RC8 reste disponible pour la compatibilité avec le Manager suspendu. L’APK autonome classic.6 embarque les pistes du titre. Conserver la signature Android et les profils. Le dépôt doit rester privé.
 
-Après validation, préparer les pages joueurs et le bilan de publication, puis demander une autorisation unique avant les opérations GitHub. Conserver les autres ressources des releases. Le Manager reste suspendu et SECURITY-001 ouvert. Aucune analyse Defender supplémentaire à la demande du responsable.
+Le testeur a confirmé l’installation vierge de classic.5 sur Quest 3S avec l’ISO seule. Les [contrôles automatisés de classic.6](docs/classic-tests.md) ne valident pas encore l’écoute, le logo, la mise à jour 19 → 20 ou le sélecteur avec pack sur le casque. Le [blocage Defender](docs/security-002.md) empêche la remise en distribution du Manager 1.1.1. Les anciennes releases restent intactes. Aucune autorisation d’ouverture publique.
 
 ## Packs et compatibilité
 

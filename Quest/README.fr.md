@@ -2,28 +2,30 @@
 
 [Accueil](../README.fr.md) · [English](README.md) · [PCVR](../PCVR/README.fr.md)
 
-Jouez en autonomie avec les manettes Touch Plus. Le PC Windows sert à l’installation et aux mises à jour. Vous pouvez ensuite jouer sans câble, sans PCVR et sans SteamVR.
+Jouez avec les Touch Plus, sans SteamVR. Le jeu et l’assistant tiennent dans un seul APK ARM64. Le mode développeur et l’autorisation de débogage USB sont nécessaires si vous installez par ADB.
 
-> Le Manager 1.1.1 est suspendu. Ne le téléchargez pas et ne le lancez pas. La distribution indépendante reste en attente de vérification. [Suivi](../docs/security-002.md)
+## Première installation
 
-Conservez vos sauvegardes. En cas de conflit de signature, arrêtez la procédure. Ne désinstallez pas le jeu pour contourner ce conflit.
+1. Depuis la [release privée](https://github.com/GuyVil1/SheepDogVR/releases/tag/quest-0.0.9-classic.6), téléchargez `SheepDogVR-0.0.9-classic.6-arm64.apk` et comparez son SHA-256 à `SHA256SUMS.txt`. Installez l’APK avec votre outil de chargement habituel. Avec ADB, utilisez `adb install -r SheepDogVR-0.0.9-classic.6-arm64.apk`.
+2. Dans le stockage partagé du casque, créez `Download/SheepDogVR/game/`. Placez-y votre ISO PC PAL compatible **ou** le dossier extrait contenant Levels, References, Musics, Voices et Bonus. Conservez une seule source. Prévoyez au moins 510 Mo libres en plus de la source, davantage pour les packs.
+3. Dans **Sources inconnues**, ouvrez SheepDogVR. Sélectionnez **Download → SheepDogVR** et confirmez **Utiliser ce dossier**. L’assistant lit les données, vérifie les fichiers, les importe dans le stockage privé et lance la VR.
+4. Aux lancements suivants, l’assistant vérifie l’installation et détecte les changements de packs. Le générique et **Jungle** sont intégrés à l’APK. Les niveaux utilisent les musiques originales par défaut. Le pack audio complet reste facultatif.
+
+## Packs et mises à jour
+
+Copiez les packs décompressés sous `Download/SheepDogVR/packs/audio/` ou `packs/textures/`, avec leur identifiant, leur version et leur manifeste. Relancez le jeu. [Préparer la HD sur PC et choisir les packs](../docs/classic-quest.md#packs-communs). Le casque n’effectue aucune génération HD. Aucun installateur Windows Quest n’est requis.
+
+Installez les mises à jour par-dessus la version existante. En cas de conflit de signature, arrêtez la procédure. Désinstaller ou effacer les données peut supprimer la progression.
+
+## État des essais
+
+Le joueur a confirmé une installation vierge sur Quest 3S avec classic.5 et l’ISO seule. Les [essais techniques classic.6](../docs/classic-tests.md) couvrent le chargement des deux WAV embarqués, le fondu et le retour à l’original. L’écoute dans le casque et la synchronisation visuelle restent à confirmer. Quest 3 reste à tester.
 
 <details>
-<summary>Notes de développement et commandes ADB</summary>
+<summary>Repères techniques</summary>
 
-La version `0.0.9-polish.3` (code 17) utilise `org.sheepdogvr.original`, ARM64, Vulkan et OpenXR. Sur le Quest 3S testé, la résolution à 100 % correspond à 1680 × 1760 par œil, avec MSAA 4× et une cible de 72 Hz. Le Quest 3 reste à tester physiquement.
+`org.sheepdogvr.original`, version 0.0.9-classic.6, code 20, certificat de débogage historique, Vulkan et OpenXR. Sur Quest 3S, 100 % correspond à 1680 × 1760 par œil, MSAA 4× et cible de 72 Hz. [Compilation](../docs/build.md).
 
-### ADB
-
-Après [compilation](../docs/build.md), définissez `$game` avec le dossier du jeu PC et `$pack` avec le répertoire privé `06_Pack_HD` conforme au manifeste HD-v0.1. Les transferts manuels utilisent `run-as` sur un APK de développement. Exécutez ces commandes à la racine du dépôt uniquement pour les essais techniques.
-
-~~~powershell
-.\Quest\tools\quest-006\Install-Engine.ps1
-.\Quest\tools\quest-003\Transfer-OriginalData.ps1 -GameDir $game
-.\Quest\tools\quest-008\Transfer-HD.ps1 -PackRoot $pack
-.\Quest\tools\quest-006\Start-Engine.ps1
-.\Quest\tools\quest-006\Get-EngineLogs.ps1
-~~~
 </details>
 
 [Licence](../LICENSE) · [Mentions](../NOTICE.md) · [Crédits](../PCVR/res/credits.txt)

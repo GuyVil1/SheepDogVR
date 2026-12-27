@@ -8,8 +8,9 @@
 - [x] Préparer un APK avec son propre [assistant](docs/classic-quest.md), tester l’import sur un profil vierge isolé et vérifier la mise à jour du Quest 3S.
 - [x] Confirmer l’installation vierge du code 19 avec l’ISO seule.
 - [ ] Confirmer physiquement la présentation musicale autonome du code 20 et le retour aux originaux en jeu.
-- [ ] Revoir les contrôles de diffusion et la documentation publique. Obtenir l’autorisation groupée de publication et de retrait des seuls exécutables du Manager.
-- [ ] Après publication, intégrer et étiqueter la référence stable, puis passer Classic en maintenance corrective.
+- [x] Actualiser les guides et préparer la release privée avec conservation des anciennes releases.
+- [ ] Résoudre SECURITY-001 avant toute reprise du Manager. Aucune ouverture publique autorisée.
+- [ ] Après validation physique du code 20, statuer sur le gel de Classic et le passage en maintenance corrective.
 
 Le Manager est suspendu. SECURITY-001 demeure ouvert. Aucun diagnostic définitif sur le poste, aucune nouvelle analyse demandée.
 
