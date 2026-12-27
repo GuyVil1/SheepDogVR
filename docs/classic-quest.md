@@ -26,7 +26,7 @@ Une installation existante peut continuer à fonctionner avec ses données priv�
 
 Les deux éditions utilisent `packs/<type>/<id>/<version>/pack.json` de schéma 2. Garder la casse des fichiers. Les [modèles](../Tools/Classic/templates) décrivent l’identité, la compatibilité, l’origine, la licence, la taille et le SHA-256 de chaque fichier. Les empreintes protègent l’intégrité des copies sans authentifier leur auteur. Utiliser des sources de confiance.
 
-- **Audio** — 13 WAV remasterisés externes. Le couple générique et Jungle seul est accepté pour le titre. Dans le jeu, choisir la bande-son originale ou remasterisée dans Audio. Le changement en partie reste disponible avec le pack complet.
+- **Audio** — Dès classic.6, l’APK inclut le générique et Jungle pour la présentation. En jeu, la musique originale reste disponible sans pack. Le pack complet de 13 pistes reste facultatif et permet de choisir la bande-son originale ou remasterisée dans Audio, y compris pendant une partie.
 - **Textures** — 289 atlas PNG RGBA ×4. Dans les options graphiques, choisir les textures originales ou HD et relancer le jeu. Aucun calcul Real-ESRGAN dans le casque.
 - **Enhanced** — emplacement réservé. L’édition Classic ne charge aucun code ni rendu Enhanced.
 

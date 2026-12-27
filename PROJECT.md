@@ -4,7 +4,7 @@
 
 ## Distributions indépendantes · 27 décembre 2026
 
-Le joueur a validé sur Quest 3S le PCVR indépendant v1.1.6-rc.9 et Quest classic.4 code 18. Le [journal Classic](docs/classic-tests.md) distingue les retours du joueur des vérifications techniques. L’APK autonome classic.5 code 19 est installé pour l’essai de son assistant. Aucun changement de moteur. La diffusion reste suspendue à la validation et à l’autorisation finale.
+Le joueur a validé sur Quest 3S le PCVR indépendant v1.1.6-rc.9 et Quest classic.4 code 18. Le [journal Classic](docs/classic-tests.md) distingue les retours du joueur des vérifications techniques. L’installation vierge de classic.5 avec l’ISO seule est confirmée sur Quest 3S. L’APK classic.6 rétablit les deux pistes du titre et attend sa validation physique. Aucun changement de moteur. La diffusion reste suspendue à la validation et à l’autorisation finale.
 
 ### Architecture de référence
 
@@ -31,6 +31,6 @@ Ces retours portent sur les étapes précédant l’ajout des deux pistes aux pa
 
 Les moteurs conservent leurs arbres de sources et leurs projets CMake indépendants. Les [outils communs](docs/build.md) gèrent la compilation et les manifestes. Le périmètre Originale et HD reste gelé hors correctifs. Enhanced reste séparé.
 
-Les deux musiques du titre figurent dans les anciens paquets et l’historique privé. Les nouvelles distributions indépendantes les excluent. Les douze autres pistes du pack facultatif restent hors dépôt. La [revue des droits](HANDOVER.md#musique) précède toute ouverture publique.
+Les deux musiques du titre figurent dans les anciens paquets et l’historique privé. L’APK Quest privé classic.6 les inclut aussi. Les douze autres pistes du pack facultatif restent hors dépôt. La [revue des droits](HANDOVER.md#musique) précède toute ouverture publique.
 
 [Contrôles de migration](docs/verification.md) · [Feuille de route](ROADMAP.md) · [Mentions](NOTICE.md)

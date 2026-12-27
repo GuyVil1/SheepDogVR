@@ -4,7 +4,7 @@
 
 ## Prochaine intervention
 
-Le PCVR indépendant rc.9 et le code Quest 18 sont validés physiquement. Attendre le retour sur le [nouvel assistant Quest](docs/classic-quest.md), code 19 installé. Voir le [journal](docs/classic-tests.md). Pour la distribution, retenir le ZIP PCVR validé et un seul APK Quest. L’ancien installateur Windows Quest demeure une référence historique. Ne pas modifier le certificat, les profils ni les versions installées.
+Le PCVR indépendant rc.9 et le code Quest 18 sont validés physiquement. Le testeur confirme l’installation vierge de classic.5 avec ISO seule. Tester le générique et Jungle de classic.6, code 20, sans pack externe. Voir le [journal](docs/classic-tests.md). Pour la distribution, retenir le ZIP PCVR validé et un seul APK Quest. L’ancien installateur Windows Quest demeure une référence historique. Ne pas modifier le certificat, les profils ni les versions installées.
 
 Après validation, préparer les pages joueurs et le bilan de publication, puis demander une autorisation unique avant les opérations GitHub. Conserver les autres ressources des releases. Le Manager reste suspendu et SECURITY-001 ouvert. Aucune analyse Defender supplémentaire à la demande du responsable.
 
@@ -21,7 +21,7 @@ Le tag `manager-v1.1.1` associait PCVR v1.1.6-rc.8 et Quest 0.0.9-polish.3 (code
 
 ## Musique
 
-Ces deux fichiers figurent dans l’historique privé et dans les anciens paquets du Manager. Ils sont facultatifs et externes dans les éditions indépendantes. Voir les [empreintes](Tools/opening.json).
+Ces deux fichiers figurent dans l’historique privé et dans les anciens paquets du Manager. L’APK Quest classic.6 les inclut pour le titre, indépendamment du pack facultatif. Voir les [empreintes](Tools/opening.json).
 
 - `Private/Audio/Opening/Introduction_generique_trailer.wav` — générique synchronisé avec le logo.
 - `Private/Audio/Opening/Jungle_v1_Remastered.wav` — transition du titre et une des treize pistes du pack complet.

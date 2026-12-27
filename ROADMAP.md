@@ -6,7 +6,8 @@
 
 - [x] Consigner les validations physiques PCVR rc.9 et Quest classic.4.
 - [x] Préparer un APK avec son propre [assistant](docs/classic-quest.md), tester l’import sur un profil vierge isolé et vérifier la mise à jour du Quest 3S.
-- [ ] Valider physiquement l’autorisation Android et la transition vers la VR du code 19.
+- [x] Confirmer l’installation vierge du code 19 avec l’ISO seule.
+- [ ] Confirmer physiquement la présentation musicale autonome du code 20 et le retour aux originaux en jeu.
 - [ ] Revoir les contrôles de diffusion et la documentation publique. Obtenir l’autorisation groupée de publication et de retrait des seuls exécutables du Manager.
 - [ ] Après publication, intégrer et étiqueter la référence stable, puis passer Classic en maintenance corrective.
 
@@ -29,7 +30,7 @@ Le Manager est suspendu. SECURITY-001 demeure ouvert. Aucun diagnostic définiti
 ## Avant toute ouverture publique
 
 - [ ] Clarifier les droits des [deux WAV](HANDOVER.md#musique) pour les paquets, les sources et l’historique. La décision appartient au responsable du projet.
-- [ ] Distinguer les éventuels packs audio personnels des distributions Classic sans WAV.
+- [ ] Vérifier les droits des deux WAV embarqués dans le candidat Quest avant publication.
 - [ ] Revoir les contenus historiques accessibles et confirmer le calendrier de diffusion de la bande-annonce. Toute personne disposant du lien peut voir la vidéo non répertoriée.
 
 Le parcours autonome complet et le Quest 3 restent à vérifier séparément.
