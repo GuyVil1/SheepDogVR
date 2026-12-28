@@ -1,3 +1,5 @@
+[Classic v1.2.0 · HubFix et contrôles du 28 décembre](classic-120.md)
+
 # Classic · Journal des candidats indépendants du 27 décembre 2026
 
 [Installation et packs](classic-install.md) · [Inventaire historique](packs.md)

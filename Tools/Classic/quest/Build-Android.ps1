@@ -28,7 +28,7 @@ $env:ANDROID_HOME="$env:LOCALAPPDATA\Android\Sdk"
 $env:ANDROID_USER_HOME="$ToolsRoot\android-user"
 $env:GRADLE_USER_HOME="$ToolsRoot\gradle-home"
 if(!(Test-Path -LiteralPath "$env:ANDROID_USER_HOME\debug.keystore")){throw 'Existing signing key required'}
-$cacheFlags=if($ResolveDependencies){@()}else{@('--offline')}
+$cacheFlags=@(if(!$ResolveDependencies){'--offline'})
 & "$ToolsRoot\gradle-9.3.1\bin\gradle.bat" -p "$dest\app" @cacheFlags --no-daemon --console=plain $task '-PoriginalData=true' '-PquestXR=true' '-Pstereo=true' '-Pgameplay=true' > "$dest\gradle.log"
 if($LASTEXITCODE){throw "Gradle failed in $dest"}
 $output="$dest\app\build\outputs\apk\$variant\SheepDogVR-$variant.apk"
