@@ -1,7 +1,7 @@
 # SheepDogVR Classic · Installation privée
 
-- [Installation PCVR](../PCVR/README.fr.md) avec le ZIP v1.1.7 et son lanceur indépendant. Le Manager reste suspendu.
-- [Installation Quest](classic-quest.md) avec classic.8 code 22 et votre ISO ou dossier PC PAL.
+- [Installation PCVR](../PCVR/README.fr.md) avec le ZIP v1.2.0 et son lanceur indépendant. Le Manager reste suspendu.
+- [Installation Quest](classic-quest.md) avec classic.9 code 23 et votre ISO ou dossier PC PAL.
 - [Mises à jour des deux éditions](classic-updates.md) et solution manuelle pour la livraison privée.
 
 - [English PCVR guide](../PCVR/README.md) · [English Quest guide](../Quest/README.md)

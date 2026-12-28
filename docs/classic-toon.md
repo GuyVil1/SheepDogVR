@@ -1,6 +1,6 @@
-# Classic v1.1.7 · Candidat pour les captures
+# Classic v1.2.0 · Caméra Toon et reflet du hub
 
-PCVR Windows x64 v1.1.7 et Quest 3 / 3S ARM64 0.0.9-classic.8, code 22. Départ sur v1.1.6 (`e4fd998`), Quest classic.7 code 21. Le retour physique de validation concerne uniquement la caméra PCVR d’ENHANCED-018 (`3924576`). Cette candidate exige encore un essai en casque, en particulier sur Quest autonome.
+PCVR Windows x64 v1.2.0 et Quest 3 / 3S ARM64 1.2.0-classic.9, code 23. Le joueur a validé sur PCVR le correctif HubFix avec -CameraOnly, y compris le sol, la position et le reflet. La caméra ignore les poses inversées de Ralph. Le rendu conserve le sol existant. Les binaires finaux restent à essayer en casque.
 
 ## Essai
 
@@ -19,4 +19,4 @@ Both renderers keep head triangles until the final pass. Only the first-person e
 
 Use Tools/Classic/Build-Native.ps1 for each edition before packaging. The independent PCVR launcher is built with Tools/Classic/Build.ps1 -Edition PCVR. For Android use Tools/Classic/quest/Build-Android.ps1 -GameDir with the verified PAL directory. The optional -ResolveDependencies switch permits Gradle to populate an empty cache. -CameraCheck builds a private QA variant. Only use Tools/Classic/Test-CaptureQuest.ps1 on that variant with isolated original files. Test-Capture.ps1 checks the PC runtime. All smoke tests use disposable profiles.
 
-The two original project WAVs remain byte-identical under Audio/Opening. Their reference hashes are in Tools/opening.json. No other remixes or game files are supplied. Keep the candidate private pending review of the distribution rights.
+The two original project WAVs remain byte-identical under Audio/Opening. Their reference hashes are in Tools/opening.json. No other remixes or game files are supplied. The project owner authorized inclusion of these two opening WAVs in the builds.

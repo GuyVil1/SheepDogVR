@@ -6,7 +6,7 @@ Jouez avec les Touch Plus, sans SteamVR. Le jeu et l’assistant tiennent dans u
 
 ## Première installation
 
-1. Depuis la [release privée](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.1.6), téléchargez `SheepDogVR-0.0.9-classic.7-code21-arm64.apk` et comparez son SHA-256 à `SHA256SUMS.txt`. Installez l’APK avec votre outil de chargement habituel. Avec ADB, utilisez `adb install -r SheepDogVR-0.0.9-classic.7-code21-arm64.apk`.
+1. Depuis la [release privée](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.2.0), téléchargez `SheepDogVR-1.2.0-classic.9-code23-arm64.apk` et comparez son SHA-256 à `SHA256SUMS.txt`. Installez l’APK avec votre outil de chargement habituel. Avec ADB, utilisez `adb install -r SheepDogVR-1.2.0-classic.9-code23-arm64.apk`.
 2. Dans le stockage partagé du casque, créez `Download/SheepDogVR/game/`. Placez-y votre ISO PC PAL compatible **ou** le dossier extrait contenant Levels, References, Musics, Voices et Bonus. Conservez une seule source. Prévoyez au moins 510 Mo libres en plus de la source, davantage pour les packs.
 3. Dans **Sources inconnues**, ouvrez SheepDogVR. Sélectionnez **Download → SheepDogVR** et confirmez **Utiliser ce dossier**. L’assistant lit les données, vérifie les fichiers, les importe dans le stockage privé et lance la VR.
 4. Aux lancements suivants, l’assistant vérifie l’installation et détecte les changements de packs. Le générique et **Jungle** sont intégrés à l’APK. Les niveaux utilisent les musiques originales par défaut. Le pack audio complet reste facultatif.
@@ -26,7 +26,7 @@ Le joueur a confirmé une installation vierge sur Quest 3S avec classic.5 et l�
 <details>
 <summary>Repères techniques</summary>
 
-`org.sheepdogvr.original`, version 0.0.9-classic.7, code 21, certificat de débogage historique, Vulkan et OpenXR. Sur Quest 3S, 100 % correspond à 1680 × 1760 par œil, MSAA 4× et cible de 72 Hz. [Compilation](../docs/build.md).
+`org.sheepdogvr.original`, version 1.2.0-classic.9, code 23, certificat de débogage historique, Vulkan et OpenXR. Sur Quest 3S, 100 % correspond à 1680 × 1760 par œil, MSAA 4× et cible de 72 Hz. [Compilation](../docs/build.md).
 
 </details>
 

@@ -1518,7 +1518,7 @@ int VR_OptionsMenu_SelfTest(const char *mode)
             // Capture the real actor and then the manager's mirror pass, in
             // the order that originally put the eyes below the studio deck.
             const char *limit=getenv("SDW_TEST_HUB_FLOOR");
-            int steps=limit ? atoi(limit) : 0;
+            const int steps=limit ? int(atof(limit)) : 0;
             if(steps<0 || steps>20)return false;
             if(steps){
                 auto dt=g_dt;

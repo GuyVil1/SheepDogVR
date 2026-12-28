@@ -9,14 +9,16 @@ Incarnez Ralph dans **Une faim de loup** et déjouez la surveillance de Sam en r
   <a href="https://www.youtube.com/watch?v=iU4sEYVu5CE">▶ Voir la bande-annonce sur YouTube</a>
 </p>
 
-## [Téléchargements privés](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.1.6)
+[Caméra Toon](docs/classic-toon.md) par défaut pour les nouveaux profils. Le mode Classique reste disponible dans Confort VR. La caméra reste sur Ralph devant le miroir du hub.
+
+## [Téléchargements privés](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.2.0)
 
 Connectez-vous avec un compte GitHub autorisé. Vous devez posséder la version PC PAL d’*Une faim de loup*.
 
 | Pour jouer | Fichier à choisir |
 |---|---|
-| [Quest 3 / 3S en autonomie](Quest/README.fr.md) | **APK classic.7 · code 21**. L’assistant du casque importe votre ISO ou votre dossier extrait. |
-| [PCVR via SteamVR](PCVR/README.fr.md) | **ZIP Classic PCVR v1.1.6**. Sous Windows, le lanceur dédié gère les fichiers du jeu et le démarrage en VR. |
+| [Quest 3 / 3S en autonomie](Quest/README.fr.md) | **APK classic.9 · code 23**. L’assistant du casque importe votre ISO ou votre dossier extrait. |
+| [PCVR via SteamVR](PCVR/README.fr.md) | **ZIP Classic PCVR v1.2.0**. Sous Windows, le lanceur dédié gère les fichiers du jeu et le démarrage en VR. |
 
 Le [Manager Windows 1.1.1](Manager/README.fr.md) est suspendu après une alerte Defender. Ne l’exécutez pas. Le lanceur PCVR et l’assistant Quest fonctionnent indépendamment.
 

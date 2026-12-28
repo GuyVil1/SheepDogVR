@@ -6,16 +6,16 @@ Pour jouer en PCVR, le PC exécute le jeu. Il vous faut Windows 64 bits, un GPU 
 
 ## Installer et lancer
 
-Le [Manager 1.1.1](../Manager/README.fr.md) reste suspendu. Pour cette livraison privée, utilisez le lanceur indépendant de PCVR v1.1.6.
+Le [Manager 1.1.1](../Manager/README.fr.md) reste suspendu. Pour cette livraison privée, utilisez le lanceur indépendant de PCVR v1.2.0.
 
-1. Connectez-vous à GitHub et récupérez `SheepDogVR-Windows-x64.zip` et `SHA256SUMS.txt` dans la [release Classic](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.1.6). Comparez le SHA-256, puis extrayez le ZIP complet dans un nouveau dossier accessible en écriture. Si Windows le bloque, arrêtez la procédure.
+1. Connectez-vous à GitHub et récupérez `SheepDogVR-Windows-x64.zip` et `SHA256SUMS.txt` dans la [release Classic](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.2.0). Comparez le SHA-256, puis extrayez le ZIP complet dans un nouveau dossier accessible en écriture. Si Windows le bloque, arrêtez la procédure.
 2. Ouvrez PowerShell dans ce dossier et lancez `.\Install-PCVR.ps1 -Launch`. Le script installe dans `%LOCALAPPDATA%\SheepDogVR\Classic` et affiche le chemin du lanceur `SheepDogVR.exe`. Pour choisir un autre emplacement, ajoutez `-Destination 'D:\Jeux VR'`.
 3. Démarrez SteamVR et choisissez-le comme environnement OpenXR actif. Dans **Jouer → Choisir le dossier…**, sélectionnez le dossier PC PAL contenant Levels, References, Musics, Voices et Bonus. Conservez ce dossier.
 4. Choisissez **Originales** pour jouer immédiatement ou **Anime ×4 → Préparer le pack…** puis **Upscalées**. Cliquez sur **Lancer en VR**. Rouvrez ensuite le lanceur installé pour jouer.
 
 La génération HD utilise le GPU Vulkan du PC. Le kit inclut le générique et Jungle. Les packs personnels se placent dans **Packs locaux**. La sélection musicale en jeu demande le pack complet. Les parties du lanceur indépendant restent sous `%LOCALAPPDATA%\SheepDogVR\windows-test\save-data`. Conservez toute installation antérieure et son profil. Ne supposez pas une migration des sauvegardes d’un autre lanceur.
 
-**Mises à jour** · Pour passer de RC9 à v1.1.6, installez le nouveau ZIP à côté de l’ancien comme indiqué ci-dessus. Gardez le même profil. Pour les prochaines versions publiques, ouvrez **Mises à jour → Vérifier les mises à jour**. [Vérifications et retour arrière](../docs/classic-updates.md).
+**Mises à jour** · Pour passer de RC9 à v1.2.0, installez le nouveau ZIP à côté de l’ancien comme indiqué ci-dessus. Gardez le même profil. Pour les prochaines versions publiques, ouvrez **Mises à jour → Vérifier les mises à jour**. [Vérifications et retour arrière](../docs/classic-updates.md).
 
 Le tutoriel VR saute deux exercices de caméra puis vous amène au plateau. Dans les options, vous pouvez fixer la télévision dans l’espace ou lui faire suivre les mouvements de votre tête.
 

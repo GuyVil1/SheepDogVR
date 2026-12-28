@@ -4,7 +4,7 @@
 
 ## Pendant la phase privée
 
-Téléchargez la [release v1.1.6](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.1.6) depuis votre compte GitHub autorisé. Comparez le SHA-256 du fichier à `SHA256SUMS.txt` avec `Get-FileHash -Algorithm SHA256`. Installez le kit Windows dans un dossier distinct ou l’APK signé sur place. Conservez votre ancien dossier, vos sauvegardes et les sources des packs. Aucun jeton dans le jeu. Une erreur 404 peut simplement indiquer un dépôt privé. La connexion du navigateur ne se transmet pas au jeu.
+Téléchargez la [release v1.2.0](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.2.0) depuis votre compte GitHub autorisé. Comparez le SHA-256 du fichier à `SHA256SUMS.txt` avec `Get-FileHash -Algorithm SHA256`. Installez le kit Windows dans un dossier distinct ou l’APK signé sur place. Conservez votre ancien dossier, vos sauvegardes et les sources des packs. Aucun jeton dans le jeu. Une erreur 404 peut simplement indiquer un dépôt privé. La connexion du navigateur ne se transmet pas au jeu.
 
 ## Depuis chaque édition quand les téléchargements seront publics
 

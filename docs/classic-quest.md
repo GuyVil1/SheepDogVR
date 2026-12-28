@@ -2,7 +2,7 @@
 
 L’édition Quest se compose d’un seul APK ARM64. Le casque installe et vérifie les ressources grâce à son propre assistant. Aucune installation de PCVR, de SteamVR ou du Manager n’est nécessaire. L’installation de l’APK hors boutique nécessite une méthode de chargement autorisée par le casque. La HD est une préparation facultative effectuée exclusivement sur PC.
 
-[Téléchargement et installation de classic.7](../Quest/README.fr.md) · [Mises à jour sur place](classic-updates.md)
+[Téléchargement et installation de classic.9](../Quest/README.fr.md) · [Mises à jour sur place](classic-updates.md)
 
 ## Premier lancement
 
@@ -45,4 +45,4 @@ if ($LASTEXITCODE) { throw 'Échec de préparation HD' }
 (Get-Content -Raw -LiteralPath $report | ConvertFrom-Json).textures
 ```
 
-Copier `packs/textures/local-anime` sous `Download/SheepDogVR/packs/textures/`. Aucun fichier original ou dérivé, pack privé ou musique remasterisée ne doit être publié sans autorisation. Les droits des WAV des anciennes versions privées doivent encore être clarifiés.
+Copier `packs/textures/local-anime` sous `Download/SheepDogVR/packs/textures/`. Aucun fichier original ou dérivé, pack privé ou musique remasterisée ne doit être publié sans autorisation. Le responsable du projet a confirmé l’autorisation des deux WAV de présentation dans les builds.

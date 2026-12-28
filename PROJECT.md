@@ -2,9 +2,11 @@
 
 [Présentation FR](README.fr.md) · [English](README.md) · [Décision de distribution](docs/security-002.md) · [Passation](HANDOVER.md)
 
-## Distributions indépendantes · 27 décembre 2026
+## Distributions indépendantes · 28 décembre 2026
 
-La [livraison privée Classic](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.1.6) regroupe PCVR v1.1.6 et Quest classic.7 (code 21). Les [mises à jour](docs/classic-updates.md) se demandent depuis chaque édition. Pendant la phase privée, les téléchargements nécessitent un compte GitHub autorisé et une installation manuelle. Les validations physiques PCVR RC9, Quest code 18 et installation vierge classic.5 avec ISO sont antérieures à ces versions. Voir le [journal](docs/classic-tests.md).
+La [livraison privée Classic](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.2.0) regroupe PCVR v1.2.0 et Quest classic.9 (code 23). Les [mises à jour](docs/classic-updates.md) se demandent depuis chaque édition. Pendant la phase privée, les téléchargements nécessitent un compte GitHub autorisé et une installation manuelle. Les validations physiques PCVR RC9, Quest code 18 et installation vierge classic.5 avec ISO sont antérieures à ces versions. Voir le [journal](docs/classic-tests.md).
+
+Le joueur confirme sur PCVR que HubFix en mode caméra seule rétablit le sol et le reflet. [Toon](docs/classic-toon.md) est le défaut des nouveaux profils. Le test physique du portage Quest reste à faire.
 
 ### Architecture de référence
 
@@ -31,6 +33,6 @@ Ces retours portent sur les étapes précédant l’ajout des deux pistes aux pa
 
 Les moteurs conservent leurs arbres de sources et leurs projets CMake indépendants. Les [outils communs](docs/build.md) gèrent la compilation et les manifestes. Le périmètre Originale et HD reste gelé hors correctifs. Enhanced reste séparé.
 
-Les deux musiques du titre figurent dans les anciens paquets et l’historique privé. Les deux paquets privés v1.1.6 les incluent aussi. Les douze autres pistes du pack facultatif restent hors dépôt. La [revue des droits](HANDOVER.md#musique) précède toute ouverture publique.
+Les deux musiques du titre figurent dans les anciens paquets et l’historique privé. Les deux paquets privés v1.2.0 les incluent aussi. Les douze autres pistes du pack facultatif restent hors dépôt. Le responsable a confirmé leur [inclusion dans les builds](HANDOVER.md#musique).
 
 [Contrôles de migration](docs/verification.md) · [Feuille de route](ROADMAP.md) · [Mentions](NOTICE.md)

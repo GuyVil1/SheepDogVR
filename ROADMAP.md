@@ -2,13 +2,14 @@
 
 [État du projet](PROJECT.md) · [Passation](HANDOVER.md) · [SECURITY-002](docs/security-002.md)
 
-## Priorités du 27 décembre 2026
+## Priorités du 28 décembre 2026
 
 - [x] Consigner les validations physiques PCVR rc.9 et Quest classic.4.
 - [x] Préparer un APK avec son propre [assistant](docs/classic-quest.md), tester l’import sur un profil vierge isolé et vérifier la mise à jour du Quest 3S.
 - [x] Confirmer l’installation vierge du code 19 avec l’ISO seule.
 - [x] Intégrer la recherche de [mises à jour](docs/classic-updates.md) dans PCVR v1.1.6 et Quest classic.7.
-- [ ] Vérifier physiquement les deux versions, dont le titre, le lancement VR, les sauvegardes et les confirmations du système Quest.
+- [x] Porter le correctif caméra seule validé en PCVR sur les deux éditions de Classic v1.2.0.
+- [ ] Vérifier physiquement les deux versions finales, dont le titre, le lancement VR, les sauvegardes et les confirmations du système Quest.
 - [ ] À l’ouverture autorisée, vérifier le catalogue anonyme et le téléchargement réel depuis chaque édition avec une version ultérieure.
 - [x] Actualiser les guides et préparer la release privée avec conservation des anciennes releases.
 - [ ] Résoudre SECURITY-001 avant toute reprise du Manager. Aucune ouverture publique autorisée.
@@ -32,8 +33,8 @@ Le Manager est suspendu. SECURITY-001 demeure ouvert. Aucun diagnostic définiti
 
 ## Avant toute ouverture publique
 
-- [ ] Clarifier les droits des [deux WAV](HANDOVER.md#musique) pour les paquets, les sources et l’historique. La décision appartient au responsable du projet.
-- [ ] Vérifier les droits des deux WAV embarqués dans le candidat Quest avant publication.
+- [x] Autorisation des [deux WAV](HANDOVER.md#musique) pour les builds confirmée par le responsable du projet.
+- [ ] Revoir séparément les sources et l’historique avant tout changement de visibilité.
 - [ ] Revoir les contenus historiques accessibles et confirmer le calendrier de diffusion de la bande-annonce. Toute personne disposant du lien peut voir la vidéo non répertoriée.
 
 Le parcours autonome complet et le Quest 3 restent à vérifier séparément.

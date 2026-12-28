@@ -9,14 +9,16 @@ Step into Ralph’s shoes and sneak past Sam in **Sheep, Dog ’n’ Wolf** (als
   <a href="https://www.youtube.com/watch?v=iU4sEYVu5CE">▶ Watch the trailer on YouTube</a>
 </p>
 
-## [Private downloads](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.1.6)
+[Toon camera](docs/classic-toon.md) is the default for new profiles. Classic remains available in VR comfort settings. The camera stays anchored to Ralph when the hub renders his reflection.
+
+## [Private downloads](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.2.0)
 
 Sign in with an authorized GitHub account. You need your own PAL PC copy of *Sheep, Dog ’n’ Wolf*.
 
 | Where to play | What to download |
 |---|---|
-| [Standalone Quest 3 / 3S](Quest/README.md) | **Classic.7 APK · code 21**. The headset wizard imports your ISO or extracted game folder. |
-| [PCVR over SteamVR](PCVR/README.md) | **Classic PCVR v1.1.6 ZIP**. The dedicated Windows launcher manages your game files and starts VR. |
+| [Standalone Quest 3 / 3S](Quest/README.md) | **Classic.9 APK · code 23**. The headset wizard imports your ISO or extracted game folder. |
+| [PCVR over SteamVR](PCVR/README.md) | **Classic PCVR v1.2.0 ZIP**. The dedicated Windows launcher manages your game files and starts VR. |
 
 [Windows Manager 1.1.1](Manager/README.md) is suspended following a Defender alert. Do not run it. The PCVR launcher and Quest wizard work independently.
 
