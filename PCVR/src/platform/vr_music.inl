@@ -322,7 +322,7 @@ bool Music_Test()
 // Runs through the real level music buffer and SDL callback with a dummy device.
 bool Music_LiveTest()
 {
-    if (!s_stream || !started || !complete) return false;
+    if (!s_stream || !started || !assets[Intro].frames || !assets[Jungle].frames) return false;
     const bool skip=SDL_getenv("SDW_VR_TEST_SKIP")!=nullptr;
     Uint64 deadline=SDL_GetTicks()+14000;
     while (Music_TitleSeconds()<(skip?.25:8.970) && SDL_GetTicks()<deadline) SDL_Delay(2);
@@ -335,12 +335,14 @@ bool Music_LiveTest()
     SDL_Delay(950);
     SDL_LockAudioStream(s_stream);
     bool ok=bus.to==Jungle && !bus.remaining && bus.tracks[Jungle].pos>0;
+    const auto junglePosition=bus.tracks[Jungle].pos;
     SDL_UnlockAudioStream(s_stream);
     Music_Update(108,true,true);
     if (!ok || Music_TitleSeconds()>=0) return false;
     Music_Update(108,false,false);
     SDL_LockAudioStream(s_stream);
-    ok=bus.to==(Music_Forced()==1?Jungle:Original);
+    ok=bus.to==(complete && Music_Forced()==1?Jungle:Original);
+    SDL_Log("Classic opening test Jungle frames=%llu original=%d", (unsigned long long)junglePosition, bus.to==Original);
     SDL_UnlockAudioStream(s_stream);
     return ok;
 }

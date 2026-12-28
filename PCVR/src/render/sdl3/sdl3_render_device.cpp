@@ -1,3 +1,4 @@
+#include "../../objects/vr_neck.h"
 /* The SDL3 GPU backend of the renderer interface (src/render/render_device.h): Vulkan, Direct3D 12, or Metal,
  * through SDL_GPU, drawing into the game's own window.
  *
@@ -938,7 +939,7 @@ private:
     void PrepareVrRig(float *rigView);
     void PrepareNativeWorldRig(float *rigView);
     void PrepareNativeGameplayRig(float *rigView);
-    void PrepareNativeFirstPersonRig(float *rigView, bool allowWalkBob);
+    void PrepareNativeFirstPersonRig(float *rigView, bool allowWalkBob, bool allowToon);
     int ResetNativeWorld();
     int MirrorVrEye(SDL_GPUCommandBuffer *cmd, SDL_GPUTexture *source, u32 sourceWidth, u32 sourceHeight);
     int DrawVrBlackEye(SDL_GPUCommandBuffer *cmd, SDL_GPUTexture *colorTexture, SDL_GPUTexture *depthTexture);
@@ -948,9 +949,9 @@ private:
     int InitNativeWorldMaterials();
     int PrepareNativeDynamicGeometry();
     bool DrawNativeDynamic(SDL_GPUCommandBuffer *cmd, SDL_GPURenderPass *pass, const float *view,
-                           const float *projection, bool deferTranslucent = false);
+                           const float *projection, bool hideHead, bool deferTranslucent = false);
     int DrawNativeWorld(SDL_GPUCommandBuffer *cmd, const float *view, const float *projection,
-                        SDL_GPUTexture *colorTexture, SDL_GPUTexture *depthTexture, u32 targetWidth, u32 targetHeight);
+                        SDL_GPUTexture *colorTexture, SDL_GPUTexture *depthTexture, u32 targetWidth, u32 targetHeight, bool firstPersonEye = false);
     int InitVr3dPipeline();
     int EnsureVrSkyGradientResources();
     void ReleaseVrSkyGradientResources();
@@ -4065,7 +4066,6 @@ int Sdl3RenderDevice::PrepareNativeDynamicGeometry()
         nativeDynamicVertexCapacity = next;
     }
     nativeDynamicVertexCount = nativeDynamicBatchCount = 0;
-    unsigned skippedHeadTriangles = 0;
     unsigned elasticTriangles = 0;
     unsigned elasticState = 0;
     float elasticNativeMin[3] = {3.402823466e+38f, 3.402823466e+38f, 3.402823466e+38f};
@@ -4092,13 +4092,6 @@ int Sdl3RenderDevice::PrepareNativeDynamicGeometry()
                     if (native[axis] > elasticNativeMax[axis]) elasticNativeMax[axis] = native[axis];
                 }
             }
-        }
-        if (VR_IsFirstPersonActive() &&
-            SDL_getenv("SDW_VR_FIRSTPERSON_HIDE_HEAD") &&
-            SDL_getenv("SDW_VR_FIRSTPERSON_HIDE_HEAD")[0] == '1' &&
-            (src->flags & VR_TRIANGLE_FIRSTPERSON_RALPH_HEAD)) {
-            skippedHeadTriangles++;
-            continue;
         }
         const int rigidSolid = (src->flags & VR_TRIANGLE_RIGID) &&
                                SDL_getenv("SDW_VR_RIGID_SOLID") &&
@@ -4129,7 +4122,7 @@ int Sdl3RenderDevice::PrepareNativeDynamicGeometry()
              VR_TRIANGLE_CULLED_CUTOUT | VR_TRIANGLE_WORLD_ADD | VR_TRIANGLE_WORLD_CULLED_ADD |
              VR_TRIANGLE_WORLD_SORTED_ALPHA | VR_TRIANGLE_CAMPAIGN_SORTED | VR_TRIANGLE_MINE_RING |
              VR_TRIANGLE_SNOW_FOOTPRINT | VR_TRIANGLE_PERFUME_SMOKE | VR_TRIANGLE_ELASTIC_BAND |
-             VR_TRIANGLE_HUB_SHEEP_COUNTER);
+             VR_TRIANGLE_HUB_SHEEP_COUNTER | VR_TRIANGLE_FIRSTPERSON_RALPH_HEAD);
         if (!nativeDynamicBatchCount || nativeDynamicBatches[nativeDynamicBatchCount - 1].texturePage != page ||
             nativeDynamicBatches[nativeDynamicBatchCount - 1].batchFlags != batchFlags) {
             if (nativeDynamicBatchCount == nativeDynamicBatchCapacity) {
@@ -4155,8 +4148,8 @@ int Sdl3RenderDevice::PrepareNativeDynamicGeometry()
         nativeDynamicBatches[nativeDynamicBatchCount - 1].vertexCount += 3;
     }
     if (dynamicTrace && (traceSlot % 60) == 2)
-        SDL_Log("SheepDogVR Ralph head filter: skippedForGPU=%u keptDynamicTriangles=%u",
-                skippedHeadTriangles, nativeDynamicFrameTriangles - skippedHeadTriangles);
+        SDL_Log("SheepDogVR Ralph head filter: tagged=%u otherDynamicTriangles=%u",
+                headTriangles, nativeDynamicFrameTriangles - headTriangles);
     if (rigidTrace && (traceSlot % 60) == 3) {
         for (unsigned source = 1; source < 64; source++) {
             if (!rockNativeCounts[source])
@@ -4255,7 +4248,7 @@ int Sdl3RenderDevice::PrepareNativeDynamicGeometry()
 }
 
 bool Sdl3RenderDevice::DrawNativeDynamic(SDL_GPUCommandBuffer *cmd, SDL_GPURenderPass *pass,
-                                        const float *view, const float *projection, bool deferTranslucent)
+                                        const float *view, const float *projection, bool hideHead, bool deferTranslucent)
 {
     if (!nativeDynamicVertexBuffer || !nativeDynamicVertexCount || !vr3dPipeline)
         return false;
@@ -4266,6 +4259,8 @@ bool Sdl3RenderDevice::DrawNativeDynamic(SDL_GPUCommandBuffer *cmd, SDL_GPURende
     SDL_PushGPUVertexUniformData(cmd, 0, mvp, sizeof(mvp));
     bool hasTranslucent = false;
     for (u32 batch = 0; batch < nativeDynamicBatchCount; batch++) {
+        if (hideHead && (nativeDynamicBatches[batch].batchFlags & VR_TRIANGLE_FIRSTPERSON_RALPH_HEAD))
+            continue;
         if (deferTranslucent &&
             (nativeDynamicBatches[batch].batchFlags & (VR_TRIANGLE_WORLD_ADD | VR_TRIANGLE_WORLD_SORTED_ALPHA))) {
             hasTranslucent = true;
@@ -4369,8 +4364,10 @@ bool Sdl3RenderDevice::DrawNativeDynamic(SDL_GPUCommandBuffer *cmd, SDL_GPURende
 
 int Sdl3RenderDevice::DrawNativeWorld(SDL_GPUCommandBuffer *cmd, const float *view, const float *projection,
                                       SDL_GPUTexture *colorTexture, SDL_GPUTexture *depthTexture,
-                                      u32 targetWidth, u32 targetHeight)
+                                      u32 targetWidth, u32 targetHeight, bool firstPersonEye)
 {
+    const char *mask=SDL_getenv("SDW_VR_FIRSTPERSON_HIDE_HEAD");
+    const bool hideHead=firstPersonEye && mask && mask[0]=='1';
     SDL_GPUColorTargetInfo color;
     SDL_GPUDepthStencilTargetInfo depthTarget;
     SDL_GPURenderPass *pass;
@@ -4489,7 +4486,7 @@ int Sdl3RenderDevice::DrawNativeWorld(SDL_GPUCommandBuffer *cmd, const float *vi
         }
         if (referenceCubeEnabled)
             DrawReferenceCube(cmd, pass);
-        const bool dynamicTranslucent = DrawNativeDynamic(cmd, pass, view, projection, true);
+        const bool dynamicTranslucent = DrawNativeDynamic(cmd, pass, view, projection, hideHead, true);
         if (firstTranslucent < nativeWorldBatchCount || dynamicTranslucent) {
             // These strips must blend over the depth-tested scene, including
             // opaque dynamic objects, without adding their quad depth to it.
@@ -4506,6 +4503,8 @@ int Sdl3RenderDevice::DrawNativeWorld(SDL_GPUCommandBuffer *cmd, const float *vi
                 SDL_BindGPUVertexBuffers(pass, 0, dynamic ? &dynamicBinding : &materialBinding, 1);
                 for (u32 batch = start; batch < count; ++batch) {
                     const auto &entry = batches[batch];
+                    if (dynamic && hideHead && (entry.batchFlags & VR_TRIANGLE_FIRSTPERSON_RALPH_HEAD))
+                        continue;
                     if (entry.batchFlags & (VR_TRIANGLE_WORLD_SORTED_ALPHA | VR_TRIANGLE_CAMPAIGN_SORTED)) {
                         for (u32 first = entry.firstVertex; first < entry.firstVertex + entry.vertexCount; first += 3) {
                             const auto *v = vertices + first;
@@ -4563,7 +4562,7 @@ int Sdl3RenderDevice::DrawNativeWorld(SDL_GPUCommandBuffer *cmd, const float *vi
         SDL_PushGPUVertexUniformData(cmd, 0, mvp, sizeof(mvp));
         SDL_DrawGPUIndexedPrimitives(pass, nativeWorldIndexCount, 1, 0, 0, 0);
     }
-    DrawNativeDynamic(cmd, pass, view, projection);
+    DrawNativeDynamic(cmd, pass, view, projection, hideHead);
     if (referenceCubeEnabled)
         DrawReferenceCube(cmd, pass);
     SDL_EndGPURenderPass(pass);
@@ -6595,7 +6594,7 @@ void Sdl3RenderDevice::PrepareNativeGameplayRig(float *rigView)
     }
 }
 
-void Sdl3RenderDevice::PrepareNativeFirstPersonRig(float *rigView, bool allowWalkBob)
+void Sdl3RenderDevice::PrepareNativeFirstPersonRig(float *rigView, bool allowWalkBob, bool allowToon)
 {
     const float pi = 3.1415926535f;
     const float units = Sdl3_VrSetting("SDW_VR_WORLD_UNITS_PER_METER", 256.0f);
@@ -6627,12 +6626,22 @@ void Sdl3RenderDevice::PrepareNativeFirstPersonRig(float *rigView, bool allowWal
         nativeGameplayY = -(wolf[1] + eyeOffset[1] - nativeWorldOrigin[1]);
         nativeGameplayZ = -(wolf[2] + eyeOffset[2] - nativeWorldOrigin[2]);
     }
+    // Use one translation for the pair. Keep the existing per-eye OpenXR poses.
+    const auto &neck=VrNeck();
+    const bool toon=allowToon && wolfValid && !wheelScene && Options_ToonCamera() &&
+        neck.valid && neck.scene==VR_NativeFpsGetScene() &&
+        SDL_fabsf(neck.xyz[0])<1e6f && SDL_fabsf(neck.xyz[1])<1e6f && SDL_fabsf(neck.xyz[2])<1e6f;
+    if (toon) {
+        nativeGameplayX=neck.xyz[0]-nativeWorldOrigin[0];
+        nativeGameplayY=-(neck.xyz[1]-nativeWorldOrigin[1])+neck.lift;
+        nativeGameplayZ=-(neck.xyz[2]-nativeWorldOrigin[2]);
+    }
     s_nativeGameplayYawForInput = nativeFpsYaw;
     float walkOffset = 0.0f;
     const char *walkBob = SDL_getenv("SDW_VR_WALK_BOB");
     const VrPlayerOptions *preferences = Options_VrMenuEnabled() ? Options_VrPreferences() : nullptr;
     const bool walkBobEnabled = preferences ? preferences->walkBob != 0 : walkBob && SDL_strcmp(walkBob, "1") == 0;
-    if (allowWalkBob && wolfValid && walkBobEnabled) {
+    if (!toon && allowWalkBob && wolfValid && walkBobEnabled) {
         const float meters = preferences ? preferences->walkBobMm / 1000.0f :
                              Sdl3_VrSetting("SDW_VR_WALK_BOB_METERS", 0.008f);
         if (meters > 0.0f) {
@@ -6770,8 +6779,11 @@ static constexpr int cannonPanelTest = -1;
 bool Sdl3RenderDevice::TestVrGameplayGpu(const float *perfumeCenter, int panelTest, u32 *eyeHashes)
 {
     const bool titleTest = SDL_getenv("SDW_VR_TITLE_CAPTURE") && !SDL_strcmp(SDL_getenv("SDW_VR_TITLE_CAPTURE"), "1");
-    const u32 eyeWidth = titleTest ? 1280 : panelTest ? 512 : 2900;
-    const u32 eyeHeight = titleTest ? 1280 : panelTest ? 512 : 3104;
+    const char *testName=SDL_getenv("SDW_VR_OPTIONS_SELF_TEST");
+    const bool cameraTest=testName && (!SDL_strcmp(testName,"toon-hub") || !SDL_strcmp(testName,"toon-level") ||
+        !SDL_strcmp(testName,"classic-hub") || !SDL_strcmp(testName,"classic-level"));
+    const u32 eyeWidth = cameraTest ? 720 : titleTest ? 1280 : panelTest ? 512 : 2900;
+    const u32 eyeHeight = cameraTest ? 768 : titleTest ? 1280 : panelTest ? 512 : 3104;
     constexpr u32 mirrorSize = 32;
     const SDL_GPUTextureFormat desktopFormat = SDL_GetGPUSwapchainTextureFormat(gpu, window);
     const bool bgra = desktopFormat == SDL_GPU_TEXTUREFORMAT_B8G8R8A8_UNORM ||
@@ -6794,7 +6806,7 @@ bool Sdl3RenderDevice::TestVrGameplayGpu(const float *perfumeCenter, int panelTe
     info.usage = SDL_GPU_TEXTUREUSAGE_COLOR_TARGET;
     SDL_GPUTexture *mirror = panelTest ? nullptr : SDL_CreateGPUTexture(gpu, &info);
     const SDL_GPUTransferBufferCreateInfo readbackInfo = {
-        SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD, (panelTest || titleTest) ? eyeWidth * eyeHeight * 4 : 4096u, 0};
+        SDL_GPU_TRANSFERBUFFERUSAGE_DOWNLOAD, (panelTest || titleTest || cameraTest) ? eyeWidth * eyeHeight * 4 : 4096u, 0};
     SDL_GPUTransferBuffer *readback = SDL_CreateGPUTransferBuffer(gpu, &readbackInfo);
     if (!panelTest)
         vrDesktopMirrorPipeline = CreateVrCompositionPipeline(desktopFormat);
@@ -6937,8 +6949,54 @@ bool Sdl3RenderDevice::TestVrGameplayGpu(const float *perfumeCenter, int panelTe
                 return false;
         }
         float view[16];
-        PrepareNativeFirstPersonRig(view, false);
+        PrepareNativeFirstPersonRig(view, false, cameraTest);
         const float projection[16] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1.00001f, -1, 0, 0, -0.05f, 0};
+        if (cameraTest) {
+            if (!VrNeck().valid || !PrepareNativeDynamicGeometry()) return SDL_SetError("Missing Ralph pose");
+            const bool wantToon=testName[0]=='t';
+            float wolf[3],rest[3],low,high;
+            if (Options_ToonCamera()!=wantToon || !VR_GetWolfPosition(wolf) ||
+                !VR_GetWolfEyeOffset(rest,&low,&high)) return SDL_SetError("Camera settings");
+            const auto &neck=VrNeck();
+            float actual[]={nativeGameplayX+nativeWorldOrigin[0],nativeWorldOrigin[1]-nativeGameplayY,
+                            nativeWorldOrigin[2]-nativeGameplayZ};
+            for (int k=0;k<3;++k) {
+                float expected=wantToon ? neck.xyz[k]-(k==1?neck.lift:0.f) : wolf[k]+rest[k];
+                if (!(SDL_fabsf(actual[k]-expected)<.01f)) return SDL_SetError("Camera anchor");
+            }
+            SDL_Log("Classic Toon anchor mode=%d xyz=%.3f %.3f %.3f",wantToon,actual[0],actual[1],actual[2]);
+            unsigned head=0,body=0;
+            for (u32 j=0;j<nativeDynamicBatchCount;j++) {
+                const auto &b=nativeDynamicBatches[j];
+                ((b.batchFlags & VR_TRIANGLE_FIRSTPERSON_RALPH_HEAD)?head:body)+=b.vertexCount/3;
+            }
+            if (!head || !body) return SDL_SetError("Incomplete head split");
+            u32 hash[2]={};
+            for (int i=0;i<2;++i) {
+                float eyeView[16];
+                const float c=SDL_cosf(.31f),s=SDL_sinf(.31f),side=i?8.f:-8.f;
+                const float headPose[16]={c,0,-s,0,0,1,0,0,s,0,c,0,7.f+side*c,-5.f,9.f-side*s,1.f};
+                float tracked[16];
+                Sdl3_InvertRigid(headPose,tracked);
+                Sdl3_MatMul(view,tracked,eyeView);
+                auto *cmd=SDL_AcquireGPUCommandBuffer(gpu);
+                if (!cmd || !DrawNativeWorld(cmd,eyeView,projection,eye,eyeDepth,eyeWidth,eyeHeight,true)) return false;
+                auto *copy=SDL_BeginGPUCopyPass(cmd);
+                if (!copy) { SDL_CancelGPUCommandBuffer(cmd); return false; }
+                SDL_GPUTextureRegion region={};
+                region.texture=eye; region.w=eyeWidth; region.h=eyeHeight; region.d=1;
+                const SDL_GPUTextureTransferInfo transfer={readback,0,eyeWidth,eyeHeight};
+                SDL_DownloadFromGPUTexture(copy,&region,&transfer);
+                SDL_EndGPUCopyPass(copy);
+                if (!SDL_SubmitGPUCommandBuffer(cmd) || !SDL_WaitForGPUIdle(gpu)) return false;
+                const auto *pixels=(const u32 *)SDL_MapGPUTransferBuffer(gpu,readback,false);
+                if (!pixels) return false;
+                for (u32 k=0;k<eyeWidth*eyeHeight;k++) hash[i]=(hash[i]^pixels[k])*16777619u;
+                SDL_UnmapGPUTransferBuffer(gpu,readback);
+            }
+            SDL_Log("Classic Toon stereo scene=%d head=%u body=%u left=%08x right=%08x",VrNeck().scene,head,body,hash[0],hash[1]);
+            return hash[0]!=hash[1];
+        }
         if (titleTest) {
             BuildVrViewFromHistoricalCamera(shot, pos, view);
             Sdl3_InvertRigid(view, titlePose);
@@ -7227,6 +7285,7 @@ long Sdl3RenderDevice::PresentVR()
     u32 eyeCount = 0;
     u32 i;
     float nativeRigView[16];
+    bool firstPersonEyes=false;
     int cinematicActive = 0;
     int compositionLayerEnabled = 0;
     SDL_GPUTexture *desktopMirrorSource = 0;
@@ -7354,11 +7413,17 @@ long Sdl3RenderDevice::PresentVR()
         else if (nativeMode && SDL_strcmp(nativeMode, "exploration") == 0)
             PrepareNativeWorldRig(nativeRigView);
         else if (nativeMode && SDL_strcmp(nativeMode, "firstperson") == 0)
+        {
+            firstPersonEyes=true;
             PrepareNativeFirstPersonRig(nativeRigView,
                                         !transitionBlackout && !cinematicHandoffThisFrame &&
                                         !historicalTv && !mapTv &&
                                         (uiType == VR_UI_NONE || uiType == VR_UI_MINE_GAUGE ||
-                                         uiType == VR_UI_HUB_LEVEL_INFO || uiType == VR_UI_BATTERY_HUD));
+                                         uiType == VR_UI_HUB_LEVEL_INFO || uiType == VR_UI_BATTERY_HUD),
+                                        !transitionBlackout && !cinematicHandoffThisFrame &&
+                                        !historicalTv && !mapTv && !Cine_IsActiveBridge() &&
+                                        !VR_IsSamCaptureTvActive());
+        }
         else
             PrepareNativeGameplayRig(nativeRigView);
     }
@@ -7868,7 +7933,7 @@ long Sdl3RenderDevice::PresentVR()
                         nativeCommands = Commands();
                         if (!nativeCommands || !DrawNativeWorld(nativeCommands, eyeView, eye[i].projection,
                                                                flushColorTarget, flushDepthTarget,
-                                                               flushWidth, flushHeight)) {
+                                                               flushWidth, flushHeight, firstPersonEyes)) {
                             if (nativeCommands) {
                                 SDL_CancelGPUCommandBuffer(nativeCommands);
                                 commands = 0;
@@ -7890,7 +7955,7 @@ long Sdl3RenderDevice::PresentVR()
                         SDL_Log("SheepDogVR cinematic stage=eye0-crt-end");
                 } else {
                     if (!DrawNativeWorld(nativeCommands, eyeView, eye[i].projection, flushColorTarget, flushDepthTarget,
-                                         flushWidth, flushHeight)) {
+                                         flushWidth, flushHeight, firstPersonEyes)) {
                         SDL_CancelGPUCommandBuffer(nativeCommands);
                         commands = 0;
                         SDL_Log("SheepDogVR VR: local native render pass failed; fallback=black");

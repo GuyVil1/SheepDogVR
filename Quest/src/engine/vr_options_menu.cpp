@@ -1489,6 +1489,43 @@ int VR_OptionsMenu_SelfTest(const char *mode)
     }
     if (!strcmp(mode, "seed-restart-slot"))
         return Card_CommitBlock(4, 0) == CARD_WRITE_OK && MCard_TitleCreateSlot(1);
+    if (!strcmp(mode,"toon-hub") || !strcmp(mode,"toon-level") ||
+        !strcmp(mode,"classic-hub") || !strcmp(mode,"classic-level")) {
+        extern Wolf *g_pWolf;
+        extern Camera g_camera;
+        const char *path=getenv("SDW_SAVE_DIR");
+        const char *leaf=path?strrchr(path,'/'):nullptr;
+        if (!leaf && path) leaf=strrchr(path,'\\');
+        if (!leaf || leaf-path<10 || strncmp(leaf-10,"q006-tests",10)) return false;
+        if (!Options_Polish() || !ReadField(CameraModeField)) return false;
+        if (!StoreField(CameraModeField,0) || !StoreField(Bob,1) || !StoreField(Amplitude,25)) return false;
+        Options_VrInit();
+        if (ReadField(CameraModeField) || ReadField(Amplitude)!=25 ||
+            Layout(ComfortPage).data[2].id!=Amplitude || !StoreField(CameraModeField,1)) return false;
+        Options_VrInit();
+        if (!ReadField(CameraModeField) || ReadField(Amplitude)!=25 || Layout(ComfortPage).data[1].id!=TurnSnap)
+            return false;
+        Platform_Log("Classic Toon menu default/reload Classic 25/Toon OK");
+        if (mode[0]=='c' && !StoreField(CameraModeField,0)) return false;
+        const int scene=(!strcmp(mode,"toon-hub") || !strcmp(mode,"classic-hub"))?SCENE_HUB:SCENE_LVL_01;
+        if (g_pProgress->currentLevel!=SCENE_WHEEL || !g_pProgress->GotoScene(scene) ||
+            g_pProgress->currentLevel!=scene || !g_pWolf) return false;
+        g_pPolyBin->Render_BeginFrame();
+        VR_BeginDynamicCollection();
+        if (scene==SCENE_LVL_01) {
+            extern u32 Anim_Start(Instance*,Animator*,u16,u32);
+            extern void Anim_RestorePose(Animator*);
+            auto &a=g_pWolf->anim;
+            if (!Anim_Start(g_pWolf,&a,21,0) || a.animId!=21 || !a.cur || a.cur->keyCount<=3) return false;
+            a.frame=3;
+            a.timeAcc=a.frameDuration<<10;
+            Anim_RestorePose(&a);
+        }
+        Instance_DrawAnimParts(g_pWolf->Inst(),&g_pWolf->anim,&g_camera,nullptr);
+        g_pPolyBin->Render_EndFrame(1);
+        Platform_Log("Classic Toon test scene=%d joints=%d",scene,g_pWolf->anim.nbJoints);
+        return VR_TestGameplayGpu();
+    }
     if (!strcmp(mode, "gameplay-gpu")) {
         if (getenv("SDW_VR_TITLE_CAPTURE") && getenv("SDW_VR_TITLE_CAPTURE")[0] == '1') {
             VR_TitleMenu_SetEnabled(1);

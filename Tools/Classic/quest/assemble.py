@@ -33,8 +33,12 @@ def prepare(dest,root,test):
         </manifest>""",encoding="utf-8")
     else:
         stage.stage(dest,"Quest")
-        modify(app/"build.gradle","gameplay ? 18 :","gameplay ? 21 :")
-        modify(app/"build.gradle","'0.0.9-classic.4'","'0.0.9-classic.7'")
+        shutil.copyfile(stage.REPO/"out/Classic/toon-117/Quest/release-main.so",
+                        dest/"native/verified/arm64-v8a/libmain.so")
+        modify(app/"build.gradle","gameplay ? 18 :","gameplay ? 22 :")
+        # Use the same Android identity in the non-debuggable release variant.
+        modify(app/"build.gradle","    buildFeatures", "    buildTypes { release { signingConfig = signingConfigs.debug } }\n    buildFeatures")
+        modify(app/"build.gradle","'0.0.9-classic.4'","'0.0.9-classic.8'")
         for name in ("ClassicUpdate.java","UpdateResult.java"):
             shutil.copyfile(HERE/name,java/name)
         manifest=main/"AndroidManifest.xml"
@@ -78,7 +82,11 @@ def audit(dest,apk,test):
         required=set() if test else stage.LIB
         stage.require({n for n in z.namelist() if n.startswith("lib/")}==required,"ARM64 libraries")
         for n in required:
-            stage.require(z.read(n)==before.read(n),n)
+            if n.endswith("/libmain.so"):
+                native=(stage.REPO/"out/Classic/toon-117/Quest/release-main.so").read_bytes()
+                stage.require(z.read(n)==native!=before.read(n),n)
+            else:
+                stage.require(z.read(n)==before.read(n),n)
         assets=set() if test else {n for n in before.namelist() if n.startswith("assets/licenses/")}
         # No additional WAVs, alternate casing, duplicate entries or audio in the isolated importer.
         opening=set() if test else {"assets/Audio/Opening/Introduction_generique_trailer.wav",
@@ -90,7 +98,7 @@ def audit(dest,apk,test):
         for n in allowed:
             stage.require(z.read(n)==(dest/"app/src/main"/n).read_bytes(),n)
         stage.require(not z.testzip() and not any(n.lower().endswith((".iso",".dav",".war",".sav",".keystore",".png",".jpg",".exe",".bin",".param")) for n in z.namelist()),"Unexpected content")
-        print("Checked APK:",len(z.namelist()),"entries,",len(required),"unchanged native libraries")
+        print("Checked APK:",len(z.namelist()),"entries,",len(required),"checked native libraries")
 
 if __name__=="__main__":
     cmd,d,path,mode=sys.argv[1:]

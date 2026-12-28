@@ -96,6 +96,8 @@ static const char *const words[][7] = {
     {"Soundtrack", "Bande-son", "Soundtrack", "Soundtrack", "Banda sonora", "Colonna sonora", "Trilha sonora"},
     {"Original music", "Originale", "Original", "Origineel", "Original", "Originale", "Original"},
     {"Remastered", "Remasteris\351e", "Remastered", "Geremasterd", "Remasterizada", "Rimasterizzata", "Remasterizada"},
+    {"Camera mode", "Mode cam\351ra", "Kameramodus", "Cameramodus", "Modo de c\341mara", "Modalit\340 telecamera", "Modo de c\342mera"},
+    {"Classic", "Classique", "Klassisch", "Klassiek", "Cl\341sico", "Classica", "Cl\341ssico"},
 };
 static const char *Local(const char *key)
 {

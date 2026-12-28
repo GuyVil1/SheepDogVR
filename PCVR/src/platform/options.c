@@ -43,6 +43,20 @@ int Options_SaveTvSpatial(int spatial)
     return ok;
 }
 
+// Independent preference, compatible with the original PlayerV1 record.
+static int toonCamera;
+int Options_ToonCamera(void) { return toonCamera; }
+int Options_SaveToonCamera(int toon)
+{
+    if (toon != 0 && toon != 1) return 0;
+    SaveKey *key = Save_OpenKey("VrOptions");
+    if (!key) return 0;
+    int ok = Save_SetValue(key, "ToonCameraV1", 3, &toon, sizeof(toon)) == SAVE_OK;
+    Save_CloseKey(key);
+    if (ok) toonCamera = toon;
+    return ok;
+}
+
 static int extra[VX_COUNT];
 const VrLimit vrLimits[VX_COUNT] = {
     {0,1,1,0}, {0,3,1,3}, {0,1,1,0}, // gameplay soundtrack (original by default)
@@ -109,6 +123,7 @@ void Options_VrInit(void)
     };
     SaveKey *key = Save_OpenKey("VrOptions");
     tvSpatial = 1;
+    toonCamera = enhanced;
     const char *forced = getenv("SDW_VR_TV_SPATIAL_ANCHOR");
     tvOverride = forced && !strcmp(forced,"0") ? 0 : forced && !strcmp(forced,"1") ? 1 : -1;
     if (key) {
@@ -117,6 +132,10 @@ void Options_VrInit(void)
         if (Save_QueryValue(key,"TvSpatialV1",&kind,&value,&len)==SAVE_OK &&
             kind==3 && len==sizeof(value) && (value==0 || value==1))
             tvSpatial=value;
+        len=sizeof(value);
+        if (enhanced && Save_QueryValue(key,"ToonCameraV1",&kind,&value,&len)==SAVE_OK &&
+            kind==3 && len==sizeof(value) && (value==0 || value==1))
+            toonCamera=value;
     }
     if (enhanced) {
         unsigned kind=0, len=sizeof(extra);

@@ -1,3 +1,4 @@
+#include "vr_neck.h"
 #include "sdw_types.h"
 #include "sdw_enums.h"
 #include "scenaric_props.h"
@@ -1394,6 +1395,7 @@ extern "C" void VR_FpsDiagnosticRecordModel(const float *worldMatrix)
 
 extern "C" void VR_BeginDynamicCollection(void)
 {
+    VrNeck().valid=false;
 #ifdef SDW_ENABLE_VR
     s_perfumeBillboardCount = 0;
 #endif

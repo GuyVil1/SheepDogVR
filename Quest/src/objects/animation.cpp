@@ -1,3 +1,4 @@
+#include "vr_neck.h"
 #include "sdw_types.h"
 class Mat44;
 #include "sdw_enums.h"
@@ -43,7 +44,7 @@ u16 Str_Length(const char *);
 u32 Anim_Start(Instance *instance, Animator *animation, u16 id, u32 mode);
 
 static void VR_PrepareRalphSkeleton(const ModelJoint *joints, unsigned jointCount, unsigned char *headMask,
-                                    float *eyeOffset, float *minY, float *maxY)
+                                    float *eyeOffset, float *minY, float *maxY, float *lift = nullptr)
 {
     unsigned char selected[42] = {0};
     float rest[42][3] = {{0.0f}};
@@ -113,6 +114,7 @@ static void VR_PrepareRalphSkeleton(const ModelJoint *joints, unsigned jointCoun
         eyeOffset[1] = rest[head][1];
         eyeOffset[2] = rest[head][2];
     }
+    if (lift && jointCount == 31) *lift = (rest[4][1] - eyeOffset[1]) * 0.125f;
     *minY = rest[0][1];
     *maxY = rest[0][1];
     for (unsigned i = 1; i < jointCount; i++) {
@@ -774,7 +776,7 @@ void Instance_DrawAnimParts(Instance *instance, Animator *animation, Camera *cam
         if (isRalph) {
             VR_ExportRalphInventory(instance, instance->inst_model->joints, animation->nbJoints, mesh_9);
             VR_PrepareRalphSkeleton(instance->inst_model->joints, animation->nbJoints, ralphHeadMask,
-                                    ralphEyeOffset, &ralphMinY, &ralphMaxY);
+                                    ralphEyeOffset, &ralphMinY, &ralphMaxY, &VrNeck().lift);
             /* ModelJoint offsets are in the historical model space. The same
              * 1/8 model-to-world conversion is applied by g_matUnk6d5428
              * before the native geometry is collected. Keep the camera in the
@@ -795,7 +797,7 @@ void Instance_DrawAnimParts(Instance *instance, Animator *animation, Camera *cam
         if (joint_13->vertexCount) {
             Mat44 rootCapture = *matrix_6;
             rootCapture.MulInPlace(g_matUnk6d5428);
-            VR_SetAnimatedJointContext(0, isRalph && !Cine_IsActiveBridge() && ralphHeadMask[0]);
+            VR_SetAnimatedJointContext(0, isRalph && ralphHeadMask[0]);
             VR_CaptureAnimatedPartEx(mesh_9, 0, joint_13->vertexCount,
                                      (const float *)&rootCapture, 0);
             if (isRalph)
@@ -902,7 +904,7 @@ void Instance_DrawAnimParts(Instance *instance, Animator *animation, Camera *cam
         for (index_0 = 1; index_0 < animation->nbJoints; index_0++, joint_13++, pose_9++) {
             vertexCount_0 = joint_13->vertexCount;
             g_animPartMatrices[index_0].MulInPlace(g_matUnk6d5428);
-            VR_SetAnimatedJointContext(index_0, isRalph && !Cine_IsActiveBridge() && index_0 < 42 && ralphHeadMask[index_0]);
+            VR_SetAnimatedJointContext(index_0, isRalph && index_0 < 42 && ralphHeadMask[index_0]);
             VR_CaptureAnimatedPartEx(mesh_9, firstVertex_17, vertexCount_0,
                                      (const float *)&g_animPartMatrices[index_0], index_0);
             if (samGuardTwist && index_0 == 9) {
@@ -921,6 +923,14 @@ void Instance_DrawAnimParts(Instance *instance, Animator *animation, Camera *cam
                 mesh_9->TransformRange(firstVertex_17 + 10, 1);
             }
             firstVertex_17 += vertexCount_0;
+        }
+        // The last interpolated joint transform already includes the 1/8 conversion.
+        if (isRalph && !useOpacity && g_pWolf->modelSet == WMS_RALPH &&
+            animation->nbJoints == 31 && instance->inst_model->joints[4].parent == 3) {
+            auto &neck=VrNeck();
+            for (int k=0;k<3;++k) neck.xyz[k]=g_animPartMatrices[4].m[3][k];
+            neck.scene=VR_NativeFpsGetScene();
+            neck.valid=true;
         }
         VR_EndAnimatedInstance();
     }

@@ -1,7 +1,7 @@
 // This adapter keeps the original slot, language, resume and pause state machines.
 enum Field {
     SoundMusic=VX_COUNT, SoundVoice, SoundFx, Subtitle, Bob, Amplitude, TurnSnap, Degrees,
-    Scale, Quality, WorldSamples, Neutral, TvSpatial, GoText, GoVoice, GoLevel, GoGuide, CenterView,
+    Scale, Quality, WorldSamples, Neutral, TvSpatial, CameraModeField, GoText, GoVoice, GoLevel, GoGuide, CenterView,
     Restore, RestoreAll, Return, Info, Category
 };
 static const Page sections[] = {DisplayPage, AudioPage, ComfortPage, ControlsPage, CinemaPage, LanguagesPage, CheatsPage};
@@ -44,8 +44,11 @@ static Rows Layout(Page page)
             add(VX_MUSIC,"Soundtrack");
             break;
         case ComfortPage:
-            list.add(Bob,Tr(WalkMotion));
-            if (v.walkBob) list.add(Amplitude,Tr(Intensity));
+            add(CameraModeField,"Camera mode");
+            if (!Options_ToonCamera()) {
+                list.add(Bob,Tr(WalkMotion));
+                if (v.walkBob) list.add(Amplitude,Tr(Intensity));
+            }
             list.add(TurnSnap,Tr(Turn));
             if (v.snapTurn) list.add(Degrees,Tr(Angle));
             else {
@@ -101,6 +104,7 @@ static int ReadField(int id)
         case SoundVoice: return g_pProgress->streamVolumeB;
         case SoundFx: return g_pProgress->sfxVolume;
         case Subtitle: return g_pProgress->optionBits.gate;
+        case CameraModeField: return Options_ToonCamera();
         case Bob: return p.walkBob;
         case Amplitude: return p.walkBobMm;
         case TurnSnap: return p.snapTurn;
@@ -139,6 +143,7 @@ static bool StoreField(int id, int value)
     if (id <= Subtitle) return SaveAudio();
     VrPlayerOptions p = *Options_VrPreferences();
     switch (id) {
+        case CameraModeField: return Options_SaveToonCamera(value)!=0;
         case Bob: p.walkBob=value; break;
         case Amplitude: p.walkBobMm=value; break;
         case TurnSnap: p.snapTurn=value; break;
@@ -175,6 +180,7 @@ static bool RestoreSettings(Page page)
         if (page==ControlsPage && !Options_SaveExtra(VX_INVERT,VX_UI_SCALE,0)) return false;
         if (page==CinemaPage && !Options_SaveExtra(VX_UI_SCALE,VX_COUNT,0)) return false;
     }
+    if ((all || page==ComfortPage) && !Options_SaveToonCamera(1)) return false;
     if ((all || page==CinemaPage) && !Options_SaveTvSpatial(1)) return false;
     if (all || page==AudioPage) {
         if (!all && !Options_SaveExtra(VX_MUSIC,VX_MUSIC+1,0)) return false;
@@ -268,6 +274,7 @@ static void FullDraw(const Rows &rows)
         const char *name=nullptr;
         if (id==VX_MUSIC) name=Local(!Music_Available()?"Remastered unavailable":v?"Remastered":"Original music");
         else if (id==WorldSamples) name=v==4?"MSAA 4x":v==2?"MSAA 2x":Tr(Disabled);
+        else if (id==CameraModeField) name=v ? "Toon" : Local("Classic");
         else if (id==TvSpatial) name=Local(v?"Fixed in space":"Follows head");
         else if (id==GoText) name=DisplayName(LangPack_ChosenText());
         else if (id==GoVoice) name=LangPack_ChosenVoices()<0 ? Local("Follow text") : DisplayName(LangPack_ChosenVoices());

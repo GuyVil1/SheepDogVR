@@ -64,6 +64,8 @@ extern const VrLimit vrLimits[VX_COUNT];
 int Options_TvSpatial(void);
 int Options_TvForced(void);
 int Options_SaveTvSpatial(int spatial);
+int Options_ToonCamera(void);
+int Options_SaveToonCamera(int toon);
 int Options_Polish(void);
 int Options_FullUI(void);
 int Options_Dialogue(void);

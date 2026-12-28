@@ -15,6 +15,11 @@ images = {p.split(b"\t")[1].decode(): p.split()[2].decode()
           for p in git("ls-tree", "-r", base, "assets/branding").splitlines()}
 # Existing project logo and the two private title tracks only.
 images["assets/branding/sheepdogvr-logo.png"] = git("rev-parse","1331d8d:PCVR/assets/branding/sheepdogvr-logo.png").decode().strip()
+# The five reviewed documentation screenshots already shipped in Classic v1.1.6.
+# Pin both their paths and their blobs. Other JPEGs and changes still fail.
+screens = {p.split(b"\t")[1].decode(): p.split()[2].decode()
+           for p in git("ls-tree", "-r", "e4fd9987ea58eeae931bcfef8b6d02240e10728e",
+                        "docs/images/screenshots").splitlines()}
 opening = {"Private/Audio/Opening/"+name:digest for name,digest in
            json.loads(git("show",":Tools/opening.json")).items()}
 if set(opening) != {"Private/Audio/Opening/Introduction_generique_trailer.wav",
@@ -39,6 +44,8 @@ for entry in entries:
         issues.append((path,"mode"))
     if b"\0" in data:
         binaries.append(path)
+        if screens.get(path)==oid:
+            continue
         if path in opening:
             if hashlib.sha256(data).hexdigest().upper() != opening.pop(path):
                 issues.append((path,"opening SHA-256"))
