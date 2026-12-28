@@ -44,11 +44,11 @@ if($IsolatedCheck){
  if(!($info -match 'android.permission.INTERNET') -or !($info -match 'android.permission.REQUEST_INSTALL_PACKAGES')){throw 'Missing update permissions'}
  $id=if($CameraCheck){'org.sheepdogvr.tooncheck'}else{'org.sheepdogvr.original'}
  if(!$CameraCheck -and ($info -match 'application-debuggable')){throw 'Release debuggable'}
- if($info[0] -notlike "package: name='$id' versionCode='22' versionName='0.0.9-classic.8'*" -or $info -notcontains "native-code: 'arm64-v8a'" -or !($info -like "launchable-activity: name='org.sheepdogvr.bootstrap.SetupActivity'*")){throw 'Unexpected Android manifest'}
+ if($info[0] -notlike "package: name='$id' versionCode='23' versionName='1.2.0-classic.9'*" -or $info -notcontains "native-code: 'arm64-v8a'" -or !($info -like "launchable-activity: name='org.sheepdogvr.bootstrap.SetupActivity'*")){throw 'Unexpected Android manifest'}
  Add-Type -AssemblyName System.IO.Compression.FileSystem
  $archive=[IO.Compression.ZipFile]::OpenRead($output)
  try { Test-OpeningAudio $archive 'assets/Audio/Opening' } finally { $archive.Dispose() }
- $name=if($CameraCheck){'CameraCheck.apk'}else{'SheepDogVR-0.0.9-classic.8-code22-arm64.apk'}
+ $name=if($CameraCheck){'CameraCheck.apk'}else{'SheepDogVR-1.2.0-classic.9-code23-arm64.apk'}
 }
 & $py -I -S -B "$PSScriptRoot\assemble.py" audit $dest $output $mode
 if($LASTEXITCODE){throw 'Archive audit failed'}

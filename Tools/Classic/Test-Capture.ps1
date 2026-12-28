@@ -7,7 +7,7 @@ New-Item -ItemType Directory -Path $work|Out-Null
 if(!$Runtime){
  $Runtime="$work\runtime"
  New-Item -ItemType Directory -Path "$Runtime\Audio\Opening" -Force|Out-Null
- Copy-Item "$root\out\Classic\toon-117\PCVR\Release\SheepD3D.exe" $Runtime
+ Copy-Item "$root\out\Classic\classic-120\PCVR\Release\SheepD3D.exe" $Runtime
  Copy-Item "$root\PCVR\tools\standalone\vr-defaults.txt" $Runtime
  Copy-Item "$root\Private\Audio\Opening\*.wav" "$Runtime\Audio\Opening"
 }

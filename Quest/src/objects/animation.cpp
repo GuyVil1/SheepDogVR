@@ -773,7 +773,11 @@ void Instance_DrawAnimParts(Instance *instance, Animator *animation, Camera *cam
         unsigned char ralphHeadMask[42] = {0};
         float ralphEyeOffset[3] = {0.0f, 0.0f, 0.0f};
         float ralphMinY = 0.0f, ralphMaxY = 0.0f;
-        if (isRalph) {
+        // MirrorManager replays Ralph through RenderTinted in this same
+        // collection. Its inverted skeleton is geometry, never a camera pose.
+        // Match Instance_CalcWorldMatrix's two reflection indicators.
+        const bool directRalph = isRalph && g_mirrorRenderFlag != -1 && g_mirrorRenderOn != 1;
+        if (directRalph) {
             VR_ExportRalphInventory(instance, instance->inst_model->joints, animation->nbJoints, mesh_9);
             VR_PrepareRalphSkeleton(instance->inst_model->joints, animation->nbJoints, ralphHeadMask,
                                     ralphEyeOffset, &ralphMinY, &ralphMaxY, &VrNeck().lift);
@@ -925,7 +929,7 @@ void Instance_DrawAnimParts(Instance *instance, Animator *animation, Camera *cam
             firstVertex_17 += vertexCount_0;
         }
         // The last interpolated joint transform already includes the 1/8 conversion.
-        if (isRalph && !useOpacity && g_pWolf->modelSet == WMS_RALPH &&
+        if (directRalph && !useOpacity && g_pWolf->modelSet == WMS_RALPH &&
             animation->nbJoints == 31 && instance->inst_model->joints[4].parent == 3) {
             auto &neck=VrNeck();
             for (int k=0;k<3;++k) neck.xyz[k]=g_animPartMatrices[4].m[3][k];

@@ -46,7 +46,7 @@ def stage(dest, edition):
     if edition == "PCVR":
         shutil.copyfile(REPO/"docs/classic-toon.md",package/"classic-toon.md")
         shutil.copyfile(HERE/"Install-PCVR.ps1",package/"Install-PCVR.ps1")
-        shutil.copyfile(REPO/"out/Classic/toon-117/PCVR/Release/SheepD3D.exe",package/"runtime/SheepD3D.exe")
+        shutil.copyfile(REPO/"out/Classic/classic-120/PCVR/Release/SheepD3D.exe",package/"runtime/SheepD3D.exe")
         return
     for name in ("quest-000/QuestDevice.ps1", "quest-003/Transfer-OriginalData.ps1",
                  "quest-008/Transfer-HD.ps1", "quest-009/Transfer-Audio.ps1"):
@@ -90,7 +90,7 @@ def finish(dest,edition):
                     {n for n in before.namelist() if n.startswith("assets/licenses/")}, "APK content")
     else:
         with zipfile.ZipFile(REPO/"out/launch/download"/PC) as original:
-            engine=(REPO/"out/Classic/toon-117/PCVR/Release/SheepD3D.exe").read_bytes()
+            engine=(REPO/"out/Classic/classic-120/PCVR/Release/SheepD3D.exe").read_bytes()
             require((package/"runtime/SheepD3D.exe").read_bytes()==engine!=original.read("runtime/SheepD3D.exe"),"Release PCVR")
             for name in ("runtime/SheepLauncher.exe","runtime/vr-defaults.txt"):
                 require((package/name).read_bytes()==original.read(name),name)

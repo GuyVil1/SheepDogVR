@@ -33,12 +33,12 @@ def prepare(dest,root,test):
         </manifest>""",encoding="utf-8")
     else:
         stage.stage(dest,"Quest")
-        shutil.copyfile(stage.REPO/"out/Classic/toon-117/Quest/release-main.so",
+        shutil.copyfile(stage.REPO/"out/Classic/classic-120/Quest/release-main.so",
                         dest/"native/verified/arm64-v8a/libmain.so")
-        modify(app/"build.gradle","gameplay ? 18 :","gameplay ? 22 :")
+        modify(app/"build.gradle","gameplay ? 18 :","gameplay ? 23 :")
         # Use the same Android identity in the non-debuggable release variant.
         modify(app/"build.gradle","    buildFeatures", "    buildTypes { release { signingConfig = signingConfigs.debug } }\n    buildFeatures")
-        modify(app/"build.gradle","'0.0.9-classic.4'","'0.0.9-classic.8'")
+        modify(app/"build.gradle","'0.0.9-classic.4'","'1.2.0-classic.9'")
         for name in ("ClassicUpdate.java","UpdateResult.java"):
             shutil.copyfile(HERE/name,java/name)
         manifest=main/"AndroidManifest.xml"
@@ -83,7 +83,7 @@ def audit(dest,apk,test):
         stage.require({n for n in z.namelist() if n.startswith("lib/")}==required,"ARM64 libraries")
         for n in required:
             if n.endswith("/libmain.so"):
-                native=(stage.REPO/"out/Classic/toon-117/Quest/release-main.so").read_bytes()
+                native=(stage.REPO/"out/Classic/classic-120/Quest/release-main.so").read_bytes()
                 stage.require(z.read(n)==native!=before.read(n),n)
             else:
                 stage.require(z.read(n)==before.read(n),n)

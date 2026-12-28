@@ -4,6 +4,8 @@
 
 #ifdef SDW_ENABLE_VR
 #include "../objects/animation.h"
+#include "../objects/vr_neck.h"
+void Game_RenderStaticWorld();
 #include "sdw_types.h"
 #include "sdw_enums.h"
 #include "scenaric_props.h"
@@ -1497,7 +1499,64 @@ int VR_OptionsMenu_SelfTest(const char *mode)
             a.timeAcc=a.frameDuration<<10;
             Anim_RestorePose(&a);
         }
-        Instance_DrawAnimParts(g_pWolf->Inst(),&g_pWolf->anim,&g_camera,nullptr);
+        if(scene==SCENE_HUB){
+            ScnObject *obj=nullptr;
+            if(!Scenaric_FindByClass(CLASSID_MIRRORMANAGER,&obj,1))return false;
+            auto *mirror=static_cast<MirrorManager*>(obj);
+            auto beginDt=g_dt;
+            g_dt=TIME_REFERENCE_STEP;
+            Game_Frame_2();
+            g_dt=beginDt;
+            if(!mirror->wolfLinked || !VrNeck().valid)return false;
+            Platform_Log("Hub floor actual frame y=%.2f",VrNeck().xyz[1]);
+            g_pPolyBin->Render_EndFrame(1);
+            g_pPolyBin->Render_BeginFrame();
+            VR_BeginDynamicCollection();
+            Game_RenderStaticWorld();
+            Platform_Log("Hub floor K=%d objects=%d feet=%d,%d,%d",mirror->mirrorPlaneVert2x,mirror->objectCount,
+                g_pWolf->pos.x,g_pWolf->pos.y,g_pWolf->pos.z);
+            // Capture the real actor and then the manager's mirror pass, in
+            // the order that originally put the eyes below the studio deck.
+            const char *limit=getenv("SDW_TEST_HUB_FLOOR");
+            int steps=limit ? atoi(limit) : 0;
+            if(steps<0 || steps>20)return false;
+            if(steps){
+                auto dt=g_dt;
+                g_dt=TIME_REFERENCE_STEP;
+                g_pWolf->SetState(WOLF_ST_WALK);
+                for(int n=0;n<steps;++n)g_pWolf->MoveStepDirected(2048,2048,500);
+                g_dt=dt;
+                Platform_Log("Hub floor steps=%d feet=%d,%d,%d",steps,g_pWolf->pos.x,g_pWolf->pos.y,g_pWolf->pos.z);
+            }
+            ScnObject *host=nullptr;
+            if(!Scenaric_FindByClass(CLASSID_DAFFYSCENE,&host,1))return false;
+            auto *daffy=static_cast<DaffyScene*>(host);
+            Instance_DrawAnimParts(g_pWolf->Inst(),&g_pWolf->anim,&g_camera,nullptr);
+            Instance_DrawAnimParts(daffy->Inst(),&daffy->anim,&g_camera,nullptr);
+            unsigned direct=0,all=0;
+            VR_CopyDynamicWorldTriangles(nullptr,0,&direct);
+            const auto real=VrNeck();
+            Platform_Log("Hub floor direct y=%.2f",VrNeck().xyz[1]);
+            mirror->Render(&g_camera);
+            VR_CopyDynamicWorldTriangles(nullptr,0,&all);
+            Platform_Log("Hub floor after render valid=%d y=%.2f direct=%u reflected=%u",
+                VrNeck().valid,VrNeck().xyz[1],direct,all-direct);
+            if(!real.valid || !VrNeck().valid || !direct || all<=direct ||
+               real.xyz[1]-real.lift >= mirror->mirrorPlaneVert2x*.5f)return false;
+            for(int axis=0;axis<3;++axis)if(real.xyz[axis]!=VrNeck().xyz[axis])return false;
+            if(!steps){
+                g_pPolyBin->Render_EndFrame(1);
+                g_pPolyBin->Render_BeginFrame();
+                VR_BeginDynamicCollection();
+                g_dt=TIME_REFERENCE_STEP;
+                Game_Frame_2();
+                g_dt=beginDt;
+                VR_CopyDynamicWorldTriangles(nullptr,0,&all);
+                Platform_Log("Hub floor live frame y=%.2f triangles=%u",VrNeck().xyz[1],all);
+
+                if(!VrNeck().valid || VrNeck().xyz[1]-VrNeck().lift>=mirror->mirrorPlaneVert2x*.5f)return false;
+            }
+        } else Instance_DrawAnimParts(g_pWolf->Inst(),&g_pWolf->anim,&g_camera,nullptr);
         g_pPolyBin->Render_EndFrame(1);
         Platform_Log("Classic Toon test scene=%d joints=%d",scene,g_pWolf->anim.nbJoints);
         return VR_TestGameplayGpu();

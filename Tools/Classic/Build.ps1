@@ -20,7 +20,7 @@ if($Edition -eq 'PCVR'){
  $refs='System.Windows.Forms','System.Drawing','System.Web.Extensions','System.Net.Http','System.IO.Compression','System.IO.Compression.FileSystem','Microsoft.CSharp'|ForEach-Object { "/r:$_.dll" }
  & $csc /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 /define:CLASSIC_PACKS "/out:$package\SheepDogVR.exe" "/win32icon:$branding\sheepdogvr.ico" "/resource:$branding\sheepdogvr-cover.png,SheepDogVR.cover" @refs "$src\SheepDogVR.cs" "$src\LocalGame.cs" "$src\Releases.cs"
  if($LASTEXITCODE){throw 'PCVR launcher build failed'}
- [ordered]@{Version='v1.1.7';Channel='Classic Windows x64';Commit=$commit;PackSchema=1;Engine='v1.1.7'}|ConvertTo-Json|Set-Content "$package\package.json" -Encoding ASCII
+ [ordered]@{Version='v1.2.0';Channel='Classic Windows x64';Commit=$commit;PackSchema=1;Engine='v1.2.0'}|ConvertTo-Json|Set-Content "$package\package.json" -Encoding ASCII
 }else{
  $env:JAVA_HOME=$jdk
  $env:ANDROID_HOME="$env:LOCALAPPDATA\Android\Sdk"
