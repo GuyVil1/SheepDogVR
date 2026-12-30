@@ -1,44 +1,74 @@
-# SheepDogVR
-
-**English** · [Français](README.fr.md) · [Installation](docs/classic-install.md) · [PCVR controls](PCVR/docs/controls.md)
-
-Step into Ralph’s shoes and sneak past Sam in **Sheep, Dog ’n’ Wolf** (also known as **Sheep Raider**). SheepDogVR is a free, unofficial VR project by Belgium Video Gaming, based on [Rewooled](https://github.com/SDW-Community/Sheep-Dog-n-Wolf-Rewooled).
-
 <p align="center">
-  <a href="https://www.youtube.com/watch?v=iU4sEYVu5CE"><img src="https://i.ytimg.com/vi/iU4sEYVu5CE/maxresdefault.jpg" width="620" alt="Watch the SheepDogVR trailer on YouTube"></a><br>
-  <a href="https://www.youtube.com/watch?v=iU4sEYVu5CE">▶ Watch the trailer on YouTube</a>
+  <strong>English</strong> · <a href="README.fr.md">Français</a> · <a href="docs/gallery.md">Gallery</a> · <a href="docs/classic-install.md">Installation</a>
 </p>
 
-## [Download SheepDogVR 1.3.0](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.3.0)
+<p align="center">
+  <a href="https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.3.0"><img src="docs/images/showcase/banner.jpg" width="100%" alt="SheepDogVR · Belgium Video Gaming · PCVR &amp; Meta Quest 3 / 3S"></a>
+</p>
 
-You need **your own PAL PC copy of Sheep, Dog ’n’ Wolf**. Use a compatible Joliet ISO or the extracted files. Your game data stays on your devices.
+<p align="center">
+  <a href="https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.3.0"><img alt="v1.3.0" src="https://img.shields.io/badge/release-v1.3.0-8237c4"></a>
+  <a href="PCVR/README.md"><img alt="PCVR · SteamVR" src="https://img.shields.io/badge/PCVR-SteamVR-234265"></a>
+  <a href="Quest/README.md"><img alt="Meta Quest 3 / 3S" src="https://img.shields.io/badge/Meta_Quest-3_%2F_3S-1267b0"></a>
+  <a href="docs/classic-install.md"><img alt="OpenXR" src="https://img.shields.io/badge/XR-OpenXR-a22d4a"></a>
+  <a href="LICENSE"><img alt="Code · MIT" src="https://img.shields.io/badge/code-MIT-166957"></a>
+</p>
 
-| Where to play | Download | First step |
+**Can you steal a sheep without waking Sam?** Play as Ralph, scout the flock, rig up ACME gadgets and carry a sheep to the goal. One wrong move and the sheepdog is on your heels.
+
+**SheepDogVR** is a free, unofficial VR adaptation of **Sheep, Dog 'n' Wolf** (*Sheep Raider* / *Une faim de loup*) by Belgium Video Gaming. Built on [Rewooled](https://github.com/SDW-Community/Sheep-Dog-n-Wolf-Rewooled), it brings the original tutorial and campaign to VR.
+
+## [Play SheepDogVR 1.3.0](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.3.0)
+
+Bring **your own PAL PC copy** of the game, either a compatible Joliet ISO or extracted files. The downloads do not contain the original game.
+
+| Windows PCVR · SteamVR | Standalone · Meta Quest 3 / 3S |
+|---|---|
+| **[↓ Download Windows x64 ZIP](https://github.com/GuyVil1/SheepDogVR/releases/download/v1.3.0/SheepDogVR-Windows-x64.zip)** | **[↓ Download Quest ARM64 APK](https://github.com/GuyVil1/SheepDogVR/releases/download/v1.3.0/SheepDogVR-1.3.0-classic.10-code24-arm64.apk)** |
+| Extract the entire ZIP. Open `SheepDogVR.exe` and import the game under **Jouer**. Set SteamVR as your OpenXR runtime. | Enable developer mode and install via USB. Put your ISO in `Download/SheepDogVR/` or extracted data in its `game/` folder. Open **SheepDogVR** from **Unknown Sources** and follow the wizard. |
+| [PC setup & requirements](PCVR/README.md) | [Quest setup & ADB command](Quest/README.md) |
+
+[**▶ Installation video · EN / FR · MP4 · 1:20**](docs/images/showcase/install-1.3.0.mp4) · PCVR 0:16 · Quest 0:40
+
+[SHA-256 checksums](https://github.com/GuyVil1/SheepDogVR/releases/download/v1.3.0/SHA256SUMS.txt) · [Verify your download](docs/classic-install.md) · [Updates & saves](docs/classic-updates.md)
+
+Windows requires Direct3D 12, .NET Framework 4.8 and the Visual C++ x64 runtime. Quest runs offline after import. Standalone play has been tested on **Quest 3S**. Quest 3 still needs hands-on testing.
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=iU4sEYVu5CE"><img src="docs/images/screenshots/studio.jpg" width="620" alt="Watch the official trailer on YouTube"></a><br>
+  <a href="https://www.youtube.com/watch?v=iU4sEYVu5CE">▶ Watch the official trailer on YouTube</a> · <a href="https://www.youtube.com/watch?v=iU4sEYVu5CE&amp;t=31s">Gameplay in the trailer · 0:31</a>
+</p>
+
+## Classic, HD or Enhanced?
+
+- **Classic** keeps the original look. Start playing as soon as your game data is imported.
+- **HD** uses optional Anime ×4 textures. Prepare them on a Windows PC with Vulkan. Quest can import the finished pack.
+- **Enhanced** adds 3D vegetation, new scenery and objects in levels 1 and 2. PCVR also includes an experimental tutorial makeover. Quest has a smaller, experimental set of upgrades for levels 1 and 2. Ralph, Daffy, Sam, Porky and the audience keep their original models in 1.3.0.
+
+| Classic | Enhanced |
+|:---:|:---:|
+| [![Bridge and waterfall · Classic](docs/images/showcase/falls-a-small.jpg)](docs/images/showcase/falls-a.jpg) | [![Bridge and waterfall · Enhanced](docs/images/showcase/falls-b-small.jpg)](docs/images/showcase/falls-b.jpg) |
+| [![The flock · Classic](docs/images/showcase/flock-a-small.jpg)](docs/images/showcase/flock-a.jpg) | [![The flock · Enhanced](docs/images/showcase/flock-b-small.jpg)](docs/images/showcase/flock-b.jpg) |
+| [![The open meadow · Classic](docs/images/showcase/hills-a-small.jpg)](docs/images/showcase/hills-a.jpg) | [![The open meadow · Enhanced](docs/images/showcase/hills-b-small.jpg)](docs/images/showcase/hills-b.jpg) |
+
+[**Explore all 12 comparisons →**](docs/gallery.md) · Matched PCVR views from development. The gallery identifies release captures and experiments separately.
+
+## Playing in VR
+
+Look around independently of Ralph. Choose **Toon** for a camera that follows his movements, or **Classic** for adjustable head motion. Pick smooth or snap turning, recenter from pause, and watch cutscenes on a virtual TV that stays put or follows your head.
+
+| Touch Plus · modern controls | Left | Right |
 |---|---|---|
-| [PCVR via SteamVR](PCVR/README.md) | [Windows x64 ZIP](https://github.com/GuyVil1/SheepDogVR/releases/download/v1.3.0/SheepDogVR-Windows-x64.zip) | Extract the entire ZIP and open `SheepDogVR.exe`. |
-| [Standalone Meta Quest 3 / 3S](Quest/README.md) | [ARM64 APK · code 24](https://github.com/GuyVil1/SheepDogVR/releases/download/v1.3.0/SheepDogVR-1.3.0-classic.10-code24-arm64.apk) | Sideload in developer mode and use the headset wizard to import the game. |
+| Stick | Move | Turn |
+| Trigger | Hold for gadget wheel | Hold to sprint |
+| Grip | Press to compare visuals in free play | Hold to sneak |
 
-[Check the hashes](https://github.com/GuyVil1/SheepDogVR/releases/download/v1.3.0/SHA256SUMS.txt) · [Setup and packs](docs/classic-install.md) · [Updates](docs/classic-updates.md) · [Windows advisory](docs/security-002.md)
+**A** interacts or confirms. **B** jumps or goes back in menus. [Full controls & legacy layout](PCVR/docs/controls.md)
 
-**Already using PCVR 1.3.0?** The Windows ZIP was replaced on December 30, 2026 following a Defender alert on the first ZIP. Its version number is unchanged. Follow the [PCVR guide](PCVR/README.md) to switch copies. If Windows flags the file, leave it blocked.
+The opening theme and *Jungle* play on the title screen. Levels use the original soundtrack from your copy. The optional 13-track remix pack is separate.
 
-## In the game
+## Credits & rights
 
-Play the tutorial and campaign with VR controllers. The redesigned menus let you choose the Toon or Classic camera and watch cutscenes on a virtual TV that stays in place or follows your head.
+Thanks to the [Rewooled team](https://github.com/SDW-Community/Sheep-Dog-n-Wolf-Rewooled) and everyone who tested SheepDogVR. This fan project is independent of the original rights holders. The [MIT license](LICENSE) covers the project’s own work. The original game, characters, trademarks and third-party components remain subject to their respective rights.
 
-- **Classic and HD** — Play with original textures after import. Optional Anime ×4 textures are prepared on a PC. Once set up, Quest runs without a PC or SteamVR.
-- **Enhanced** — Levels 1 and 2 include visual upgrades, with a smaller selection on Quest. PCVR also includes an experimental tutorial makeover. With modern controls, press the **left grip** to compare visuals. Ralph, Daffy, Sam, Porky and the audience retain their original models in this release.
-- **Music** — The opening theme and *Jungle* are included for the title screen. Levels use your original soundtrack. The optional 13-track remastered pack is separate.
-
-## Screenshots
-
-<p align="center">
-<a href="docs/images/screenshots/studio.jpg"><img src="docs/images/screenshots/studio.jpg" alt="SheepDogVR title on the TV set" width="49%"></a>
-<a href="docs/images/screenshots/tutorial.jpg"><img src="docs/images/screenshots/tutorial.jpg" alt="Daffy giving a tutorial tip" width="49%"></a><br>
-<a href="docs/images/screenshots/mines.jpg"><img src="docs/images/screenshots/mines.jpg" alt="Mines in the canyon" width="49%"></a>
-<a href="docs/images/screenshots/hub.jpg"><img src="docs/images/screenshots/hub.jpg" alt="The gateway on the TV set" width="49%"></a>
-</p>
-
-Standalone testing used Quest 3S. Quest 3 still needs hands-on testing.
-
-[Credits](PCVR/res/credits.txt) · [License](LICENSE) · [Notices](NOTICE.md) · [Anime dependencies](PCVR/tools/standalone/anime-notices/PROVENANCE.md) · [Build guide](docs/build.md)
+[Credits](PCVR/res/credits.txt) · [Third-party notices](NOTICE.md) · [Anime dependencies](PCVR/tools/standalone/anime-notices/PROVENANCE.md) · [Source & build limitations](docs/build.md)
