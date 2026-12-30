@@ -34,10 +34,11 @@ Il vous faut **votre exemplaire PC PAL** du jeu, sous forme d’ISO Joliet compa
 
 Sous Windows, prévoyez Direct3D 12, .NET Framework 4.8 et le composant Visual C++ x64. Après l’import, le Quest fonctionne hors ligne. Les essais en autonomie ont été réalisés sur **Quest 3S**. Le Quest 3 reste à confirmer dans le casque.
 
-<p align="center">
-  <a href="https://www.youtube.com/watch?v=iU4sEYVu5CE"><img src="docs/images/screenshots/studio.jpg" width="620" alt="Voir la bande-annonce officielle sur YouTube"></a><br>
-  <a href="https://www.youtube.com/watch?v=iU4sEYVu5CE">▶ Voir la bande-annonce officielle sur YouTube</a> · <a href="https://www.youtube.com/watch?v=iU4sEYVu5CE&amp;t=31s">Gameplay dans la bande-annonce · 0:31</a>
-</p>
+## SheepDogVR en vidéo
+
+| [**▶ Bande-annonce**](https://youtu.be/iU4sEYVu5CE) | [**▶ Gameplay**](https://youtu.be/HUG5O-qFXJ4) | [**▶ Installation PCVR**](https://youtu.be/w0Nzwr7RoQA) |
+|:---:|:---:|:---:|
+| [![Bande-annonce](https://i.ytimg.com/vi/iU4sEYVu5CE/mqdefault.jpg)](https://youtu.be/iU4sEYVu5CE) | [![Gameplay](https://i.ytimg.com/vi/HUG5O-qFXJ4/mqdefault.jpg)](https://youtu.be/HUG5O-qFXJ4) | [![Installation PCVR · 31 déc. 2026](https://i.ytimg.com/vi/w0Nzwr7RoQA/mqdefault.jpg)](https://youtu.be/w0Nzwr7RoQA) |
 
 ## Classic, HD ou Enhanced ?
 

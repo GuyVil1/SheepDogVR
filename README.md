@@ -34,10 +34,11 @@ Bring **your own PAL PC copy** of the game, either a compatible Joliet ISO or ex
 
 Windows requires Direct3D 12, .NET Framework 4.8 and the Visual C++ x64 runtime. Quest runs offline after import. Standalone play has been tested on **Quest 3S**. Quest 3 still needs hands-on testing.
 
-<p align="center">
-  <a href="https://www.youtube.com/watch?v=iU4sEYVu5CE"><img src="docs/images/screenshots/studio.jpg" width="620" alt="Watch the official trailer on YouTube"></a><br>
-  <a href="https://www.youtube.com/watch?v=iU4sEYVu5CE">▶ Watch the official trailer on YouTube</a> · <a href="https://www.youtube.com/watch?v=iU4sEYVu5CE&amp;t=31s">Gameplay in the trailer · 0:31</a>
-</p>
+## Watch SheepDogVR
+
+| [**▶ Official trailer**](https://youtu.be/iU4sEYVu5CE) | [**▶ Gameplay**](https://youtu.be/HUG5O-qFXJ4) | [**▶ PCVR setup**](https://youtu.be/w0Nzwr7RoQA) |
+|:---:|:---:|:---:|
+| [![Official trailer](https://i.ytimg.com/vi/iU4sEYVu5CE/mqdefault.jpg)](https://youtu.be/iU4sEYVu5CE) | [![Gameplay](https://i.ytimg.com/vi/HUG5O-qFXJ4/mqdefault.jpg)](https://youtu.be/HUG5O-qFXJ4) | [![PCVR setup · Dec 31, 2026](https://i.ytimg.com/vi/w0Nzwr7RoQA/mqdefault.jpg)](https://youtu.be/w0Nzwr7RoQA) |
 
 ## Classic, HD or Enhanced?
 
