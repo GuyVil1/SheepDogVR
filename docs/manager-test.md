@@ -1,5 +1,7 @@
 # Validation utilisateur du Manager 1.1.0
 
+> Archive · Le Manager est suspendu. N’exécutez pas ces procédures historiques. [Installation actuelle](../docs/classic-install.md) · [Sécurité](../docs/security-002.md).
+
 Sur les installations existantes, éviter une nouvelle importation. Utiliser un profil jetable pour tout test de suppression.
 
 1. Ouvrir le Manager et vérifier les versions, les trois dossiers, les états HD et originaux et la détection USB du Quest 3S. Changer la langue puis la rétablir.

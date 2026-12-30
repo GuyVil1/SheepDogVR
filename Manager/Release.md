@@ -1,5 +1,7 @@
 # SheepDogVR Manager 1.1.0
 
+> Archive · Le Manager est suspendu. N’exécutez pas ces procédures historiques. [Installation actuelle](../docs/classic-install.md) · [Sécurité](../docs/security-002.md).
+
 **Nouveautés** · Dossiers PCVR, originaux et cache HD au choix, déplacement vérifié, suivi des versions, sauvegardes, restauration, désinstallation, raccourci et diagnostics. Le correctif TLS 1.2 est inclus. Les moteurs et le pack HD restent identiques.
 
 Téléchargez **SheepDogVR-Manager.exe** sur Windows x64. Importez votre exemplaire PC PAL extrait, puis choisissez PCVR ou Quest. Anime ×4 est généré localement. Pour Quest, autorisez le débogage USB et fermez le jeu avant installation. Aucun PCVR requis. Ne désinstallez pas l’APK pour résoudre une erreur de signature.

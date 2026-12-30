@@ -1,5 +1,7 @@
 # Candidate privée · générique et Jungle
 
+> Archive · Le Manager est suspendu. N’exécutez pas ces procédures historiques. [Installation actuelle](../docs/classic-install.md) · [Sécurité](../docs/security-002.md).
+
 Le joueur a validé sur PCVR et Quest la candidate précédente, tag `private-rc-pcvr-1.1.6-rc.7-quest-0.0.9-polish.2`. Cette référence reste intacte. La nouvelle candidate requiert un nouvel essai physique.
 
 ## Intégration du 27 décembre 2026

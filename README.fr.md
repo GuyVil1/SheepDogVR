@@ -1,6 +1,6 @@
 # SheepDogVR
 
-[English](README.md) · **Français** · [État de la distribution](docs/security-002.md) · [Commandes PCVR](PCVR/docs/controls.fr.md)
+[English](README.md) · **Français** · [Installation](docs/classic-install.md) · [Commandes PCVR](PCVR/docs/controls.fr.md)
 
 Incarnez Ralph dans **Une faim de loup** et déjouez la surveillance de Sam en réalité virtuelle. SheepDogVR est un projet gratuit et non officiel de Belgium Video Gaming, basé sur [Rewooled](https://github.com/SDW-Community/Sheep-Dog-n-Wolf-Rewooled).
 
@@ -9,26 +9,28 @@ Incarnez Ralph dans **Une faim de loup** et déjouez la surveillance de Sam en r
   <a href="https://www.youtube.com/watch?v=iU4sEYVu5CE">▶ Voir la bande-annonce sur YouTube</a>
 </p>
 
-## [Téléchargements privés](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.1.6)
+## [Télécharger SheepDogVR 1.3.0](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.3.0)
 
-Connectez-vous avec un compte GitHub autorisé. Vous devez posséder la version PC PAL d’*Une faim de loup*.
+Vous devez posséder **la version PC PAL d’Une faim de loup**. Utilisez votre ISO Joliet ou les fichiers extraits. Les données originales du jeu restent sur vos appareils.
 
-| Pour jouer | Fichier à choisir |
-|---|---|
-| [Quest 3 / 3S en autonomie](Quest/README.fr.md) | **APK classic.7 · code 21**. L’assistant du casque importe votre ISO ou votre dossier extrait. |
-| [PCVR via SteamVR](PCVR/README.fr.md) | **ZIP Classic PCVR v1.1.6**. Sous Windows, le lanceur dédié gère les fichiers du jeu et le démarrage en VR. |
+| Où jouer ? | Téléchargement | Démarrage |
+|---|---|---|
+| [PCVR via SteamVR](PCVR/README.fr.md) | [ZIP Windows x64](https://github.com/GuyVil1/SheepDogVR/releases/download/v1.3.0/SheepDogVR-Windows-x64.zip) | Extrayez tout le ZIP, puis ouvrez `SheepDogVR.exe`. |
+| [Meta Quest 3 / 3S autonome](Quest/README.fr.md) | [APK ARM64 · code 24](https://github.com/GuyVil1/SheepDogVR/releases/download/v1.3.0/SheepDogVR-1.3.0-classic.10-code24-arm64.apk) | Installez l’APK en mode développeur et importez votre jeu avec l’assistant du casque. |
 
-Le [Manager Windows 1.1.1](Manager/README.fr.md) est suspendu après une alerte Defender. Ne l’exécutez pas. Le lanceur PCVR et l’assistant Quest fonctionnent indépendamment.
+[Vérifier les empreintes](https://github.com/GuyVil1/SheepDogVR/releases/download/v1.3.0/SHA256SUMS.txt) · [Installation et packs](docs/classic-install.md) · [Mises à jour](docs/classic-updates.md) · [Avis Windows](docs/security-002.md)
 
-[Mises à jour](docs/classic-updates.md) · Tant que le dépôt est privé, téléchargez les fichiers avec votre compte autorisé. Le lanceur PCVR et l’assistant Quest proposent une recherche manuelle pour les futures releases accessibles publiquement.
-
-La HD est facultative. Vous pouvez [préparer le pack sur PC](docs/classic-quest.md#packs-communs), puis le copier sur Quest. Le casque ne génère pas les textures.
+**Déjà en PCVR 1.3.0 ?** Le ZIP a été remplacé le 30 décembre 2026 après une alerte Defender sur le premier ZIP. Le numéro de version reste identique. Pour changer de copie, suivez le [guide PCVR](PCVR/README.fr.md). En cas d’alerte, gardez le blocage.
 
 ## Dans le jeu
 
-Explorez la campagne complète, tutoriel inclus, avec les manettes VR, dont les Touch Plus. Dans les menus modernisés, réglez le confort et choisissez les textures originales ou HD. Pour les cinématiques, la télévision virtuelle peut rester fixe ou suivre les mouvements de votre tête.
+Jouez au tutoriel et à la campagne avec les manettes VR. Les menus modernisés proposent la caméra Toon ou Classique et une télévision virtuelle fixe ou orientée vers le joueur pour les cinématiques.
 
-Les deux éditions incluent le générique et **Jungle** à l’écran titre. En jeu, la musique originale est active par défaut. Le pack complet de 13 morceaux remasterisés est facultatif et n’est pas inclus.
+- **Classic et HD** — Les textures originales fonctionnent immédiatement après l’import. La HD Anime ×4 est facultative et se prépare sur PC. Une fois les données importées, le Quest joue sans PC ni SteamVR.
+- **Enhanced** — Les niveaux 1 et 2 intègrent des améliorations visuelles, partielles sur Quest. Le tutoriel Enhanced reste expérimental sur PCVR. Avec les commandes modernes, appuyez sur la **poignée gauche** pour comparer les rendus. Ralph, Daffy, Sam, Porky et le public gardent leurs modèles historiques dans cette distribution.
+- **Musique** — Le générique et *Jungle* sont inclus pour le titre. Les niveaux utilisent la musique du jeu original. Le pack complet de 13 pistes remasterisées reste facultatif et séparé.
+
+## Aperçu
 
 <p align="center">
 <a href="docs/images/screenshots/studio.jpg"><img src="docs/images/screenshots/studio.jpg" alt="Le plateau et le logo de SheepDogVR" width="49%"></a>
@@ -37,6 +39,6 @@ Les deux éditions incluent le générique et **Jungle** à l’écran titre. En
 <a href="docs/images/screenshots/hub.jpg"><img src="docs/images/screenshots/hub.jpg" alt="Le portail du plateau de télévision" width="49%"></a>
 </p>
 
-La campagne a été terminée en PCVR sur Quest 3S. En autonomie, les essais sur Quest 3S couvrent plusieurs niveaux. Il reste à tester la campagne complète en autonomie et à jouer sur Quest 3.
+Les essais autonomes ont été réalisés sur Quest 3S. Le Quest 3 reste à confirmer.
 
 [Crédits](PCVR/res/credits.txt) · [Licence](LICENSE) · [Mentions](NOTICE.md) · [Dépendances Anime](PCVR/tools/standalone/anime-notices/PROVENANCE.md) · [Compilation](docs/build.md)

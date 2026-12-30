@@ -1,5 +1,13 @@
 # SECURITY-002 · Retour aux distributions indépendantes
 
+## PCVR 1.3.0 · 30 décembre 2026
+
+**Windows advisory.** The first PCVR ZIP triggered a Defender warning on Windows 11. The replacement passed local scans and the tester reported a successful download and launch on a second PC. The cause remains unresolved. Check [SHA256SUMS.txt](https://github.com/GuyVil1/SheepDogVR/releases/download/v1.3.0/SHA256SUMS.txt). Leave blocked files in quarantine. The separate Manager 1.1.1 remains suspended.
+
+**Avis Windows.** Le premier ZIP PCVR 1.3.0 a déclenché une alerte Defender chez le testeur. Le ZIP de remplacement a été recompilé à partir des mêmes sources, sans changement de version. Les analyses ciblées du dossier et de l’archive se sont terminées sans détection sur le poste de développement. Le testeur a confirmé le téléchargement et l’ouverture sur son deuxième PC. Ces résultats ne déterminent pas la cause du premier signalement.
+
+Lanceur PCVR et moteur Windows sans signature Authenticode. Vérifiez le [SHA-256 actuel](https://github.com/GuyVil1/SheepDogVR/releases/download/v1.3.0/SHA256SUMS.txt). Si Windows signale le téléchargement, arrêtez et conservez le blocage. Pour signaler le problème, indiquez la version, le nom exact de la détection et l’heure. Évitez les liens temporaires signés et les données personnelles. Le Manager 1.1.1 reste suspendu dans le cadre d’un incident distinct.
+
 Décision du 27 décembre 2026 · [État du projet](../PROJECT.md) · [Passation](../HANDOVER.md)
 
 ## Situation du 27 décembre 2026 après contrôle de la livraison

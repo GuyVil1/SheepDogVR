@@ -1,8 +1,10 @@
 # Commandes de SheepDogVR
 
-[Accueil](../README.fr.md) · [English](controls.md) · [Manager](../../Manager/README.fr.md)
+[Accueil](../README.fr.md) · [English](controls.md) · [Quest](../../Quest/README.fr.md)
 
 ## Meta Quest Touch Plus
+
+Profil moderne 1.3.0. Avec les commandes historiques, la poignée gauche sert à courir et la bascule graphique est désactivée.
 
 ### Déplacements et interactions
 
@@ -10,7 +12,9 @@
 |---|---|
 | Stick gauche | Marcher ou nager selon l’orientation du corps de Ralph. La tête reste libre. |
 | Stick droit, gauche/droite | Tourner Ralph. Choisissez la rotation fluide ou par crans dans **Options VR → Confort VR**. |
-| Poignée gauche maintenue | Courir |
+| Gâchette droite maintenue | Courir |
+| Gâchette gauche maintenue | Roue des gadgets |
+| Poignée gauche, une pression | Comparer les rendus en jeu libre. Dans les niveaux sans Enhanced, alterner entre Classic et HD si le pack est disponible. |
 | Poignée droite maintenue | Avancer furtivement |
 | A | Interagir, ramasser ou utiliser l’objet en main. Maintenir pour plonger en nageant. |
 | B | Sauter à terre. Maintenir pour remonter dans l’eau. |
@@ -19,7 +23,7 @@
 
 ### Menus et recentrage
 
-Au titre, appuyez sur un bouton A, B, X ou Y puis relâchez-le. Le stick gauche sélectionne une ligne avec haut/bas et règle une valeur avec gauche/droite. **A** ouvre ou confirme. **B** annule ou revient en arrière.
+Au titre, appuyez sur **A** puis relâchez-le. **B** revient du menu principal au titre. Au titre, **B** demande confirmation avant la fermeture. Le stick gauche sélectionne une ligne avec haut/bas et règle une valeur avec gauche/droite. **A** ouvre ou confirme. **B** annule ou revient en arrière.
 
 Pour vous recentrer, mettez le jeu en pause, regardez devant vous et choisissez **Options VR → Commandes Touch Plus → Recentrer la vue**. Cette commande apparaît depuis la pause. La touche **F7** recentre aussi la vue depuis la fenêtre du jeu.
 

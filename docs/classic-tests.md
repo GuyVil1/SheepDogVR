@@ -1,4 +1,12 @@
-# Classic · Journal des candidats indépendants du 27 décembre 2026
+# Classic · Journal des distributions indépendantes
+
+## Distribution 1.3.0 · 29 et 30 décembre 2026
+
+- Retour utilisateur sur le lot candidat D044, PCVR sur deux PC et autonome sur Quest 3S. Ces essais ne couvrent pas chaque niveau sur les binaires finaux.
+- ZIP PCVR remplacé le 30 décembre à la suite d’une [alerte sur le premier téléchargement](security-002.md). Contrôles sur profils jetables du lanceur, de l’import, de l’activation du ZIP avec métadonnées simulées, de la restauration et de la conservation des données de test. Tests moteur du titre, des deux morceaux avec sortie audio factice, des transitions, de la bascule sur les niveaux 1 à 3 et de la capture par Sam. Le testeur a confirmé le téléchargement et l’ouverture du nouveau ZIP sur son deuxième PC.
+- Contrôles de distribution, 149 entrées Windows et 18 entrées Android. Deux WAV identiques au manifeste dans chaque paquet. APK code 24 inchangé, signature vérifiée. Après remplacement, les quatre fichiers GitHub ont été retéléchargés et comparés octet par octet. [Empreintes et limites](../HANDOVER.md).
+
+## Journal du 27 décembre 2026
 
 [Installation et packs](classic-install.md) · [Inventaire historique](packs.md)
 

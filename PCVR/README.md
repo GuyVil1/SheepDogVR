@@ -2,22 +2,26 @@
 
 [Home](../README.md) · [Français](README.fr.md) · [Controls](docs/controls.md) · [Standalone Quest](../Quest/README.md)
 
-Your PC runs the game. You’ll need Windows x64, a GPU with Direct3D 12 and Vulkan support, the Visual C++ x64 runtime and a PC-connected headset. Testing used a Quest 3S over Quest Link.
+You need Windows x64, .NET Framework 4.8, the Visual C++ x64 runtime and a Direct3D 12 GPU. HD generation also requires Vulkan. The dedicated launcher uses French labels and works independently of the suspended Manager.
 
 ## Install and play
 
-[Manager 1.1.1](../Manager/README.md) remains suspended. Use the independent PCVR v1.1.6 launcher for this private release.
+1. Download `SheepDogVR-Windows-x64.zip` and [SHA256SUMS.txt](https://github.com/GuyVil1/SheepDogVR/releases/download/v1.3.0/SHA256SUMS.txt) from [release 1.3.0](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.3.0). [Check the ZIP](../docs/classic-install.md) before extraction. If Windows blocks it, stop and leave protection enabled.
+2. Extract **everything** into a new writable folder. Keep `runtime` next to `SheepDogVR.exe`. Open that executable.
+3. Under **Jouer**, choose **ISO…** for your PAL PC Joliet disc image or **Dossier…** for the extracted game. The launcher checks and copies 563 files into `UserData`. Choose **Originales** to play right away.
+4. Connect your headset and start SteamVR. Set SteamVR as your active OpenXR runtime. Tick **Enhanced** to try the available changes in the tutorial and levels 1 and 2. Click **Lancer en VR**.
 
-1. Sign in to GitHub. Download `SheepDogVR-Windows-x64.zip` and `SHA256SUMS.txt` from the [Classic release](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.1.6). Verify the ZIP digest and extract the entire archive to a new writable folder. Stop if Windows blocks it.
-2. In PowerShell, from the extracted folder, run `.\Install-PCVR.ps1 -Launch`. The script installs under `%LOCALAPPDATA%\SheepDogVR\Classic` and prints the path to `SheepDogVR.exe`. Add `-Destination 'D:\VR Games'` for a different location.
-3. Start SteamVR and set it as your active OpenXR runtime. In **Jouer → Choisir le dossier…**, select your PAL PC folder containing Levels, References, Musics, Voices and Bonus. Keep the folder available.
-4. Select **Originales** to play now or **Anime ×4 → Préparer le pack…** and then **Upscalées** for HD. Click **Lancer en VR**. Open the installed launcher again for future sessions.
+## Saves and the December 30 revision
 
-HD generation uses your PC’s Vulkan GPU. The kit includes the opening theme and Jungle. Use **Packs locaux** for personal packs. In-game soundtrack selection requires the full pack. This launcher keeps saves under `%LOCALAPPDATA%\SheepDogVR\windows-test\save-data`. Keep your previous installation and profile. Save migration from other launchers is not automatic.
+The version number is still 1.3.0. To replace the earlier download, keep the old installation and back up `UserData`. Extract the new ZIP separately. Before starting a game, use **Installation et sauvegardes → Importer un profil…** to select your previous profile. Check your saves before deleting anything. [Updates and rollback](../docs/classic-updates.md).
 
-**Updates** · To move from RC9 to v1.1.6, install the new ZIP alongside the old one as above. Keep the same profile. For future public releases, choose **Mises à jour → Vérifier les mises à jour**. [Checks and rollback](../docs/classic-updates.md).
+## Textures and controls
 
-The VR tutorial skips two camera exercises and takes you to the hub. In the options, you can anchor the virtual TV in place or have it follow your head.
+For HD, choose **Anime ×4 → Préparer le pack…** or import an existing HD-v0.1 pack, then select **Upscalées**. See `packs.md` in the ZIP to export textures to Quest. The opening theme and *Jungle* are included.
+
+With modern controls, the right trigger sprints, the left trigger opens the gadget wheel and the right grip sneaks. Press the left grip to compare visuals. **Commandes historiques** restores sprint on the left grip and disables switching.
+
+[Troubleshooting](docs/standalone-windows.en.md) · [Security advisory](../docs/security-002.md)
 
 <details>
 <summary>PC view with SteamVR diagnostics</summary>

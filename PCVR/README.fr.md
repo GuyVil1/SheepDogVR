@@ -2,22 +2,26 @@
 
 [Accueil](../README.fr.md) · [English](README.md) · [Commandes](docs/controls.fr.md) · [Quest autonome](../Quest/README.fr.md)
 
-Pour jouer en PCVR, le PC exécute le jeu. Il vous faut Windows 64 bits, un GPU compatible Direct3D 12 et Vulkan, les bibliothèques Visual C++ x64 et un casque relié au PC. Les essais ont été réalisés sur Quest 3S via Quest Link.
+Windows x64, .NET Framework 4.8, redistribuable Visual C++ x64 et GPU Direct3D 12 sont nécessaires. La génération HD utilise aussi Vulkan. Le lanceur PCVR est indépendant du Manager suspendu.
 
-## Installer et lancer
+## Installer et jouer
 
-Le [Manager 1.1.1](../Manager/README.fr.md) reste suspendu. Pour cette livraison privée, utilisez le lanceur indépendant de PCVR v1.1.6.
+1. Dans la [release 1.3.0](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.3.0), téléchargez `SheepDogVR-Windows-x64.zip` et [SHA256SUMS.txt](https://github.com/GuyVil1/SheepDogVR/releases/download/v1.3.0/SHA256SUMS.txt). [Contrôlez le ZIP](../docs/classic-install.md) avant extraction. Si Windows le bloque, arrêtez et gardez la protection active.
+2. Extrayez **tout** le ZIP dans un nouveau dossier accessible en écriture. Gardez `runtime` à côté de `SheepDogVR.exe`. Ouvrez cet exécutable.
+3. Dans **Jouer**, choisissez **ISO…** pour une image PC PAL Joliet ou **Dossier…** pour le jeu extrait. Le lanceur vérifie et copie 563 fichiers dans `UserData`. Choisissez **Originales** pour jouer immédiatement.
+4. Connectez le casque au PC et démarrez SteamVR. Définissez SteamVR comme environnement OpenXR actif. Cochez **Enhanced** pour essayer le tutoriel et les niveaux 1 et 2 avec les retouches disponibles. Cliquez sur **Lancer en VR**.
 
-1. Connectez-vous à GitHub et récupérez `SheepDogVR-Windows-x64.zip` et `SHA256SUMS.txt` dans la [release Classic](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.1.6). Comparez le SHA-256, puis extrayez le ZIP complet dans un nouveau dossier accessible en écriture. Si Windows le bloque, arrêtez la procédure.
-2. Ouvrez PowerShell dans ce dossier et lancez `.\Install-PCVR.ps1 -Launch`. Le script installe dans `%LOCALAPPDATA%\SheepDogVR\Classic` et affiche le chemin du lanceur `SheepDogVR.exe`. Pour choisir un autre emplacement, ajoutez `-Destination 'D:\Jeux VR'`.
-3. Démarrez SteamVR et choisissez-le comme environnement OpenXR actif. Dans **Jouer → Choisir le dossier…**, sélectionnez le dossier PC PAL contenant Levels, References, Musics, Voices et Bonus. Conservez ce dossier.
-4. Choisissez **Originales** pour jouer immédiatement ou **Anime ×4 → Préparer le pack…** puis **Upscalées**. Cliquez sur **Lancer en VR**. Rouvrez ensuite le lanceur installé pour jouer.
+## Sauvegardes et révision du 30 décembre
 
-La génération HD utilise le GPU Vulkan du PC. Le kit inclut le générique et Jungle. Les packs personnels se placent dans **Packs locaux**. La sélection musicale en jeu demande le pack complet. Les parties du lanceur indépendant restent sous `%LOCALAPPDATA%\SheepDogVR\windows-test\save-data`. Conservez toute installation antérieure et son profil. Ne supposez pas une migration des sauvegardes d’un autre lanceur.
+Le numéro 1.3.0 n’a pas changé. Pour remplacer un ancien téléchargement, conservez l’ancienne installation et sauvegardez `UserData`. Extrayez le nouveau ZIP séparément. Avant de créer une partie, choisissez **Installation et sauvegardes → Importer un profil…** et sélectionnez le profil précédent. Vérifiez vos parties avant de supprimer quoi que ce soit. [Mises à jour et restauration](../docs/classic-updates.md).
 
-**Mises à jour** · Pour passer de RC9 à v1.1.6, installez le nouveau ZIP à côté de l’ancien comme indiqué ci-dessus. Gardez le même profil. Pour les prochaines versions publiques, ouvrez **Mises à jour → Vérifier les mises à jour**. [Vérifications et retour arrière](../docs/classic-updates.md).
+## Textures et commandes
 
-Le tutoriel VR saute deux exercices de caméra puis vous amène au plateau. Dans les options, vous pouvez fixer la télévision dans l’espace ou lui faire suivre les mouvements de votre tête.
+Pour la HD, choisissez **Anime ×4 → Préparer le pack…** ou importez une HD-v0.1 compatible, puis sélectionnez **Upscalées**. Consultez `packs.md` dans le ZIP pour exporter les textures sur Quest. Le générique et *Jungle* sont inclus.
+
+En commandes modernes, la gâchette droite permet de courir, la gauche ouvre la roue des gadgets et la poignée droite active la marche furtive. Une pression sur la poignée gauche compare les rendus. **Commandes historiques** rétablit la course à la poignée gauche et désactive la bascule.
+
+[Dépannage](docs/standalone-windows.md) · [Avis de sécurité](../docs/security-002.md)
 
 <details>
 <summary>Exemple de vue PC avec le diagnostic SteamVR</summary>

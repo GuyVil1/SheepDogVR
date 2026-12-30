@@ -1,5 +1,7 @@
 # Manager 1.1.0 · Journal de clôture
 
+> Archive · Le Manager est suspendu. N’exécutez pas ces procédures historiques. [Installation actuelle](../docs/classic-install.md) · [Sécurité](../docs/security-002.md).
+
 ## Référence physique 1.0.1 · MANAGER-002
 
 Retour utilisateur sur 0a90adc. La connexion GitHub et les installations PCVR et Meta Quest ont réussi. Les deux éditions sont jouables sans problème signalé. L’exécutable testé porte le SHA-256 49638F2B1AEA219D3C600CAB57A6E3DFE7F2928A0452756F828131D3977DA601. La version système du casque n’a pas été communiquée pour cet essai.

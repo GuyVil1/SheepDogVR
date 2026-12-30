@@ -1,5 +1,7 @@
 # Technical documentation · Documentation technique
 
+[Current build scope / Périmètre des sources](../../docs/build.md) · Les références RC6 ci-dessous sont historiques.
+
 [English overview](../README.md) · [Présentation en français](../README.fr.md)
 
 ## Developer index · Index développeur

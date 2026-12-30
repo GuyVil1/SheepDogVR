@@ -1,8 +1,10 @@
 # SheepDogVR controls
 
-[Home](../README.md) · [Français](controls.fr.md) · [Manager](../../Manager/README.md)
+[Home](../README.md) · [Français](controls.fr.md) · [Quest](../../Quest/README.md)
 
 ## Meta Quest Touch Plus
+
+Modern 1.3.0 profile. With legacy controls, the left grip sprints and visual switching is disabled.
 
 ### Movement and interaction
 
@@ -10,7 +12,9 @@
 |---|---|
 | Left stick | Walk or swim relative to Ralph’s facing. Look around freely with your head. |
 | Right stick, left/right | Turn Ralph. Choose smooth or snap turning in **VR Options → VR comfort**. |
-| Left grip, held | Sprint |
+| Right trigger, held | Sprint |
+| Left trigger, held | Gadget wheel |
+| Left grip, press once | Compare available visuals in free play. With no Enhanced support in a level, switch between Classic and HD when an HD pack is available. |
 | Right grip, held | Sneak |
 | A | Interact, pick up or use the current item. Hold to dive when swimming. |
 | B | Jump on land. Hold to rise in water. |
@@ -19,7 +23,7 @@
 
 ### Menus and recentering
 
-Press and release a face button at the title. Move the left stick up/down to select a row and left/right to adjust a value. **A** opens or confirms. **B** cancels or goes back.
+Press and release **A** on the title screen. **B** returns from the main menu to the title. On the title screen, **B** asks for confirmation before quitting. Move the left stick up/down to select a row and left/right to adjust a value. **A** opens or confirms. **B** cancels or goes back.
 
 To recenter, pause, face forward and select **VR Options → Touch Plus controls → Recenter view**. This command appears when you enter Options from pause. **F7** also recenters from the game window.
 

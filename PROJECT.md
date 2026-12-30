@@ -2,13 +2,11 @@
 
 [Présentation FR](README.fr.md) · [English](README.md) · [Décision de distribution](docs/security-002.md) · [Passation](HANDOVER.md)
 
-## Distributions indépendantes · 27 décembre 2026
+## Distribution 1.3.0 · 30 décembre 2026
 
-La [livraison privée Classic](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.1.6) regroupe PCVR v1.1.6 et Quest classic.7 (code 21). Les [mises à jour](docs/classic-updates.md) se demandent depuis chaque édition. Pendant la phase privée, les téléchargements nécessitent un compte GitHub autorisé et une installation manuelle. Les validations physiques PCVR RC9, Quest code 18 et installation vierge classic.5 avec ISO sont antérieures à ces versions. Voir le [journal](docs/classic-tests.md).
+La [release de référence](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.3.0) réunit le [lanceur PCVR indépendant](PCVR/README.fr.md) et l’[APK autonome](Quest/README.fr.md) `1.3.0-classic.10`, code 24. Le Manager reste suspendu. Les joueurs apportent leur propre copie PC PAL. Original et HD restent disponibles. Les améliorations Enhanced intégrées concernent le tutoriel expérimental et les niveaux 1 et 2 sur PCVR, avec une sélection plus limitée des niveaux 1 et 2 sur Quest. Les modèles tiers privés sont exclus de cette distribution.
 
-### Architecture de référence
-
-PCVR conserve son lanceur Windows. [Quest](docs/classic-quest.md) importe depuis Download/SheepDogVR avec un accès Android limité à ce dossier. Le format commun de packs est le schéma 2. La génération HD reste exclusivement sur PC. Enhanced reste séparé. Le Manager 1.1.1 est suspendu et [son incident](docs/security-002.md) reste ouvert.
+Les deux éditions candidates D044 ont été essayées sur deux PC et un Quest 3S. Avant le remplacement du ZIP Windows, le testeur a confirmé le téléchargement et l’ouverture de la nouvelle archive sur son deuxième PC. Les contrôles automatisés ne constituent pas une nouvelle validation complète en casque. Voir [journal](docs/classic-tests.md), [sécurité](docs/security-002.md) et [provenance](HANDOVER.md).
 
 ## Historique de la livraison unifiée
 
@@ -29,8 +27,6 @@ Ces retours portent sur les étapes précédant l’ajout des deux pistes aux pa
 
 ## Périmètre
 
-Les moteurs conservent leurs arbres de sources et leurs projets CMake indépendants. Les [outils communs](docs/build.md) gèrent la compilation et les manifestes. Le périmètre Originale et HD reste gelé hors correctifs. Enhanced reste séparé.
-
-Les deux musiques du titre figurent dans les anciens paquets et l’historique privé. Les deux paquets privés v1.1.6 les incluent aussi. Les douze autres pistes du pack facultatif restent hors dépôt. La [revue des droits](HANDOVER.md#musique) précède toute ouverture publique.
+Les deux moteurs restent indépendants. Les [instructions de compilation](docs/build.md) concernent les sources Classic archivées. Le code publié au tag v1.3.0 ne suffit pas à reconstruire les livrables D044. Les deux [pistes du titre](HANDOVER.md#musique) sont dans Git. Le pack audio complet et les textures HD restent séparés.
 
 [Contrôles de migration](docs/verification.md) · [Feuille de route](ROADMAP.md) · [Mentions](NOTICE.md)

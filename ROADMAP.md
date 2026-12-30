@@ -2,38 +2,20 @@
 
 [État du projet](PROJECT.md) · [Passation](HANDOVER.md) · [SECURITY-002](docs/security-002.md)
 
-## Priorités du 27 décembre 2026
+## Référence 1.3.0 · 30 décembre 2026
 
-- [x] Consigner les validations physiques PCVR rc.9 et Quest classic.4.
-- [x] Préparer un APK avec son propre [assistant](docs/classic-quest.md), tester l’import sur un profil vierge isolé et vérifier la mise à jour du Quest 3S.
-- [x] Confirmer l’installation vierge du code 19 avec l’ISO seule.
-- [x] Intégrer la recherche de [mises à jour](docs/classic-updates.md) dans PCVR v1.1.6 et Quest classic.7.
-- [ ] Vérifier physiquement les deux versions, dont le titre, le lancement VR, les sauvegardes et les confirmations du système Quest.
-- [ ] À l’ouverture autorisée, vérifier le catalogue anonyme et le téléchargement réel depuis chaque édition avec une version ultérieure.
-- [x] Actualiser les guides et préparer la release privée avec conservation des anciennes releases.
-- [ ] Résoudre SECURITY-001 avant toute reprise du Manager. Aucune ouverture publique autorisée.
-- [ ] Après validation physique du code 20, statuer sur le gel de Classic et le passage en maintenance corrective.
+- [x] Distribuer le lanceur PCVR et l’assistant Quest indépendamment. Conserver la HD facultative sur les deux éditions, préparée sur PC.
+- [x] Intégrer une sélection de retouches Enhanced et le changement de rendu à la poignée gauche avec les commandes modernes.
+- [x] Conserver la v1.3.0 comme seule release publiée, archiver les précédentes en brouillons et vérifier les empreintes des fichiers livrés.
+- [x] Documenter la reconstruction du ZIP et le [retour Windows](docs/security-002.md). Conserver le Manager suspendu.
 
-Le Manager est suspendu. SECURITY-001 demeure ouvert. Aucun diagnostic définitif sur le poste, aucune nouvelle analyse demandée.
+## Avant et après l’ouverture
 
-## Extensions de contenu
+- [ ] Confirmer que les autorisations couvrent la diffusion des [deux WAV bruts](HANDOVER.md#musique) accessibles dans l’historique, ainsi que l’utilisation publique des visuels et marques. L’ouverture relève du propriétaire.
+- [ ] Après ouverture, contrôler l’accès anonyme aux deux téléchargements, aux empreintes et à l’API utilisée par les applications. Vérifier une vraie mise à jour depuis une version compatible sur des profils de test.
+- [ ] Suivre séparément l’alerte sur le premier ZIP 1.3.0 et SECURITY-001. Aucune conclusion de faux positif. Préserver les protections Windows.
+- [ ] Vérifier la campagne sur les binaires distribués, le confort sur Quest 3 et les performances d’Enhanced par zone. Les retours Quest 3S ne garantissent pas 72 Hz.
 
-- [x] Définir les packs communs de schéma 2 et les tester sur les deux plateformes. Réserver Enhanced au projet séparé.
-- [x] Conserver la génération HD uniquement sur PC et la sélection Original/HD et Original/Remasterisé dans les options.
-- [x] Vérifier la détection automatique et le repli sans pack géré sur le profil Android isolé.
+## Archives de développement
 
-## Réalisé
-
-- [x] Proposer PCVR via SteamVR et Quest 3 / 3S en autonomie, avec textures originales et HD Anime ×4.
-- [x] Terminer la campagne en PCVR et tester plusieurs niveaux en autonomie sur Quest 3S.
-- [x] Valider les menus, les options, la télévision et le sélecteur musical en PCVR. Porter ces finitions et recueillir le [retour autonome sur polish.2](Quest/docs/quest-009.md).
-- [x] Regrouper le Manager 1.1.1, PCVR v1.1.6-rc.8 et Quest 0.0.9-polish.3 dans la release stable privée. Inclure les deux pistes du titre en conservant la musique originale en jeu sans pack complet.
-- [x] Préparer les guides français et anglais et le lien vers la bande-annonce non répertoriée.
-
-## Avant toute ouverture publique
-
-- [ ] Clarifier les droits des [deux WAV](HANDOVER.md#musique) pour les paquets, les sources et l’historique. La décision appartient au responsable du projet.
-- [ ] Vérifier les droits des deux WAV embarqués dans le candidat Quest avant publication.
-- [ ] Revoir les contenus historiques accessibles et confirmer le calendrier de diffusion de la bande-annonce. Toute personne disposant du lien peut voir la vidéo non répertoriée.
-
-Le parcours autonome complet et le Quest 3 restent à vérifier séparément.
+Les [journaux Classic](docs/classic-tests.md), les [références historiques](HANDOVER.md#références-de-comparaison) et l’[étude des packs](docs/packs.md) restent disponibles. L’évolution d’Enhanced conserve son propre chantier.

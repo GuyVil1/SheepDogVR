@@ -1,8 +1,10 @@
 # Build and update one edition
 
-## Classic private builds
+**Source scope.** The [1.3.0 release](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.3.0) was built from the separate D044 consolidation recorded in [HANDOVER](../HANDOVER.md). The tag points to an earlier Classic source snapshot. The following procedures document historical builds and require private inputs. They cannot reproduce the shipped binaries by themselves. For installation use the [Windows](../PCVR/README.md) or [Quest](../Quest/README.md) guide.
 
-Use a clean checkout of this private release and the pinned inputs in [Check-Inputs.ps1](../Tools/Classic/Check-Inputs.ps1). The assembler requires the original RC8 Windows ZIP and polish.3 APK under `out/launch/download`, the existing Android toolchain, signing key, SDL Java sources, the two verified title WAVs and the reference extracted PC PAL copy. Never put the game, derived packs, logs or keys in Git.
+## Earlier Classic builds
+
+For the earlier Classic workflow, use a clean checkout of the matching revision and the pinned inputs in [Check-Inputs.ps1](../Tools/Classic/Check-Inputs.ps1). The assembler requires the original RC8 Windows ZIP and polish.3 APK under `out/launch/download`, the existing Android toolchain, signing key, SDL Java sources, the two verified title WAVs and the reference extracted PC PAL copy. Never put the game, derived packs, logs or keys in Git.
 
 ~~~powershell
 .\Tools\Classic\quest\Build-Android.ps1 -GameDir 'D:\Games\Sheep'

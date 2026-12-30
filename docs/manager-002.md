@@ -1,5 +1,7 @@
 # MANAGER-002 · Catalogue HTTPS · 26 décembre 2026
 
+> Archive · Le Manager est suspendu. N’exécutez pas ces procédures historiques. [Installation actuelle](../docs/classic-install.md) · [Sécurité](../docs/security-002.md).
+
 Premier essai utilisateur de la version 1.0.0 sous Windows. L’interface française démarre et reconnaît le chemin du jeu. La vérification GitHub échoue avec SecureChannelFailure.
 
 Le test initial par chargement dans PowerShell héritait de SystemDefault. Dans un processus .NET Framework x64 autonome, le binaire 1.0.0 sans cible Framework déclarée utilise Ssl3 et Tls (TLS 1.0). Le test reproduit l’erreur. Le même appel avec TLS 1.2 réussit. La simple affectation de SystemDefault dans cet hôte ancien produit une ArgumentException.

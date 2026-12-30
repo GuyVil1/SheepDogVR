@@ -1,6 +1,6 @@
 # SheepDogVR
 
-**English** · [Français](README.fr.md) · [Distribution status](docs/security-002.md) · [PCVR controls](PCVR/docs/controls.md)
+**English** · [Français](README.fr.md) · [Installation](docs/classic-install.md) · [PCVR controls](PCVR/docs/controls.md)
 
 Step into Ralph’s shoes and sneak past Sam in **Sheep, Dog ’n’ Wolf** (also known as **Sheep Raider**). SheepDogVR is a free, unofficial VR project by Belgium Video Gaming, based on [Rewooled](https://github.com/SDW-Community/Sheep-Dog-n-Wolf-Rewooled).
 
@@ -9,26 +9,28 @@ Step into Ralph’s shoes and sneak past Sam in **Sheep, Dog ’n’ Wolf** (als
   <a href="https://www.youtube.com/watch?v=iU4sEYVu5CE">▶ Watch the trailer on YouTube</a>
 </p>
 
-## [Private downloads](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.1.6)
+## [Download SheepDogVR 1.3.0](https://github.com/GuyVil1/SheepDogVR/releases/tag/v1.3.0)
 
-Sign in with an authorized GitHub account. You need your own PAL PC copy of *Sheep, Dog ’n’ Wolf*.
+You need **your own PAL PC copy of Sheep, Dog ’n’ Wolf**. Use a compatible Joliet ISO or the extracted files. Your game data stays on your devices.
 
-| Where to play | What to download |
-|---|---|
-| [Standalone Quest 3 / 3S](Quest/README.md) | **Classic.7 APK · code 21**. The headset wizard imports your ISO or extracted game folder. |
-| [PCVR over SteamVR](PCVR/README.md) | **Classic PCVR v1.1.6 ZIP**. The dedicated Windows launcher manages your game files and starts VR. |
+| Where to play | Download | First step |
+|---|---|---|
+| [PCVR via SteamVR](PCVR/README.md) | [Windows x64 ZIP](https://github.com/GuyVil1/SheepDogVR/releases/download/v1.3.0/SheepDogVR-Windows-x64.zip) | Extract the entire ZIP and open `SheepDogVR.exe`. |
+| [Standalone Meta Quest 3 / 3S](Quest/README.md) | [ARM64 APK · code 24](https://github.com/GuyVil1/SheepDogVR/releases/download/v1.3.0/SheepDogVR-1.3.0-classic.10-code24-arm64.apk) | Sideload in developer mode and use the headset wizard to import the game. |
 
-[Windows Manager 1.1.1](Manager/README.md) is suspended following a Defender alert. Do not run it. The PCVR launcher and Quest wizard work independently.
+[Check the hashes](https://github.com/GuyVil1/SheepDogVR/releases/download/v1.3.0/SHA256SUMS.txt) · [Setup and packs](docs/classic-install.md) · [Updates](docs/classic-updates.md) · [Windows advisory](docs/security-002.md)
 
-[Updates](docs/classic-updates.md) · While the repository is private, download files with your authorized account. The PCVR launcher and Quest wizard offer manual checks for future publicly accessible releases.
-
-HD is optional. [Prepare a texture pack on a PC](Quest/README.md#optional-hd-textures) and copy it to Quest. The headset does not generate textures.
+**Already using PCVR 1.3.0?** The Windows ZIP was replaced on December 30, 2026 following a Defender alert on the first ZIP. Its version number is unchanged. Follow the [PCVR guide](PCVR/README.md) to switch copies. If Windows flags the file, leave it blocked.
 
 ## In the game
 
-Play the full campaign, including the tutorial, with VR controllers, including Touch Plus. Use the redesigned menus to adjust comfort settings and choose original or HD textures. Watch cutscenes on a virtual TV that stays in place or follows your head.
+Play the tutorial and campaign with VR controllers. The redesigned menus let you choose the Toon or Classic camera and watch cutscenes on a virtual TV that stays in place or follows your head.
 
-Both downloads include the opening theme and **Jungle** for the title screen. Levels use the original soundtrack by default. The optional 13-track remastered pack is separate.
+- **Classic and HD** — Play with original textures after import. Optional Anime ×4 textures are prepared on a PC. Once set up, Quest runs without a PC or SteamVR.
+- **Enhanced** — Levels 1 and 2 include visual upgrades, with a smaller selection on Quest. PCVR also includes an experimental tutorial makeover. With modern controls, press the **left grip** to compare visuals. Ralph, Daffy, Sam, Porky and the audience retain their original models in this release.
+- **Music** — The opening theme and *Jungle* are included for the title screen. Levels use your original soundtrack. The optional 13-track remastered pack is separate.
+
+## Screenshots
 
 <p align="center">
 <a href="docs/images/screenshots/studio.jpg"><img src="docs/images/screenshots/studio.jpg" alt="SheepDogVR title on the TV set" width="49%"></a>
@@ -37,6 +39,6 @@ Both downloads include the opening theme and **Jungle** for the title screen. Le
 <a href="docs/images/screenshots/hub.jpg"><img src="docs/images/screenshots/hub.jpg" alt="The gateway on the TV set" width="49%"></a>
 </p>
 
-The campaign has been completed in PCVR on Quest 3S. Standalone testing on Quest 3S covers multiple levels. A full standalone playthrough and testing on Quest 3 remain unconfirmed.
+Standalone testing used Quest 3S. Quest 3 still needs hands-on testing.
 
 [Credits](PCVR/res/credits.txt) · [License](LICENSE) · [Notices](NOTICE.md) · [Anime dependencies](PCVR/tools/standalone/anime-notices/PROVENANCE.md) · [Build guide](docs/build.md)

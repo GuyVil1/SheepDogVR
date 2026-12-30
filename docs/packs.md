@@ -2,7 +2,7 @@
 
 Décision du 27 décembre 2026 · [État du projet](../PROJECT.md) · [Passation](../HANDOVER.md) · [Sécurité](security-002.md)
 
-**Référence définitive Classic.** Le [guide autonome](classic-quest.md) décrit le contrat actuel. PCVR conserve son lanceur. Quest est livré sous forme d’un APK qui lit Download/SheepDogVR/game et packs sur autorisation du joueur. Schéma 2 commun, génération HD uniquement sur PC, sélection des modes dans le jeu, emplacements Enhanced réservés. La suite du document conserve l’étude initiale et ses hypothèses, y compris les anciennes procédures de transfert.
+**Version 1.3.0.** Voir le [guide des packs](classic-install.md#packs) et le [guide autonome](classic-quest.md#packs-communs). Les textures et l’audio sont des packs facultatifs. Enhanced est intégré aux applications pour certains niveaux. Le type de pack externe Enhanced reste réservé. La suite conserve l’étude historique du 27 décembre.
 
 Le dossier `packs` devient le point d’entrée des contenus optionnels. Les sauvegardes, préférences, données originales, exécutables et clés restent à l’extérieur. Les installateurs peuvent partager des spécifications, des recettes et des tests. Aucune dépendance à un service commun n’est prévue.
 
